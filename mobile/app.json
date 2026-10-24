@@ -57,6 +57,17 @@
         }
       ]
     ],
-    "scheme": "coachdiet"
+    "scheme": "coachdiet",
+    "owner": "bilel.kedidi",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "6df8d26a-c0e9-4a37-a7f3-83dfd9cda58f"
+      }
+    }
   }
 }

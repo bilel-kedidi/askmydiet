@@ -1,0 +1,34 @@
+# Only the Expo app in mobile/ is built by EAS. Keep the Rails API and everything else out of the upload.
+# (An .easignore replaces .gitignore for EAS, so the usual ignores are repeated below.)
+/app
+/bin
+/config
+/db
+/lib
+/log
+/public
+/script
+/spec
+/storage
+/swagger
+/tmp
+/vendor
+/.github
+/Gemfile
+/Gemfile.lock
+/Dockerfile
+/Rakefile
+/config.ru
+/.rubocop.yml
+/.ruby-version
+/.rspec
+
+node_modules/
+.expo/
+mobile/ios/
+mobile/android/
+mobile/dist/
+.env
+.env.local
+.env.*.local
+*.png.tmp
