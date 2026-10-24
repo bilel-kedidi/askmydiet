@@ -1,0 +1,36 @@
+class User < ApplicationRecord
+  UNIT_SYSTEMS = %w[metric imperial].freeze
+
+  has_secure_password
+  generates_token_for :password_reset, expires_in: 30.minutes do
+    password_salt&.last(10)
+  end
+
+  has_many :sessions, dependent: :destroy
+  has_one :profile, dependent: :destroy
+  has_many :plan_items, dependent: :destroy
+  has_many :meal_logs, dependent: :destroy
+  has_many :workout_logs, dependent: :destroy
+  has_many :weigh_ins, dependent: :destroy
+  has_many :devices, dependent: :destroy
+
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
+  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :password, length: { minimum: 8 }, allow_nil: true
+  validates :unit_system, inclusion: { in: UNIT_SYSTEMS }
+  validate :time_zone_must_exist
+
+  after_create { create_profile! }
+
+  # The user's local calendar date; all "today" logic goes through here.
+  def today
+    Time.use_zone(time_zone) { Time.zone.today }
+  end
+
+  private
+
+  def time_zone_must_exist
+    errors.add(:time_zone, "is not a valid time zone") unless ActiveSupport::TimeZone[time_zone]
+  end
+end

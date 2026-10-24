@@ -1,0 +1,1106 @@
+---
+openapi: 3.0.1
+info:
+  title: Coach Diet API
+  version: v1
+  description: 'Diet & fitness tracking API. Auth: `Authorization: Bearer <token>`
+    from signup/login. Errors always look like `{ error: { code, message, details
+    } }`.'
+servers:
+- url: http://localhost:3000
+  description: Local
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              nullable: true
+    user:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        name:
+          type: string
+          nullable: true
+        time_zone:
+          type: string
+        unit_system:
+          type: string
+          enum:
+          - metric
+          - imperial
+    auth_response:
+      type: object
+      required:
+      - user
+      - token
+      properties:
+        user:
+          "$ref": "#/components/schemas/user"
+        token:
+          type: string
+    profile:
+      type: object
+      properties:
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        sex:
+          type: string
+          enum:
+          - female
+          - male
+          nullable: true
+        height_cm:
+          type: number
+          nullable: true
+        activity_level:
+          type: string
+          enum:
+          - sedentary
+          - light
+          - moderate
+          - active
+          - very_active
+          nullable: true
+        start_weight_kg:
+          type: number
+          nullable: true
+        target_weight_kg:
+          type: number
+          nullable: true
+        target_date:
+          type: string
+          format: date
+          nullable: true
+        daily_calorie_target:
+          type: integer
+          nullable: true
+    plan_item:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - meal
+          - workout
+        title:
+          type: string
+        category:
+          type: string
+          nullable: true
+        time_of_day:
+          type: string
+          example: '12:30'
+          nullable: true
+        days_of_week:
+          type: array
+          items:
+            type: integer
+          description: 0 = Sunday .. 6 = Saturday
+        target_calories:
+          type: integer
+          nullable: true
+        target_duration_min:
+          type: integer
+          nullable: true
+        active:
+          type: boolean
+    meal_log:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        plan_item_id:
+          type: string
+          nullable: true
+        eaten_on:
+          type: string
+          format: date
+        meal_type:
+          type: string
+          enum:
+          - breakfast
+          - lunch
+          - dinner
+          - snack
+        name:
+          type: string
+        calories:
+          type: integer
+        protein_g:
+          type: number
+          nullable: true
+        carbs_g:
+          type: number
+          nullable: true
+        fat_g:
+          type: number
+          nullable: true
+        logged_at:
+          type: string
+          format: date-time
+    workout_log:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        plan_item_id:
+          type: string
+          nullable: true
+        performed_on:
+          type: string
+          format: date
+        workout_type:
+          type: string
+        duration_min:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum:
+          - done
+          - skipped
+        calories_burned:
+          type: integer
+          nullable: true
+    weigh_in:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        measured_on:
+          type: string
+          format: date
+        weight_kg:
+          type: number
+        note:
+          type: string
+          nullable: true
+    device:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        expo_push_token:
+          type: string
+        platform:
+          type: string
+          nullable: true
+paths:
+  "/api/v1/auth/signup":
+    post:
+      summary: Sign up
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/auth_response"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - user
+              properties:
+                user:
+                  type: object
+                  required:
+                  - email
+                  - password
+                  properties:
+                    email:
+                      type: string
+                    password:
+                      type: string
+                      minLength: 8
+                    name:
+                      type: string
+                    time_zone:
+                      type: string
+                      example: Europe/Paris
+                    unit_system:
+                      type: string
+                device_name:
+                  type: string
+  "/api/v1/auth/login":
+    post:
+      summary: Log in
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/auth_response"
+        '401':
+          description: invalid credentials
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                device_name:
+                  type: string
+  "/api/v1/auth/logout":
+    delete:
+      summary: Log out (revokes this token)
+      tags:
+      - Auth
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/auth/password_reset":
+    post:
+      summary: Request a password reset email (always 204)
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '204':
+          description: no content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+    patch:
+      summary: Set a new password with the emailed token (revokes all sessions)
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '204':
+          description: no content
+        '422':
+          description: invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              - password
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+  "/api/v1/account":
+    get:
+      summary: Current user
+      tags:
+      - Account
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/user"
+    delete:
+      summary: Delete account and all data
+      tags:
+      - Account
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/profile":
+    get:
+      summary: Profile and goal
+      tags:
+      - Profile
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/profile"
+    patch:
+      summary: Update profile. Calorie target >= floor; target BMI >= 18.5; pace <=
+        1 kg/week
+      tags:
+      - Profile
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/profile"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profile:
+                  "$ref": "#/components/schemas/profile"
+  "/api/v1/profile/calorie_suggestion":
+    post:
+      summary: Preview a daily calorie target (not saved)
+      tags:
+      - Profile
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: suggestion
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bmr:
+                    type: integer
+                  tdee:
+                    type: integer
+                  daily_deficit:
+                    type: integer
+                  suggested:
+                    type: integer
+                  floor_applied:
+                    type: boolean
+                  calorie_floor:
+                    type: integer
+        '422':
+          description: profile incomplete
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weekly_loss_kg:
+                  type: number
+                  maximum: 1.0
+                  default: 0.5
+  "/api/v1/plan_items":
+    get:
+      summary: List plan items (recurring rules)
+      tags:
+      - Plan
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/plan_item"
+    post:
+      summary: Create a plan item
+      tags:
+      - Plan
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/plan_item"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - plan_item
+              properties:
+                plan_item:
+                  "$ref": "#/components/schemas/plan_item"
+  "/api/v1/plan_items/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Show a plan item
+      tags:
+      - Plan
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/plan_item"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+    patch:
+      summary: Update a plan item
+      tags:
+      - Plan
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/plan_item"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan_item:
+                  "$ref": "#/components/schemas/plan_item"
+    delete:
+      summary: Delete a plan item (logs are kept, unlinked)
+      tags:
+      - Plan
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/plan":
+    get:
+      summary: A day's plan with log status
+      tags:
+      - Plan
+      security:
+      - bearer: []
+      parameters:
+      - name: date
+        in: query
+        format: date
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date:
+                    type: string
+                    format: date
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                      - "$ref": "#/components/schemas/plan_item"
+                      - type: object
+                        properties:
+                          status:
+                            type: string
+                            enum:
+                            - pending
+                            - done
+                            - skipped
+  "/api/v1/meal_logs":
+    get:
+      summary: List meal logs
+      tags:
+      - Meal logs
+      security:
+      - bearer: []
+      parameters:
+      - name: from
+        in: query
+        format: date
+        required: false
+        description: Defaults to 30 days before `to`
+        schema:
+          type: string
+      - name: to
+        in: query
+        format: date
+        required: false
+        description: Defaults to the user's today
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/meal_log"
+    post:
+      summary: Create (date defaults to the user's today)
+      tags:
+      - Meal logs
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/meal_log"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                meal_log:
+                  "$ref": "#/components/schemas/meal_log"
+  "/api/v1/meal_logs/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Show
+      tags:
+      - Meal logs
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/meal_log"
+    patch:
+      summary: Update
+      tags:
+      - Meal logs
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/meal_log"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                meal_log:
+                  "$ref": "#/components/schemas/meal_log"
+    delete:
+      summary: Delete
+      tags:
+      - Meal logs
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/workout_logs":
+    get:
+      summary: List workout logs
+      tags:
+      - Workout logs
+      security:
+      - bearer: []
+      parameters:
+      - name: from
+        in: query
+        format: date
+        required: false
+        description: Defaults to 30 days before `to`
+        schema:
+          type: string
+      - name: to
+        in: query
+        format: date
+        required: false
+        description: Defaults to the user's today
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/workout_log"
+    post:
+      summary: Create (date defaults to the user's today)
+      tags:
+      - Workout logs
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/workout_log"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workout_log:
+                  "$ref": "#/components/schemas/workout_log"
+  "/api/v1/workout_logs/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Show
+      tags:
+      - Workout logs
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/workout_log"
+    patch:
+      summary: Update
+      tags:
+      - Workout logs
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/workout_log"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workout_log:
+                  "$ref": "#/components/schemas/workout_log"
+    delete:
+      summary: Delete
+      tags:
+      - Workout logs
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/weigh_ins":
+    get:
+      summary: List weigh-ins (one per day)
+      tags:
+      - Weigh-ins (one per day)
+      security:
+      - bearer: []
+      parameters:
+      - name: from
+        in: query
+        format: date
+        required: false
+        description: Defaults to 30 days before `to`
+        schema:
+          type: string
+      - name: to
+        in: query
+        format: date
+        required: false
+        description: Defaults to the user's today
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/weigh_in"
+    post:
+      summary: Create (date defaults to the user's today)
+      tags:
+      - Weigh-ins (one per day)
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/weigh_in"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weigh_in:
+                  "$ref": "#/components/schemas/weigh_in"
+  "/api/v1/weigh_ins/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Show
+      tags:
+      - Weigh-ins (one per day)
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/weigh_in"
+    patch:
+      summary: Update
+      tags:
+      - Weigh-ins (one per day)
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/weigh_in"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weigh_in:
+                  "$ref": "#/components/schemas/weigh_in"
+    delete:
+      summary: Delete
+      tags:
+      - Weigh-ins (one per day)
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/dashboard":
+    get:
+      summary: 'Today: calories vs target, workouts, streak, weight progress'
+      tags:
+      - Dashboard
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date:
+                    type: string
+                    format: date
+                  calories:
+                    type: object
+                    properties:
+                      consumed:
+                        type: integer
+                      target:
+                        type: integer
+                        nullable: true
+                      remaining:
+                        type: integer
+                        nullable: true
+                  workouts_done:
+                    type: integer
+                  streak_days:
+                    type: integer
+                    description: Consecutive days with a meal logged
+                  weight:
+                    type: object
+                    properties:
+                      latest_kg:
+                        type: number
+                        nullable: true
+                      start_kg:
+                        type: number
+                        nullable: true
+                      target_kg:
+                        type: number
+                        nullable: true
+                      progress_pct:
+                        type: number
+                        nullable: true
+  "/api/v1/summaries/weekly":
+    get:
+      summary: Monday-Sunday summary
+      tags:
+      - Dashboard
+      security:
+      - bearer: []
+      parameters:
+      - name: week_of
+        in: query
+        format: date
+        required: false
+        description: Any date inside the week
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from:
+                    type: string
+                    format: date
+                  to:
+                    type: string
+                    format: date
+                  target:
+                    type: integer
+                    nullable: true
+                  days:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          format: date
+                        calories:
+                          type: integer
+                  avg_calories:
+                    type: integer
+                    nullable: true
+                  days_logged:
+                    type: integer
+                  workouts_done:
+                    type: integer
+                  workouts_skipped:
+                    type: integer
+                  weight_change_kg:
+                    type: number
+                    nullable: true
+  "/api/v1/devices":
+    post:
+      summary: Register an Expo push token (idempotent)
+      tags:
+      - Devices
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/device"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - device
+              properties:
+                device:
+                  "$ref": "#/components/schemas/device"
+  "/api/v1/devices/{token}":
+    delete:
+      summary: Unregister a push token (URL-encode it)
+      tags:
+      - Devices
+      security:
+      - bearer: []
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: no content

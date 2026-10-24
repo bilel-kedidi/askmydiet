@@ -1,0 +1,56 @@
+require "rails_helper"
+
+RSpec.configure do |config|
+  config.openapi_root = Rails.root.join("swagger").to_s
+
+  config.openapi_specs = {
+    "v1/swagger.yaml" => {
+      openapi: "3.0.1",
+      info: { title: "Coach Diet API", version: "v1",
+              description: "Diet & fitness tracking API. Auth: `Authorization: Bearer <token>` from signup/login. " \
+                           "Errors always look like `{ error: { code, message, details } }`." },
+      servers: [ { url: "http://localhost:3000", description: "Local" } ],
+      components: {
+        securitySchemes: { bearer: { type: :http, scheme: :bearer } },
+        schemas: {
+          error: {
+            type: :object, required: %w[error],
+            properties: { error: { type: :object, required: %w[code message],
+                                   properties: { code: { type: :string }, message: { type: :string }, details: { type: :object, nullable: true } } } }
+          },
+          user: { type: :object, properties: { id: { type: :string, format: :uuid }, email: { type: :string }, name: { type: :string, nullable: true },
+                                               time_zone: { type: :string }, unit_system: { type: :string, enum: %w[metric imperial] } } },
+          auth_response: { type: :object, required: %w[user token], properties: { user: { "$ref" => "#/components/schemas/user" }, token: { type: :string } } },
+          profile: { type: :object, properties: {
+            birth_date: { type: :string, format: :date, nullable: true }, sex: { type: :string, enum: Profile::SEXES, nullable: true },
+            height_cm: { type: :number, nullable: true }, activity_level: { type: :string, enum: Profile::ACTIVITY_LEVELS, nullable: true },
+            start_weight_kg: { type: :number, nullable: true }, target_weight_kg: { type: :number, nullable: true },
+            target_date: { type: :string, format: :date, nullable: true }, daily_calorie_target: { type: :integer, nullable: true }
+          } },
+          plan_item: { type: :object, properties: {
+            id: { type: :string, format: :uuid }, kind: { type: :string, enum: PlanItem::KINDS }, title: { type: :string }, category: { type: :string, nullable: true },
+            time_of_day: { type: :string, example: "12:30", nullable: true }, days_of_week: { type: :array, items: { type: :integer }, description: "0 = Sunday .. 6 = Saturday" },
+            target_calories: { type: :integer, nullable: true }, target_duration_min: { type: :integer, nullable: true }, active: { type: :boolean }
+          } },
+          meal_log: { type: :object, properties: {
+            id: { type: :string, format: :uuid }, plan_item_id: { type: :string, nullable: true }, eaten_on: { type: :string, format: :date },
+            meal_type: { type: :string, enum: MealLog::MEAL_TYPES }, name: { type: :string }, calories: { type: :integer },
+            protein_g: { type: :number, nullable: true }, carbs_g: { type: :number, nullable: true }, fat_g: { type: :number, nullable: true },
+            logged_at: { type: :string, format: "date-time" }
+          } },
+          workout_log: { type: :object, properties: {
+            id: { type: :string, format: :uuid }, plan_item_id: { type: :string, nullable: true }, performed_on: { type: :string, format: :date },
+            workout_type: { type: :string }, duration_min: { type: :integer, nullable: true }, status: { type: :string, enum: WorkoutLog::STATUSES },
+            calories_burned: { type: :integer, nullable: true }
+          } },
+          weigh_in: { type: :object, properties: {
+            id: { type: :string, format: :uuid }, measured_on: { type: :string, format: :date }, weight_kg: { type: :number }, note: { type: :string, nullable: true }
+          } },
+          device: { type: :object, properties: { id: { type: :string, format: :uuid }, expo_push_token: { type: :string }, platform: { type: :string, nullable: true } } }
+        }
+      }
+    }
+  }
+
+  config.openapi_format = :yaml
+end

@@ -1,0 +1,32 @@
+Rails.application.routes.draw do
+  unless Rails.env.production?
+    mount Rswag::Api::Engine => "/api-docs"
+    mount Rswag::Ui::Engine => "/api-docs"
+  end
+
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  namespace :api do
+    namespace :v1 do
+      post "auth/signup", to: "registrations#create"
+      post "auth/login", to: "sessions#create"
+      delete "auth/logout", to: "sessions#destroy"
+      post "auth/password_reset", to: "password_resets#create"
+      patch "auth/password_reset", to: "password_resets#update"
+
+      resource :account, only: %i[show update destroy]
+      resource :profile, only: %i[show update]
+      post "profile/calorie_suggestion", to: "calorie_suggestions#create"
+
+      resources :plan_items
+      resource :plan, only: :show
+      resources :meal_logs
+      resources :workout_logs
+      resources :weigh_ins
+      resource :dashboard, only: :show
+      resource :weekly_summary, only: :show, path: "summaries/weekly"
+      resources :devices, only: :create
+      delete "devices/:token", to: "devices#destroy"
+    end
+  end
+end

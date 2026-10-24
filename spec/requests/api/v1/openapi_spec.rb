@@ -1,0 +1,371 @@
+require "swagger_helper"
+
+# Source of truth for the generated OpenAPI doc (swagger/v1/swagger.yaml).
+# Regenerate with: bundle exec rake rswag:specs:swaggerize
+# Behaviour is covered by the other request specs; these only assert the contract.
+RSpec.describe "API v1 docs", type: :request do
+  let(:user) { create(:user) }
+  let(:Authorization) { "Bearer #{Session.issue_for(user).last}" }
+
+  def self.ref(name) = { "$ref" => "#/components/schemas/#{name}" }
+
+  def self.collection(name)
+    { type: :object, required: %w[data], properties: { data: { type: :array, items: ref(name) } } }
+  end
+
+  def self.range_params
+    parameter name: :from, in: :query, type: :string, format: :date, required: false, description: "Defaults to 30 days before `to`"
+    parameter name: :to, in: :query, type: :string, format: :date, required: false, description: "Defaults to the user's today"
+  end
+
+  path "/api/v1/auth/signup" do
+    post "Sign up" do
+      tags "Auth"
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: {
+        type: :object, required: %w[user],
+        properties: { user: { type: :object, required: %w[email password],
+                              properties: { email: { type: :string }, password: { type: :string, minLength: 8 }, name: { type: :string },
+                                            time_zone: { type: :string, example: "Europe/Paris" }, unit_system: { type: :string } } },
+                      device_name: { type: :string } }
+      }
+
+      response "201", "created" do
+        schema ref(:auth_response)
+        let(:body) { { user: { email: "new@example.com", password: "password123" } } }
+        run_test!
+      end
+
+      response "422", "validation failed" do
+        schema ref(:error)
+        let(:body) { { user: { email: "bad", password: "x" } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/auth/login" do
+    post "Log in" do
+      tags "Auth"
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[email password],
+                                                  properties: { email: { type: :string }, password: { type: :string }, device_name: { type: :string } } }
+
+      response "200", "ok" do
+        schema ref(:auth_response)
+        let(:body) { { email: user.email, password: "password123" } }
+        run_test!
+      end
+
+      response "401", "invalid credentials" do
+        schema ref(:error)
+        let(:body) { { email: user.email, password: "wrong" } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/auth/logout" do
+    delete "Log out (revokes this token)" do
+      tags "Auth"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
+  path "/api/v1/auth/password_reset" do
+    post "Request a password reset email (always 204)" do
+      tags "Auth"
+      consumes "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[email], properties: { email: { type: :string } } }
+      response "204", "no content" do
+        let(:body) { { email: "anyone@example.com" } }
+        run_test!
+      end
+    end
+
+    patch "Set a new password with the emailed token (revokes all sessions)" do
+      tags "Auth"
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[token password],
+                                                  properties: { token: { type: :string }, password: { type: :string } } }
+      response "204", "no content" do
+        let(:body) { { token: user.generate_token_for(:password_reset), password: "newpassword1" } }
+        run_test!
+      end
+      response "422", "invalid or expired token" do
+        schema ref(:error)
+        let(:body) { { token: "bad", password: "newpassword1" } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/account" do
+    get "Current user" do
+      tags "Account"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema ref(:user); run_test! }
+    end
+
+    delete "Delete account and all data" do
+      tags "Account"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
+  path "/api/v1/profile" do
+    get "Profile and goal" do
+      tags "Profile"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema ref(:profile); run_test! }
+    end
+
+    patch "Update profile. Calorie target >= floor; target BMI >= 18.5; pace <= 1 kg/week" do
+      tags "Profile"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, properties: { profile: ref(:profile) } }
+      response "200", "ok" do
+        schema ref(:profile)
+        let(:body) { { profile: { sex: "female", daily_calorie_target: 1800 } } }
+        run_test!
+      end
+      response "422", "validation failed" do
+        schema ref(:error)
+        let(:body) { { profile: { daily_calorie_target: 500 } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/profile/calorie_suggestion" do
+    post "Preview a daily calorie target (not saved)" do
+      tags "Profile"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, required: false, schema: { type: :object, properties: { weekly_loss_kg: { type: :number, maximum: 1.0, default: 0.5 } } }
+
+      response "200", "suggestion" do
+        schema type: :object, properties: { bmr: { type: :integer }, tdee: { type: :integer }, daily_deficit: { type: :integer },
+                                            suggested: { type: :integer }, floor_applied: { type: :boolean }, calorie_floor: { type: :integer } }
+        let(:body) { { weekly_loss_kg: 0.5 } }
+        before { user.profile.update!(sex: "male", height_cm: 178, activity_level: "moderate", start_weight_kg: 85, birth_date: "1990-01-01") }
+        run_test!
+      end
+
+      response "422", "profile incomplete" do
+        schema ref(:error)
+        let(:body) { {} }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/plan_items" do
+    get "List plan items (recurring rules)" do
+      tags "Plan"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema collection(:plan_item); run_test! }
+    end
+
+    post "Create a plan item" do
+      tags "Plan"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[plan_item], properties: { plan_item: ref(:plan_item) } }
+      response "201", "created" do
+        schema ref(:plan_item)
+        let(:body) { { plan_item: { kind: "meal", title: "Lunch", time_of_day: "12:30", target_calories: 600 } } }
+        run_test!
+      end
+      response "422", "validation failed" do
+        schema ref(:error)
+        let(:body) { { plan_item: { kind: "nap", title: "" } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/plan_items/{id}" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+    let(:id) { create(:plan_item, user: user).id }
+
+    get "Show a plan item" do
+      tags "Plan"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema ref(:plan_item); run_test! }
+      response("404", "not found") { schema ref(:error); let(:id) { SecureRandom.uuid }; run_test! }
+    end
+
+    patch "Update a plan item" do
+      tags "Plan"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, properties: { plan_item: ref(:plan_item) } }
+      response "200", "ok" do
+        schema ref(:plan_item)
+        let(:body) { { plan_item: { title: "Dinner" } } }
+        run_test!
+      end
+    end
+
+    delete "Delete a plan item (logs are kept, unlinked)" do
+      tags "Plan"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
+  path "/api/v1/plan" do
+    get "A day's plan with log status" do
+      tags "Plan"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      parameter name: :date, in: :query, type: :string, format: :date, required: false
+      response "200", "ok" do
+        schema type: :object, properties: { date: { type: :string, format: :date },
+                                            data: { type: :array, items: { allOf: [ ref(:plan_item), { type: :object, properties: { status: { type: :string, enum: %w[pending done skipped] } } } ] } } }
+        run_test!
+      end
+    end
+  end
+
+  {
+    "meal_logs" => [ "Meal logs", :meal_log, { meal_type: "lunch", name: "Salad", calories: 450 } ],
+    "workout_logs" => [ "Workout logs", :workout_log, { workout_type: "run", duration_min: 30 } ],
+    "weigh_ins" => [ "Weigh-ins (one per day)", :weigh_in, { weight_kg: 84.2 } ]
+  }.each do |plural, (label, schema_name, example)|
+    path "/api/v1/#{plural}" do
+      get "List #{label.downcase}" do
+        tags label
+        security [ { bearer: [] } ]
+        produces "application/json"
+        range_params
+        response("200", "ok") { schema collection(schema_name); run_test! }
+      end
+
+      post "Create (date defaults to the user's today)" do
+        tags label
+        security [ { bearer: [] } ]
+        consumes "application/json"
+        produces "application/json"
+        parameter name: :body, in: :body, schema: { type: :object, properties: { schema_name => ref(schema_name) } }
+        response "201", "created" do
+          schema ref(schema_name)
+          let(:body) { { schema_name => example } }
+          run_test!
+        end
+        response "422", "validation failed" do
+          schema ref(:error)
+          let(:body) { { schema_name => { weight_kg: -1, meal_type: "x", workout_type: "", calories: -1 } } }
+          run_test!
+        end
+      end
+    end
+
+    path "/api/v1/#{plural}/{id}" do
+      parameter name: :id, in: :path, type: :string, format: :uuid
+      let(:id) { create(schema_name, user: user).id }
+
+      get "Show" do
+        tags label
+        security [ { bearer: [] } ]
+        produces "application/json"
+        response("200", "ok") { schema ref(schema_name); run_test! }
+      end
+
+      patch "Update" do
+        tags label
+        security [ { bearer: [] } ]
+        consumes "application/json"
+        produces "application/json"
+        parameter name: :body, in: :body, schema: { type: :object, properties: { schema_name => ref(schema_name) } }
+        response "200", "ok" do
+          schema ref(schema_name)
+          let(:body) { { schema_name => example } }
+          run_test!
+        end
+      end
+
+      delete "Delete" do
+        tags label
+        security [ { bearer: [] } ]
+        response("204", "no content") { run_test! }
+      end
+    end
+  end
+
+  path "/api/v1/dashboard" do
+    get "Today: calories vs target, workouts, streak, weight progress" do
+      tags "Dashboard"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        schema type: :object, properties: {
+          date: { type: :string, format: :date },
+          calories: { type: :object, properties: { consumed: { type: :integer }, target: { type: :integer, nullable: true }, remaining: { type: :integer, nullable: true } } },
+          workouts_done: { type: :integer }, streak_days: { type: :integer, description: "Consecutive days with a meal logged" },
+          weight: { type: :object, properties: { latest_kg: { type: :number, nullable: true }, start_kg: { type: :number, nullable: true },
+                                                 target_kg: { type: :number, nullable: true }, progress_pct: { type: :number, nullable: true } } }
+        }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/summaries/weekly" do
+    get "Monday-Sunday summary" do
+      tags "Dashboard"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      parameter name: :week_of, in: :query, type: :string, format: :date, required: false, description: "Any date inside the week"
+      response "200", "ok" do
+        schema type: :object, properties: {
+          from: { type: :string, format: :date }, to: { type: :string, format: :date }, target: { type: :integer, nullable: true },
+          days: { type: :array, items: { type: :object, properties: { date: { type: :string, format: :date }, calories: { type: :integer } } } },
+          avg_calories: { type: :integer, nullable: true }, days_logged: { type: :integer }, workouts_done: { type: :integer },
+          workouts_skipped: { type: :integer }, weight_change_kg: { type: :number, nullable: true }
+        }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/devices" do
+    post "Register an Expo push token (idempotent)" do
+      tags "Devices"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[device], properties: { device: ref(:device) } }
+      response "201", "created" do
+        schema ref(:device)
+        let(:body) { { device: { expo_push_token: "ExponentPushToken[abc]", platform: "ios" } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/devices/{token}" do
+    delete "Unregister a push token (URL-encode it)" do
+      tags "Devices"
+      security [ { bearer: [] } ]
+      parameter name: :token, in: :path, type: :string
+      let(:token) { CGI.escape(user.devices.create!(expo_push_token: "ExponentPushToken[x]").expo_push_token) }
+      response("204", "no content") { run_test! }
+    end
+  end
+end

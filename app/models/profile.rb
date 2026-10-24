@@ -1,0 +1,45 @@
+class Profile < ApplicationRecord
+  CALORIE_FLOOR = Integer(ENV.fetch("CALORIE_FLOOR", 1200))
+  MAX_WEEKLY_LOSS_KG = 1.0
+  MIN_TARGET_BMI = 18.5
+  SEXES = %w[female male].freeze
+  ACTIVITY_LEVELS = %w[sedentary light moderate active very_active].freeze
+
+  belongs_to :user
+
+  validates :sex, inclusion: { in: SEXES }, allow_nil: true
+  validates :activity_level, inclusion: { in: ACTIVITY_LEVELS }, allow_nil: true
+  validates :height_cm, numericality: { greater_than: 100, less_than: 250 }, allow_nil: true
+  validates :start_weight_kg, :target_weight_kg, numericality: { greater_than: 30, less_than: 400 }, allow_nil: true
+  validates :daily_calorie_target, numericality: { only_integer: true, greater_than_or_equal_to: CALORIE_FLOOR, less_than_or_equal_to: 6000 },
+                                   allow_nil: true
+  validate :target_bmi_is_healthy
+  validate :target_pace_is_safe
+
+  def age(on: user.today)
+    return unless birth_date
+
+    years = on.year - birth_date.year
+    years -= 1 if on < birth_date + years.years
+    years
+  end
+
+  private
+
+  def target_bmi_is_healthy
+    return unless height_cm && target_weight_kg
+
+    bmi = target_weight_kg / ((height_cm / 100.0)**2)
+    errors.add(:target_weight_kg, "would give a BMI below #{MIN_TARGET_BMI}") if bmi < MIN_TARGET_BMI
+  end
+
+  def target_pace_is_safe
+    return unless start_weight_kg && target_weight_kg && target_date && target_weight_kg < start_weight_kg
+
+    weeks = (target_date - user.today).to_f / 7
+    return errors.add(:target_date, "must be in the future") if weeks <= 0
+
+    rate = (start_weight_kg - target_weight_kg) / weeks
+    errors.add(:target_date, "requires losing more than #{MAX_WEEKLY_LOSS_KG} kg/week") if rate > MAX_WEEKLY_LOSS_KG
+  end
+end
