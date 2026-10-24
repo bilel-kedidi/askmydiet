@@ -21,7 +21,7 @@ class CoachUsage < ApplicationRecord
     output = usage[:output_tokens].to_i
     cache_read = usage[:cache_read_tokens].to_i
     cache_write = usage[:cache_creation_tokens].to_i
-    create!(user: user, conversation: conversation, purpose: purpose, model: model.to_s, input_tokens: input,
+    create!(user: user, plan: user.effective_plan, conversation: conversation, purpose: purpose, model: model.to_s, input_tokens: input,
             output_tokens: output, cache_read_tokens: cache_read, cache_creation_tokens: cache_write,
             cost_micros: cost_micros(model, input: input, output: output, cache_read: cache_read, cache_write: cache_write))
   end

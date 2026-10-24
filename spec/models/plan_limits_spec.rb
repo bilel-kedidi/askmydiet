@@ -10,6 +10,17 @@ RSpec.describe PlanLimits do
     expect(free.daily_cost_micros).to be < premium.daily_cost_micros
   end
 
+  it "gives free plans a cheaper model, each configurable by env var" do
+    expect(described_class.for_plan("free")).to have_attributes(coach_model: "claude-haiku-5-5", estimate_model: "claude-haiku-5-5")
+    expect(described_class.for_plan("premium")).to have_attributes(coach_model: "claude-opus-5-5", estimate_model: "claude-sonnet-5-5")
+
+    allow(ENV).to receive(:fetch).and_call_original
+    allow(ENV).to receive(:fetch).with("FREE_COACH_MODEL", anything).and_return("claude-sonnet-5-5")
+    allow(ENV).to receive(:fetch).with("COACH_MODEL", anything).and_return("claude-fable-5-1")
+    expect(described_class.for_plan("free").coach_model).to eq("claude-sonnet-5-5")
+    expect(described_class.for_plan("premium").coach_model).to eq("claude-fable-5-1")
+  end
+
   it "treats unknown plans as free" do
     expect(described_class.for_plan("platinum").plan).to eq("free")
   end

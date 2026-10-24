@@ -61,7 +61,7 @@ module Coach
                                "The user logged nothing yesterday. Check in gently."
       response = @llm.complete(system: [ { type: "text", text: Prompts::SYSTEM }, { type: "text", text: "CONTEXT\n#{context}\n\nTASK\n#{Prompts::CHECKIN}\n#{ask}" } ],
                                messages: [ { role: "user", content: "Write the check-in now." } ],
-                               model: LlmClient::DEFAULT_MODEL, max_tokens: 1024)
+                               model: limiter.limits.coach_model, max_tokens: 1024)
       CoachUsage.record!(user: user, conversation: conversation, purpose: "checkin", model: response.model, usage: response.usage)
       text = response.content.select { |b| b.type == :text }.map(&:text).join.strip
       text.presence || fallback(kind)

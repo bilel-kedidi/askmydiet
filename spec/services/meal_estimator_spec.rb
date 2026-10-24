@@ -18,9 +18,29 @@ RSpec.describe MealEstimator do
     expect(result).to have_attributes(name: "Chicken salad", meal_type: "lunch", calories: 400, confidence: "medium")
     expect(result.items.size).to eq(3)
     call = fake.calls.first
-    expect(call[:opts]).to include(model: "claude-sonnet-5-5", output_schema: described_class::SCHEMA)
+    expect(call[:opts]).to include(model: "claude-haiku-5-5", output_schema: described_class::SCHEMA) # free plan default
     expect(call[:messages].first[:content].last[:text]).to include("<description>", "chicken salad with dressing")
     expect(CoachUsage.last).to have_attributes(purpose: "meal_estimate", user_id: user.id)
+  end
+
+  it "uses the plan's estimate model: a cheaper one for free, Sonnet for premium, recorded with the plan" do
+    premium = create(:user)
+    premium.apply_entitlement!(plan: "premium")
+    fake = llm(estimate_json)
+    described_class.new(premium, llm: fake).call(description: "x")
+
+    expect(fake.calls.first[:opts]).to include(model: "claude-sonnet-5-5")
+    expect(CoachUsage.last).to have_attributes(plan: "premium", purpose: "meal_estimate")
+  end
+
+  it "records the free plan on usage and honours an env override of the free model" do
+    allow(ENV).to receive(:fetch).and_call_original
+    allow(ENV).to receive(:fetch).with("FREE_MEAL_ESTIMATE_MODEL", anything).and_return("claude-sonnet-5-5")
+    fake = llm(estimate_json)
+    described_class.new(user, llm: fake).call(description: "x")
+
+    expect(fake.calls.first[:opts]).to include(model: "claude-sonnet-5-5")
+    expect(CoachUsage.last.plan).to eq("free")
   end
 
   it "sends the photo as a base64 image block" do

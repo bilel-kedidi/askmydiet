@@ -45,7 +45,7 @@ module Coach
       text = +""
 
       MAX_STEPS.times do
-        response = @llm.stream(system: system, messages: messages, tools: tools) do |delta|
+        response = @llm.stream(system: system, messages: messages, tools: tools, model: PlanLimits.for(@user).coach_model) do |delta|
           text << delta
           @emit.call(:delta, text: delta)
         end

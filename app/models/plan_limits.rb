@@ -1,9 +1,9 @@
-# What each plan includes. Everything is overridable per environment so limits can be tuned without a deploy
+# What each plan includes, including which model it gets (free defaults to the cheapest model). Everything is overridable per environment so limits can be tuned without a deploy
 # of code. The numbers cap what a user can cost: the daily spend cap applies on top of the message counts.
 class PlanLimits
   PLANS = %w[free premium].freeze
 
-  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, :ads, keyword_init: true) do
+  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, :ads, :coach_model, :estimate_model, keyword_init: true) do
     def premium? = plan == "premium"
   end
 
@@ -13,11 +13,15 @@ class PlanLimits
     case plan
     when "premium"
       Limits.new(plan: "premium", ai_checkins: true, ads: false,
+                 coach_model: ENV.fetch("COACH_MODEL", "claude-opus-5-5"),
+                 estimate_model: ENV.fetch("MEAL_ESTIMATE_MODEL", "claude-sonnet-5-5"),
                  coach_messages_per_day: int("COACH_DAILY_MESSAGES", 50),
                  estimates_per_day: int("MEAL_ESTIMATES_PER_DAY", 30),
                  daily_cost_micros: int("COACH_DAILY_COST_MICROS", 1_500_000)) # $1.50
     else
       Limits.new(plan: "free", ai_checkins: false, ads: true,
+                 coach_model: ENV.fetch("FREE_COACH_MODEL", "claude-haiku-5-5"),
+                 estimate_model: ENV.fetch("FREE_MEAL_ESTIMATE_MODEL", "claude-haiku-5-5"),
                  coach_messages_per_day: int("FREE_COACH_MESSAGES_PER_DAY", 5),
                  estimates_per_day: int("FREE_MEAL_ESTIMATES_PER_DAY", 3),
                  daily_cost_micros: int("FREE_DAILY_COST_MICROS", 300_000)) # $0.30

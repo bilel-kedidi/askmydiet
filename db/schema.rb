@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_150001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_25_160001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -66,7 +66,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_150001) do
     t.integer "cache_creation_tokens", default: 0, null: false
     t.bigint "cost_micros", default: 0, null: false
     t.datetime "created_at", null: false
+    t.string "plan"
     t.index ["conversation_id"], name: "index_coach_usages_on_conversation_id"
+    t.index ["plan", "created_at"], name: "index_coach_usages_on_plan_and_created_at"
     t.index ["user_id", "created_at"], name: "index_coach_usages_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_coach_usages_on_user_id"
   end

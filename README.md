@@ -108,6 +108,8 @@ Limits per plan live in `PlanLimits` and are enforced by `Coach::RateLimiter`; e
 | Coach messages / day | 5 (`FREE_COACH_MESSAGES_PER_DAY`) | 50 (`COACH_DAILY_MESSAGES`) |
 | Calorie estimates / day | 3 (`FREE_MEAL_ESTIMATES_PER_DAY`) | 30 (`MEAL_ESTIMATES_PER_DAY`) |
 | Daily AI spend cap | $0.30 (`FREE_DAILY_COST_MICROS`) | $1.50 (`COACH_DAILY_COST_MICROS`) |
+| Coach model | `claude-haiku-5-5` (`FREE_COACH_MODEL`) | `claude-opus-5-5` (`COACH_MODEL`) |
+| Calorie-estimate model | `claude-haiku-5-5` (`FREE_MEAL_ESTIMATE_MODEL`) | `claude-sonnet-5-5` (`MEAL_ESTIMATE_MODEL`) |
 | Coach check-ins | template text, no model call | written by the model |
 
 Everything else (logging, plan, water, weight, reminders, the safety features) is free. A 429 includes
@@ -130,3 +132,18 @@ When connecting AdMob (requires a development build, not Expo Go), also:
 - request non-personalised ads and send no keywords (`AD_REQUEST_OPTIONS`); never pass weight, goals, meals or coach text,
 - show the consent form (UMP for GDPR, App Tracking Transparency on iOS) before the first ad request,
 - in the AdMob console block sensitive categories: dieting and weight loss, supplements, cosmetic surgery, dating, gambling.
+
+### Measured cost per plan
+
+Every model call records its plan, model, tokens and cost. See what each plan really costs:
+
+```bash
+bin/rails "coach:cost_report[30]"                       # last 30 days
+PRICE_MONTHLY=9.99 STORE_FEE=0.15 bin/rails "coach:cost_report[30]"   # model your price
+```
+
+It prints, per plan: users, calls, total, average / p90 / max per user, a 30-day projection per user and cost per active
+user-day; plus cost by purpose (chat, estimates, summaries, check-ins) and by model, and the economics at your assumed price:
+the premium margin per subscriber and how many free users one subscriber can carry. The free-plan models default to Haiku
+and have not been quality-tested with real calls: compare a few conversations and photos before launch, and flip
+`FREE_COACH_MODEL` / `FREE_MEAL_ESTIMATE_MODEL` to Sonnet if Haiku isn't good enough.

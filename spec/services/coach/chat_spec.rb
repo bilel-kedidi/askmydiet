@@ -20,6 +20,19 @@ RSpec.describe Coach::Chat do
     expect(usage.cost_micros).to eq(4000 + 2000)
   end
 
+  it "uses a cheaper coach model on the free plan and the premium model on premium, recording the plan" do
+    llm = FakeLlm.new([ FakeLlm.text("ok") ])
+    run(llm, "hi")
+    expect(llm.calls.first[:opts]).to include(model: "claude-haiku-5-5")
+    expect(CoachUsage.last.plan).to eq("free")
+
+    user.apply_entitlement!(plan: "premium")
+    llm = FakeLlm.new([ FakeLlm.text("ok") ])
+    run(llm, "hi again")
+    expect(llm.calls.first[:opts]).to include(model: "claude-opus-5-5")
+    expect(CoachUsage.last.plan).to eq("premium")
+  end
+
   it "tells the coach which units the user prefers" do
     user.update!(unit_system: "imperial")
     llm = FakeLlm.new([ FakeLlm.text("ok") ])
