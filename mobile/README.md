@@ -24,3 +24,9 @@ and set `EXPO_PUBLIC_API_URL=http://localhost:3100`.
 - `src/ui` — small themed component kit (light/dark).
 
 Password-reset emails link to `coachdiet://reset-password?token=…`, handled by `(auth)/reset-password`.
+
+## Coach tab
+
+`src/api/coach.ts` streams the reply with `expo/fetch` (Server-Sent Events, parsed by `src/lib/sse.ts`).
+Tool actions show as "✓ Logged lunch…" lines, and plan suggestions as cards the user accepts or dismisses.
+Push notifications need a real device and an EAS project id (`eas init`, then `extra.eas.projectId` in `app.json`).

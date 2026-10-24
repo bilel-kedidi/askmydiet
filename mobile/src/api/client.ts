@@ -25,6 +25,8 @@ const humanize = (s: string) => {
 };
 
 let token: string | null = null;
+
+export const getToken = () => token;
 let onUnauthorized: (() => void) | null = null;
 
 export function configureClient(opts: { token?: string | null; onUnauthorized?: (() => void) | null }) {

@@ -11,6 +11,7 @@ export type User = {
   name: string | null;
   time_zone: string;
   unit_system: UnitSystem;
+  coach_checkins_enabled: boolean;
 };
 
 export type AuthResponse = { user: User; token: string };
@@ -103,4 +104,37 @@ export type Reminder = {
   local_time: string;
   days_of_week: number[];
   enabled: boolean;
+};
+
+export type ToolEvent = { name: string; summary: string; proposal_id?: string };
+
+export type ProposalChange = {
+  action: "add" | "update" | "remove" | "set_calorie_target";
+  plan_item_id?: string;
+  fields?: Partial<PlanItem>;
+  calories?: number;
+};
+
+export type PlanChangeProposal = {
+  id: string;
+  summary: string;
+  status: "pending" | "accepted" | "rejected";
+  changes: ProposalChange[];
+};
+
+export type CoachMessage = {
+  id: string;
+  role: "user" | "assistant";
+  kind: "chat" | "checkin" | "safety";
+  content: string;
+  tool_events: ToolEvent[];
+  created_at: string;
+  proposals: PlanChangeProposal[];
+};
+
+export type CoachConversation = {
+  id: string;
+  safety_mode: boolean;
+  has_more: boolean;
+  data: CoachMessage[];
 };

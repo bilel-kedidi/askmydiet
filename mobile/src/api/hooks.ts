@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/
 
 import { api } from "./client";
 import type {
-  CalorieSuggestion, Dashboard, MealLog, PlanEntry, PlanItem, Profile, Reminder, User, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, Dashboard, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, User, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -18,6 +18,7 @@ export const keys = {
   workouts: ["workout_logs"] as const,
   weighIns: ["weigh_ins"] as const,
   reminders: ["reminders"] as const,
+  coach: ["coach"] as const,
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
@@ -37,7 +38,7 @@ export const useUpdateProfile = () =>
   useInvalidating((profile: Partial<Profile>) => api.patch<Profile>("/profile", { profile }), keys.profile);
 
 export const useUpdateAccount = () =>
-  useInvalidating((user: Partial<Pick<User, "name" | "time_zone" | "unit_system">>) => api.patch<User>("/account", { user }));
+  useInvalidating((user: Partial<Pick<User, "name" | "time_zone" | "unit_system" | "coach_checkins_enabled">>) => api.patch<User>("/account", { user }));
 
 export const useCalorieSuggestion = () =>
   useMutation({
@@ -107,3 +108,18 @@ export const useUpdateReminder = () =>
   );
 
 export const useDeleteReminder = () => useInvalidating((id: string) => api.delete(`/reminders/${id}`), keys.reminders);
+
+export const useCoachConversation = () =>
+  useQuery({ queryKey: keys.coach, queryFn: () => api.get<CoachConversation>("/coach/conversation") });
+
+export const useDeleteCoachHistory = () => useInvalidating(() => api.delete("/coach/conversation"), keys.coach);
+
+// Accepting a proposal can change the plan or calorie target, so refresh those too.
+export const useDecideProposal = () =>
+  useInvalidating(
+    ({ id, decision }: { id: string; decision: "accept" | "reject" }) =>
+      api.post<PlanChangeProposal>(`/coach/proposals/${id}/${decision}`),
+    keys.coach,
+    keys.planItems,
+    keys.profile,
+  );

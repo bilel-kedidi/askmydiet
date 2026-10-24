@@ -1,4 +1,5 @@
-import { Redirect, Stack, usePathname } from "expo-router";
+import * as Notifications from "expo-notifications";
+import { Redirect, Stack, usePathname, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator } from "react-native";
 
@@ -10,12 +11,21 @@ import { Centered, QueryState } from "@/ui";
 export default function AppLayout() {
   const { data: profile, isPending, error, refetch } = useProfile();
   const pathname = usePathname();
+  const router = useRouter();
   const complete = isProfileComplete(profile);
 
   // Ask for notification permission once the user has finished onboarding, not on first launch.
   useEffect(() => {
     if (complete) registerForPush().catch(() => {});
   }, [complete]);
+
+  // Tapping a coach check-in opens the chat.
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      if (response.notification.request.content.data?.type === "coach_checkin") router.push("/coach");
+    });
+    return () => sub.remove();
+  }, [router]);
 
   if (isPending) return <Centered><ActivityIndicator /></Centered>;
   if (error) return <Centered><QueryState error={error} onRetry={refetch} /></Centered>;
