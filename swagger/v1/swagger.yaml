@@ -1374,6 +1374,282 @@ paths:
                         type: boolean
                       ads:
                         type: boolean
+  "/api/v1/health":
+    get:
+      summary: Health platform connection status
+      tags:
+      - Health sync
+      description: Apple Health / Health Connect sync. The app reads the platform
+        store on the device (after the user grants permission) and sends batches here;
+        the server never contacts the platform. Disconnecting deletes everything synced.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  connected:
+                    type: boolean
+                  source:
+                    type: string
+                    enum:
+                    - apple_health
+                    - health_connect
+                    nullable: true
+                  connected_at:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  last_synced_at:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  share_activity_with_coach:
+                    type: boolean
+    patch:
+      summary: Opt in or out of sharing phone activity with the AI coach (off by default)
+      tags:
+      - Health sync
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - share_activity_with_coach
+              properties:
+                share_activity_with_coach:
+                  type: boolean
+  "/api/v1/health/connect":
+    post:
+      summary: Mark a health platform as connected (call after the OS permission is
+        granted)
+      tags:
+      - Health sync
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: connected
+        '422':
+          description: unknown source
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - source
+              properties:
+                source:
+                  type: string
+                  enum:
+                  - apple_health
+                  - health_connect
+  "/api/v1/health/connection":
+    delete:
+      summary: Disconnect and delete everything that was synced (manual entries are
+        kept)
+      tags:
+      - Health sync
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/health/sync":
+    post:
+      summary: Send a batch of weights, workouts and daily activity read from the
+        health platform
+      tags:
+      - Health sync
+      description: Idempotent per `external_id` (and per date for activity). Manual
+        entries are never overwritten; a manual workout of the same type on the same
+        day prevents a duplicate. At most 500 items per list, dates within the last
+        400 days. Invalid items are reported in `errors`.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: applied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  weights:
+                    type: object
+                  workouts:
+                    type: object
+                  activity:
+                    type: object
+                  errors:
+                    type: array
+                    items:
+                      type: string
+        '409':
+          description: not connected
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weights:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      external_id:
+                        type: string
+                      measured_at:
+                        type: string
+                        format: date-time
+                      weight_kg:
+                        type: number
+                workouts:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      external_id:
+                        type: string
+                      workout_type:
+                        type: string
+                      started_at:
+                        type: string
+                        format: date-time
+                      duration_min:
+                        type: integer
+                      calories_burned:
+                        type: integer
+                activity:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      date:
+                        type: string
+                        format: date
+                      steps:
+                        type: integer
+                      active_kcal:
+                        type: integer
+  "/api/v1/health/pending_exports":
+    get:
+      summary: Manual weigh-ins not yet written to the health platform
+      tags:
+      - Health sync
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        measured_on:
+                          type: string
+                          format: date
+                        weight_kg:
+                          type: number
+  "/api/v1/health/exported":
+    post:
+      summary: Mark weigh-ins as written to the health platform
+      tags:
+      - Health sync
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - ids
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: string
+  "/api/v1/health/activity_suggestion":
+    get:
+      summary: A confirmable suggestion to change the activity level (and calorie
+        target) based on a month of steps, or null
+      tags:
+      - Health sync
+      description: One level at a time, needs 14+ days of data, keeps your deficit
+        or surplus, never below the calorie floor, never in wellbeing mode, and at
+        most once a month. The app applies it with PATCH /profile after the user confirms.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  suggestion:
+                    type: object
+                    nullable: true
+                    properties:
+                      current_level:
+                        type: string
+                      suggested_level:
+                        type: string
+                      avg_steps:
+                        type: integer
+                      days_with_data:
+                        type: integer
+                      current_calorie_target:
+                        type: integer
+                      suggested_calorie_target:
+                        type: integer
+  "/api/v1/health/activity_suggestion/dismiss":
+    post:
+      summary: Dismiss the suggestion for 30 days
+      tags:
+      - Health sync
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
   "/api/v1/dashboard":
     get:
       summary: 'Today: calories vs target, workouts, streak, weight progress'

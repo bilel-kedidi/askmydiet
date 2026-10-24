@@ -34,6 +34,16 @@ Rails.application.routes.draw do
       resource :weekly_summary, only: :show, path: "summaries/weekly"
       resources :reminders
       resource :subscription, only: :show
+
+      get "health", to: "health#show"
+      patch "health", to: "health#update"
+      post "health/connect", to: "health#connect"
+      delete "health/connection", to: "health#disconnect"
+      post "health/sync", to: "health#sync"
+      get "health/activity_suggestion", to: "health#activity_suggestion"
+      post "health/activity_suggestion/dismiss", to: "health#dismiss_activity_suggestion"
+      get "health/pending_exports", to: "health#pending_exports"
+      post "health/exported", to: "health#mark_exported"
       resources :devices, only: :create
 
       get "coach/conversation", to: "coach_conversations#show"

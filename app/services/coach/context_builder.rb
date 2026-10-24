@@ -38,6 +38,7 @@ module Coach
       lines << plan_line(today)
       lines << week_line(today)
       lines << weight_line
+      lines << activity_line(today)
       lines << pending_line
       lines.compact
     end
@@ -77,6 +78,17 @@ module Coach
       week = WeeklySummary.new(@user, week_of: today).call
       days = week[:days].map { |d| "#{d[:date].strftime('%a')} #{d[:calories]}" }.join(", ")
       "This week (kcal/day): #{days}. Days logged #{week[:days_logged]}, workouts done #{week[:workouts_done]}, skipped #{week[:workouts_skipped]}."
+    end
+
+    # Phone activity data goes to the AI provider only when the user opted in (share_activity_with_coach).
+    def activity_line(today)
+      return unless @user.health_connected? && @user.share_activity_with_coach
+
+      days = @user.daily_activities.between(today - 6, today).where("steps > 0")
+      workouts = @user.workout_logs.done.where(source: User::HEALTH_SOURCES, performed_on: (today - 6)..today).count
+      return "Phone activity: no data yet." if days.none?
+
+      "Phone activity (last 7 days): avg #{days.average(:steps).to_f.round} steps/day over #{days.count} days, #{workouts} workout(s) from the phone."
     end
 
     def weight_line

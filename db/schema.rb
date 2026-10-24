@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_160001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_25_185900) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -82,6 +82,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_160001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_conversations_on_user_id"
+  end
+
+  create_table "daily_activities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "date", null: false
+    t.integer "steps", default: 0, null: false
+    t.integer "active_kcal"
+    t.string "source", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "date"], name: "index_daily_activities_on_user_id_and_date", unique: true
+    t.index ["user_id"], name: "index_daily_activities_on_user_id"
   end
 
   create_table "devices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -211,6 +223,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_160001) do
     t.datetime "email_confirmed_at"
     t.string "plan", default: "free", null: false
     t.datetime "plan_expires_at"
+    t.string "health_source"
+    t.datetime "health_connected_at"
+    t.datetime "health_last_synced_at"
+    t.boolean "share_activity_with_coach", default: false, null: false
+    t.datetime "health_nudge_dismissed_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
@@ -232,7 +249,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_160001) do
     t.text "note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", default: "manual", null: false
+    t.string "external_id"
+    t.datetime "measured_at"
+    t.datetime "exported_at"
     t.index ["user_id", "measured_on"], name: "index_weigh_ins_on_user_id_and_measured_on", unique: true
+    t.index ["user_id", "source", "external_id"], name: "index_weigh_ins_on_source_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["user_id"], name: "index_weigh_ins_on_user_id"
   end
 
@@ -246,8 +268,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_160001) do
     t.integer "calories_burned"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", default: "manual", null: false
+    t.string "external_id"
+    t.datetime "started_at"
     t.index ["plan_item_id"], name: "index_workout_logs_on_plan_item_id"
     t.index ["user_id", "performed_on"], name: "index_workout_logs_on_user_id_and_performed_on"
+    t.index ["user_id", "source", "external_id"], name: "index_workout_logs_on_source_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["user_id"], name: "index_workout_logs_on_user_id"
   end
 
@@ -258,6 +284,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_160001) do
   add_foreign_key "coach_usages", "conversations", on_delete: :nullify
   add_foreign_key "coach_usages", "users"
   add_foreign_key "conversations", "users"
+  add_foreign_key "daily_activities", "users"
   add_foreign_key "devices", "users"
   add_foreign_key "meal_logs", "plan_items", on_delete: :nullify
   add_foreign_key "meal_logs", "users"

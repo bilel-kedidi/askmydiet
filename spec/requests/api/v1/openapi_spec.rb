@@ -446,6 +446,133 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
+  path "/api/v1/health" do
+    get "Health platform connection status" do
+      tags "Health sync"
+      description "Apple Health / Health Connect sync. The app reads the platform store on the device (after the user grants permission) " \
+                  "and sends batches here; the server never contacts the platform. Disconnecting deletes everything synced."
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        schema type: :object, properties: {
+          connected: { type: :boolean }, source: { type: :string, enum: User::HEALTH_SOURCES, nullable: true },
+          connected_at: { type: :string, format: "date-time", nullable: true }, last_synced_at: { type: :string, format: "date-time", nullable: true },
+          share_activity_with_coach: { type: :boolean }
+        }
+        run_test!
+      end
+    end
+
+    patch "Opt in or out of sharing phone activity with the AI coach (off by default)" do
+      tags "Health sync"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[share_activity_with_coach], properties: { share_activity_with_coach: { type: :boolean } } }
+      response("200", "ok") { let(:body) { { share_activity_with_coach: true } }; run_test! }
+    end
+  end
+
+  path "/api/v1/health/connect" do
+    post "Mark a health platform as connected (call after the OS permission is granted)" do
+      tags "Health sync"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[source], properties: { source: { type: :string, enum: User::HEALTH_SOURCES } } }
+      response("201", "connected") { let(:body) { { source: "apple_health" } }; run_test! }
+      response("422", "unknown source") { schema ref(:error); let(:body) { { source: "fitbit" } }; run_test! }
+    end
+  end
+
+  path "/api/v1/health/connection" do
+    delete "Disconnect and delete everything that was synced (manual entries are kept)" do
+      tags "Health sync"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
+  path "/api/v1/health/sync" do
+    post "Send a batch of weights, workouts and daily activity read from the health platform" do
+      tags "Health sync"
+      description "Idempotent per `external_id` (and per date for activity). Manual entries are never overwritten; a manual workout of the same type " \
+                  "on the same day prevents a duplicate. At most 500 items per list, dates within the last 400 days. Invalid items are reported in `errors`."
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, properties: {
+        weights: { type: :array, items: { type: :object, properties: { external_id: { type: :string }, measured_at: { type: :string, format: "date-time" }, weight_kg: { type: :number } } } },
+        workouts: { type: :array, items: { type: :object, properties: { external_id: { type: :string }, workout_type: { type: :string }, started_at: { type: :string, format: "date-time" }, duration_min: { type: :integer }, calories_burned: { type: :integer } } } },
+        activity: { type: :array, items: { type: :object, properties: { date: { type: :string, format: :date }, steps: { type: :integer }, active_kcal: { type: :integer } } } }
+      } }
+      response "200", "applied" do
+        let(:counts) { { type: :object, properties: { created: { type: :integer }, updated: { type: :integer }, skipped: { type: :integer }, invalid: { type: :integer } } } }
+        schema type: :object, properties: { weights: { type: :object }, workouts: { type: :object }, activity: { type: :object }, errors: { type: :array, items: { type: :string } } }
+        before { user.update!(health_source: "apple_health") }
+        let(:body) { { weights: [ { external_id: "w1", measured_at: Time.current.iso8601, weight_kg: 82.4 } ], activity: [ { date: Date.current.iso8601, steps: 5000 } ] } }
+        run_test!
+      end
+      response "409", "not connected" do
+        schema ref(:error)
+        let(:body) { { weights: [] } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/health/pending_exports" do
+    get "Manual weigh-ins not yet written to the health platform" do
+      tags "Health sync"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        before { user.update!(health_source: "health_connect") }
+        schema type: :object, properties: { data: { type: :array, items: { type: :object, properties: { id: { type: :string }, measured_on: { type: :string, format: :date }, weight_kg: { type: :number } } } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/health/exported" do
+    post "Mark weigh-ins as written to the health platform" do
+      tags "Health sync"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[ids], properties: { ids: { type: :array, items: { type: :string } } } }
+      response "200", "ok" do
+        before { user.update!(health_source: "health_connect") }
+        let(:body) { { ids: [] } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/health/activity_suggestion" do
+    get "A confirmable suggestion to change the activity level (and calorie target) based on a month of steps, or null" do
+      tags "Health sync"
+      description "One level at a time, needs 14+ days of data, keeps your deficit or surplus, never below the calorie floor, never in wellbeing mode, " \
+                  "and at most once a month. The app applies it with PATCH /profile after the user confirms."
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        schema type: :object, properties: { suggestion: { type: :object, nullable: true, properties: {
+          current_level: { type: :string }, suggested_level: { type: :string }, avg_steps: { type: :integer }, days_with_data: { type: :integer },
+          current_calorie_target: { type: :integer }, suggested_calorie_target: { type: :integer } } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/health/activity_suggestion/dismiss" do
+    post "Dismiss the suggestion for 30 days" do
+      tags "Health sync"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
   path "/api/v1/dashboard" do
     get "Today: calories vs target, workouts, streak, weight progress" do
       tags "Dashboard"

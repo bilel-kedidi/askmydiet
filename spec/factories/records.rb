@@ -45,3 +45,12 @@ FactoryBot.define do
     amount_ml { 250 }
   end
 end
+
+FactoryBot.define do
+  factory :daily_activity do
+    user
+    date { Date.current }
+    steps { 5000 }
+    source { "apple_health" }
+  end
+end

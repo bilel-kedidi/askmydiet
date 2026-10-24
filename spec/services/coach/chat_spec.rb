@@ -24,13 +24,13 @@ RSpec.describe Coach::Chat do
     llm = FakeLlm.new([ FakeLlm.text("ok") ])
     run(llm, "hi")
     expect(llm.calls.first[:opts]).to include(model: "claude-haiku-5-5")
-    expect(CoachUsage.last.plan).to eq("free")
+    expect(CoachUsage.order(:created_at).last.plan).to eq("free")
 
     user.apply_entitlement!(plan: "premium")
     llm = FakeLlm.new([ FakeLlm.text("ok") ])
     run(llm, "hi again")
     expect(llm.calls.first[:opts]).to include(model: "claude-opus-5-5")
-    expect(CoachUsage.last.plan).to eq("premium")
+    expect(CoachUsage.order(:created_at).last.plan).to eq("premium")
   end
 
   it "tells the coach which units the user prefers" do

@@ -147,3 +147,29 @@ user-day; plus cost by purpose (chat, estimates, summaries, check-ins) and by mo
 the premium margin per subscriber and how many free users one subscriber can carry. The free-plan models default to Haiku
 and have not been quality-tested with real calls: compare a few conversations and photos before launch, and flip
 `FREE_COACH_MODEL` / `FREE_MEAL_ESTIMATE_MODEL` to Sonnet if Haiku isn't good enough.
+
+## Health sync (Apple Health / Health Connect)
+
+Server side is built; the app side needs a development build (see the checklist). The Google Fit APIs are being retired, so
+Android uses Health Connect.
+
+- The app reads steps, workouts and weight from the platform store **on the device** (after the user grants permission) and
+  `POST`s batches to `/api/v1/health/sync`; it writes weights the user entered by hand back to the platform
+  (`GET /health/pending_exports`, then `POST /health/exported`). The server never calls Apple or Google.
+- Records carry a `source` and `external_id`. Re-sending a batch changes nothing; manual entries are never overwritten
+  (a manual weigh-in beats a synced one on the same day; a manual workout of the same type that day prevents a duplicate);
+  synced weights are never exported back.
+- Disconnecting (`DELETE /health/connection`) deletes everything synced; manual data stays. Account deletion removes it too.
+- **Calorie target:** steps and workouts are shown, and never change the target on their own. Once a month,
+  `GET /health/activity_suggestion` may offer to move the activity level one step (keeping the same deficit or surplus, never
+  below the calorie floor, never in wellbeing mode); the user confirms it and the app saves it with `PATCH /profile`.
+- **Privacy:** ads are off for connected users (Apple's rule: health data must not be used for advertising); the AI coach sees
+  activity only after the user opts in (`PATCH /health`), and it is sent to the AI provider, so say so in the privacy policy.
+
+App-side checklist (not done yet):
+1. EAS development build; `react-native-health-connect` (+ `expo-build-properties`; do not install `expo-health-connect`) and
+   a HealthKit package (verify maintenance and Expo support first); HealthKit entitlement and usage strings.
+2. Google Play: Health apps declaration for steps, exercise sessions and weight, with a privacy policy that matches the one
+   linked from Health Connect. Apple: disclose the health data collected.
+3. One `HealthProvider` interface with an adapter per platform; connect screen; sync on app open; weight write-back;
+   Today shows steps; the monthly suggestion card.

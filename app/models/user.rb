@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   UNIT_SYSTEMS = %w[metric imperial].freeze
+  HEALTH_SOURCES = %w[apple_health health_connect].freeze
 
   has_secure_password
   generates_token_for :password_reset, expires_in: 30.minutes do
@@ -17,6 +18,7 @@ class User < ApplicationRecord
   has_many :workout_logs, dependent: :destroy
   has_many :weigh_ins, dependent: :destroy
   has_many :water_logs, dependent: :destroy
+  has_many :daily_activities, dependent: :destroy
   has_many :devices, dependent: :destroy
   has_many :reminders, dependent: :destroy
   has_many :conversations, dependent: :destroy
@@ -30,6 +32,7 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :unit_system, inclusion: { in: UNIT_SYSTEMS }
   validates :plan, inclusion: { in: PlanLimits::PLANS }
+  validates :health_source, inclusion: { in: HEALTH_SOURCES }, allow_nil: true
   validate :time_zone_must_exist
 
   after_create { create_profile! }
@@ -50,10 +53,22 @@ class User < ApplicationRecord
 
   def premium? = effective_plan == "premium"
 
-  # Ads are for free plans only, can be switched off globally (ADS_ENABLED=false), and are never shown while the
-  # user is in wellbeing mode: weight-loss or diet advertising is the wrong thing to put in front of someone struggling.
+  # Ads are for free plans only, can be switched off globally (ADS_ENABLED=false), are never shown to users who connected
+  # a health platform (Apple's health-data rules), and are never shown while the user is in wellbeing mode: weight-loss or diet advertising is the wrong thing to put in front of someone struggling.
   def show_ads?
-    ENV.fetch("ADS_ENABLED", "true") != "false" && PlanLimits.for(self).ads && !coach_safety_mode?
+    ENV.fetch("ADS_ENABLED", "true") != "false" && PlanLimits.for(self).ads && !coach_safety_mode? && !health_connected?
+  end
+
+  def health_connected? = health_source.present?
+
+  # Removes everything that came from a health platform; manual entries are never touched.
+  def disconnect_health!
+    transaction do
+      weigh_ins.where.not(source: "manual").delete_all
+      workout_logs.where.not(source: "manual").delete_all
+      daily_activities.delete_all
+      update!(health_source: nil, health_connected_at: nil, health_last_synced_at: nil, share_activity_with_coach: false)
+    end
   end
 
   # The one place a plan changes. Called by the (future) subscription webhook or by `rake plan:set`; never by user input.
