@@ -423,6 +423,28 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
+  path "/api/v1/subscription" do
+    get "Current plan (free or premium), its limits and today's usage" do
+      tags "Subscription"
+      description "Plans are changed only on the server (subscription webhook or `rake plan:set`), never through the API. " \
+                  "When a limit is hit, 429 responses carry `details.upgrade: true` if upgrading would lift it."
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        schema type: :object, properties: {
+          plan: { type: :string, enum: PlanLimits::PLANS }, premium: { type: :boolean },
+          expires_at: { type: :string, format: "date-time", nullable: true },
+          limits: { type: :object, properties: { coach_messages_per_day: { type: :integer }, estimates_per_day: { type: :integer } } },
+          usage: { type: :object, properties: { coach_messages_today: { type: :integer }, estimates_today: { type: :integer } } },
+          features: { type: :object, properties: { ai_checkins: { type: :boolean } } },
+          upgrade_available: { type: :boolean },
+          premium_limits: { type: :object, properties: { coach_messages_per_day: { type: :integer }, estimates_per_day: { type: :integer }, ai_checkins: { type: :boolean } } }
+        }
+        run_test!
+      end
+    end
+  end
+
   path "/api/v1/dashboard" do
     get "Today: calories vs target, workouts, streak, weight progress" do
       tags "Dashboard"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_140001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_25_150001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -207,6 +207,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_140001) do
     t.boolean "coach_checkins_enabled", default: true, null: false
     t.datetime "coach_safety_until"
     t.datetime "email_confirmed_at"
+    t.string "plan", default: "free", null: false
+    t.datetime "plan_expires_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 

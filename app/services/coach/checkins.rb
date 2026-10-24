@@ -52,7 +52,9 @@ module Coach
     end
 
     def generate(user, conversation, kind)
-      return fallback(kind) unless RateLimiter.new(user, now: @now).budget_left?
+      # Free plans get the same check-ins from templates, so they cost nothing; premium gets personalised text.
+      limiter = RateLimiter.new(user, now: @now)
+      return fallback(kind) unless limiter.limits.ai_checkins && limiter.budget_left?
 
       context = ContextBuilder.new(user, conversation: conversation, now: @now).call
       ask = kind == "weekly" ? "It is the end of the week. Recap how the week went and suggest one focus for next week." :

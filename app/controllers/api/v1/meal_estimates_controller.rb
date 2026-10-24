@@ -17,7 +17,7 @@ module Api
       rescue Coach::RateLimited => e
         response.headers["Retry-After"] = e.retry_after.to_s
         render_error("rate_limited", "You've reached today's estimate limit. You can still enter calories yourself.",
-                     details: { reason: e.reason, retry_after: e.retry_after }, status: :too_many_requests)
+                     details: { reason: e.reason, retry_after: e.retry_after, upgrade: e.upgrade }, status: :too_many_requests)
       rescue MealEstimator::NotFood => e
         render_error("not_food", e.message, status: :unprocessable_content)
       rescue MealEstimator::Unavailable => e

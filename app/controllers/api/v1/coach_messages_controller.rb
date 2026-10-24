@@ -20,7 +20,7 @@ module Api
           Coach::RateLimiter.new(current_user).check!
         rescue Coach::RateLimited => e
           response.headers["Retry-After"] = e.retry_after.to_s
-          return render_error("rate_limited", "You've reached today's coach limit. Try again later.", details: { reason: e.reason, retry_after: e.retry_after }, status: :too_many_requests)
+          return render_error("rate_limited", "You've reached today's coach limit. Try again later.", details: { reason: e.reason, retry_after: e.retry_after, upgrade: e.upgrade }, status: :too_many_requests)
         end
 
         stream_reply(text)

@@ -14,6 +14,7 @@ export type User = {
   unit_system: UnitSystem;
   coach_checkins_enabled: boolean;
   email_confirmed: boolean;
+  plan: "free" | "premium";
 };
 
 export type AuthResponse = { user: User; token: string };
@@ -200,3 +201,14 @@ export type MealEstimate = {
 };
 
 export type MealEstimateResponse = { estimate: MealEstimate; photo_signed_id: string | null };
+
+export type Subscription = {
+  plan: "free" | "premium";
+  premium: boolean;
+  expires_at: string | null;
+  limits: { coach_messages_per_day: number; estimates_per_day: number };
+  usage: { coach_messages_today: number; estimates_today: number };
+  features: { ai_checkins: boolean };
+  upgrade_available: boolean;
+  premium_limits: { coach_messages_per_day: number; estimates_per_day: number; ai_checkins: boolean };
+};

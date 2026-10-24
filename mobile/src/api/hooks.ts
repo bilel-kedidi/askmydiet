@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey 
 
 import { api } from "./client";
 import type {
-  CalorieSuggestion, CoachConversation, Dashboard, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, User, WaterLog, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, Dashboard, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, Subscription, User, WaterLog, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -20,6 +20,7 @@ export const keys = {
   reminders: ["reminders"] as const,
   water: ["water_logs"] as const,
   coach: ["coach"] as const,
+  subscription: ["subscription"] as const,
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
@@ -146,3 +147,5 @@ export const useGoalPreview = (params: GoalPreviewParams | null) =>
     placeholderData: keepPreviousData,
     retry: false,
   });
+
+export const useSubscription = () => useQuery({ queryKey: keys.subscription, queryFn: () => api.get<Subscription>("/subscription") });

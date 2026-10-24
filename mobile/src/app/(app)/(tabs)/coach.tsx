@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 
@@ -29,7 +30,9 @@ export default function Coach() {
   const decide = useDecideProposal();
   const [input, setInput] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
+  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [upgrade, setUpgrade] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   const rows = useMemo(() => {
@@ -42,6 +45,7 @@ export default function Coach() {
     if (!text || pending) return;
     setInput("");
     setError(null);
+    setUpgrade(false);
     setPending({ user: text, assistant: "", tools: [] });
     abort.current = new AbortController();
     try {
@@ -51,7 +55,9 @@ export default function Coach() {
         onTool: (e) => setPending((p) => p && { ...p, tools: [...p.tools, e] }),
       });
     } catch (e) {
-      setError(e instanceof ApiError && e.code === "rate_limited" ? "You've reached today's coach limit. Try again tomorrow." : errorMessage(e));
+      const limited = e instanceof ApiError && e.code === "rate_limited";
+      setUpgrade(e instanceof ApiError && e.upgradeRequired);
+      setError(limited ? "You've reached today's coach limit." : errorMessage(e));
     } finally {
       // The server saved everything it could; reload it, plus data the coach may have logged.
       await qc.invalidateQueries();
@@ -75,6 +81,7 @@ export default function Coach() {
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
             {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : null}
+            {upgrade ? <Button title="See Premium for more messages" variant="secondary" onPress={() => router.push("/paywall")} /> : null}
             {pending ? (
               <>
                 {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}

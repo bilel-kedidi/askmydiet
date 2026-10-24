@@ -3,7 +3,9 @@ import { useState } from "react";
 import { ActivityIndicator, Image, View } from "react-native";
 
 import { estimateMeal } from "@/api/meals";
-import { useCreateMeal } from "@/api/hooks";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { keys, useCreateMeal } from "@/api/hooks";
 import { ApiError } from "@/api/client";
 import type { MealEstimateResponse, MealType } from "@/api/types";
 import { errorMessage, fieldErrors, parseNumber } from "@/lib/forms";
@@ -26,6 +28,7 @@ export default function AddMeal() {
   const router = useRouter();
   const t = useTheme();
   const create = useCreateMeal();
+  const qc = useQueryClient();
   const prefilled = !!params.name; // came from a plan item: just confirm
 
   const [mode, setMode] = useState<Mode>(prefilled ? "manual" : "photo");
@@ -34,6 +37,7 @@ export default function AddMeal() {
   const [result, setResult] = useState<MealEstimateResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [upgrade, setUpgrade] = useState(false);
 
   const [mealType, setMealType] = useState<MealType>(TYPES.some((x) => x.value === params.meal_type) ? (params.meal_type as MealType) : guessType());
   const [name, setName] = useState(params.name ?? "");
@@ -63,12 +67,15 @@ export default function AddMeal() {
     setBusy(true);
     setError(null);
     try {
+      setUpgrade(false);
       const r = await estimateMeal({ photoUri: mode === "photo" ? photoUri : null, description: text });
       setResult(r);
       setName(r.estimate.name);
       setCalories(String(r.estimate.calories));
       setMealType(r.estimate.meal_type);
+      void qc.invalidateQueries({ queryKey: keys.subscription });
     } catch (e) {
+      setUpgrade(e instanceof ApiError && e.upgradeRequired);
       setError(e instanceof ApiError && e.code === "rate_limited" ? "You've reached today's estimate limit. You can enter the calories yourself." : errorMessage(e));
     } finally {
       setBusy(false);
@@ -138,6 +145,7 @@ export default function AddMeal() {
       ) : null}
 
       <ErrorText>{error}</ErrorText>
+      {upgrade ? <Button title="See Premium for more estimates" variant="secondary" onPress={() => router.push("/paywall")} /> : null}
 
       {showForm ? (
         <>

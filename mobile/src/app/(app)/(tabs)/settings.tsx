@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { Alert, Switch } from "react-native";
 
-import { useDeleteCoachHistory, useProfile, useUpdateAccount } from "@/api/hooks";
+import { useDeleteCoachHistory, useProfile, useSubscription, useUpdateAccount } from "@/api/hooks";
+import { coachMeter, estimateMeter, leftToday } from "@/lib/plan";
 import { describeGoal } from "@/lib/goal";
 import { formatHeight, formatWeight } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
@@ -14,6 +15,7 @@ export default function Settings() {
   const updateAccount = useUpdateAccount();
   const deleteHistory = useDeleteCoachHistory();
   const units = useAuth(selectUnits);
+  const sub = useSubscription().data;
   const { data: p } = useProfile();
 
   const confirmDelete = () =>
@@ -35,6 +37,21 @@ export default function Settings() {
         <Text muted>{user?.email}</Text>
         <Segmented<UnitSystem> label="Units" value={units} onChange={(v) => updateAccount.mutate({ unit_system: v }, { onSuccess: setUser })} options={[{ value: "metric", label: "Metric (cm, kg)" }, { value: "imperial", label: "US (ft, lb)" }]} />
       </Card>
+      {sub ? (
+        <Card>
+          <Row>
+            <Text variant="heading">{sub.premium ? "Premium" : "Free plan"}</Text>
+            {sub.premium && sub.expires_at ? <Text variant="caption">until {new Date(sub.expires_at).toLocaleDateString()}</Text> : null}
+          </Row>
+          {!sub.premium ? (
+            <>
+              <Text variant="caption">Coach messages: {leftToday(coachMeter(sub))}</Text>
+              <Text variant="caption">Calorie estimates: {leftToday(estimateMeter(sub))}</Text>
+            </>
+          ) : null}
+          <Button title={sub.premium ? "Manage plan" : "See Premium"} variant="secondary" onPress={() => router.push("/paywall")} />
+        </Card>
+      ) : null}
       {p ? (
         <Card>
           <Text variant="heading">Goal</Text>

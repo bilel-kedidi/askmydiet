@@ -33,6 +33,7 @@ Rails.application.routes.draw do
       resource :dashboard, only: :show
       resource :weekly_summary, only: :show, path: "summaries/weekly"
       resources :reminders
+      resource :subscription, only: :show
       resources :devices, only: :create
 
       get "coach/conversation", to: "coach_conversations#show"

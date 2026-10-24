@@ -97,3 +97,23 @@ A profile has a `goal_type`: `lose`, `maintain` or `gain` (`POST /profile/goal_p
 
 Maintenance is Mifflin-St Jeor x activity. The same limits are enforced by `Profile` validations, so they hold for
 direct API calls and for coach-proposed plan changes. The coach is told the goal type and coaches toward it.
+
+## Plans (free / premium)
+
+`users.plan` is `free` or `premium`, with an optional `plan_expires_at` (a lapsed premium falls back to free on its own).
+Limits per plan live in `PlanLimits` and are enforced by `Coach::RateLimiter`; every limit is an env var.
+
+| | Free | Premium |
+|---|---|---|
+| Coach messages / day | 5 (`FREE_COACH_MESSAGES_PER_DAY`) | 50 (`COACH_DAILY_MESSAGES`) |
+| Calorie estimates / day | 3 (`FREE_MEAL_ESTIMATES_PER_DAY`) | 30 (`MEAL_ESTIMATES_PER_DAY`) |
+| Daily AI spend cap | $0.30 (`FREE_DAILY_COST_MICROS`) | $1.50 (`COACH_DAILY_COST_MICROS`) |
+| Coach check-ins | template text, no model call | written by the model |
+
+Everything else (logging, plan, water, weight, reminders, the safety features) is free. A 429 includes
+`details.upgrade: true` when moving to premium would lift the limit that was hit. `GET /api/v1/subscription` returns the
+plan, limits and today's usage.
+
+The plan can only be changed on the server: `User#apply_entitlement!(plan:, expires_at:)`. For now use
+`rake "plan:set[someone@example.com,premium,30]"` (days optional). A RevenueCat webhook will call the same method later;
+the paywall screen in the app is a stub until purchases are connected.

@@ -29,6 +29,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :unit_system, inclusion: { in: UNIT_SYSTEMS }
+  validates :plan, inclusion: { in: PlanLimits::PLANS }
   validate :time_zone_must_exist
 
   after_create { create_profile! }
@@ -41,6 +42,18 @@ class User < ApplicationRecord
   SAFETY_MODE_DURATION = 14.days
 
   def email_confirmed? = email_confirmed_at.present?
+
+  # A premium plan with an expiry lapses back to free automatically; no expiry means it is open-ended.
+  def effective_plan
+    plan == "premium" && (plan_expires_at.nil? || plan_expires_at.future?) ? "premium" : "free"
+  end
+
+  def premium? = effective_plan == "premium"
+
+  # The one place a plan changes. Called by the (future) subscription webhook or by `rake plan:set`; never by user input.
+  def apply_entitlement!(plan:, expires_at: nil)
+    update!(plan: plan, plan_expires_at: plan == "premium" ? expires_at : nil)
+  end
 
   def coach_safety_mode?
     coach_safety_until.present? && coach_safety_until.future?

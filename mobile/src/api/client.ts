@@ -12,6 +12,11 @@ export class ApiError extends Error {
     super(message);
   }
 
+  /** True when a rate limit was hit and moving to a higher plan would lift it. */
+  get upgradeRequired(): boolean {
+    return this.code === "rate_limited" && (this.details as unknown as { upgrade?: boolean } | null)?.upgrade === true;
+  }
+
   /** "Calories must be ≥ 0" style message for a field, if the API reported one. */
   fieldError(field: string): string | undefined {
     const messages = this.details?.[field];

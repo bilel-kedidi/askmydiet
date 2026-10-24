@@ -58,7 +58,7 @@ RSpec.describe "Coach", type: :request do
     it "returns 429 with Retry-After once the daily limit is hit" do
       stub_llm
       conversation = Conversation.current_for(user)
-      Coach::RateLimiter::DAILY_MESSAGES.times { conversation.messages.create!(role: "user", content: "hi", created_at: 2.minutes.ago) }
+      PlanLimits.for(user).coach_messages_per_day.times { conversation.messages.create!(role: "user", content: "hi", created_at: 2.minutes.ago) }
 
       post "/api/v1/coach/conversation/messages", params: { message: "one more" }, headers: headers, as: :json
 
@@ -146,7 +146,7 @@ RSpec.describe "Coach", type: :request do
     it "reports today's usage against the limits" do
       CoachUsage.record!(user: user, conversation: nil, purpose: "chat", model: "claude-opus-5-5", usage: { input_tokens: 1000, output_tokens: 100 })
       get "/api/v1/coach/usage", headers: headers
-      expect(json).to include("tokens_today" => 1100, "messages_limit" => Coach::RateLimiter::DAILY_MESSAGES)
+      expect(json).to include("tokens_today" => 1100, "plan" => "free", "messages_limit" => PlanLimits.for_plan("free").coach_messages_per_day)
       expect(json["cost_usd_today"]).to eq(0.006)
     end
   end

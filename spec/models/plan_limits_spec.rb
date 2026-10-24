@@ -1,0 +1,51 @@
+require "rails_helper"
+
+RSpec.describe PlanLimits do
+  it "gives free plans small limits and premium plans larger ones" do
+    free = described_class.for_plan("free")
+    premium = described_class.for_plan("premium")
+
+    expect(free).to have_attributes(coach_messages_per_day: 5, estimates_per_day: 3, ai_checkins: false)
+    expect(premium).to have_attributes(coach_messages_per_day: 50, estimates_per_day: 30, ai_checkins: true)
+    expect(free.daily_cost_micros).to be < premium.daily_cost_micros
+  end
+
+  it "treats unknown plans as free" do
+    expect(described_class.for_plan("platinum").plan).to eq("free")
+  end
+
+  it "uses the user's effective plan" do
+    user = create(:user)
+    expect(described_class.for(user).plan).to eq("free")
+    user.apply_entitlement!(plan: "premium")
+    expect(described_class.for(user).plan).to eq("premium")
+  end
+end
+
+RSpec.describe User, "plans" do
+  let(:user) { create(:user) }
+
+  it "starts on the free plan" do
+    expect(user).to have_attributes(plan: "free", effective_plan: "free", premium?: false)
+  end
+
+  it "is premium until the expiry passes, then lapses to free on its own" do
+    user.apply_entitlement!(plan: "premium", expires_at: 1.day.from_now)
+    expect(user.premium?).to be(true)
+
+    user.update_column(:plan_expires_at, 1.minute.ago)
+    expect(user.reload.effective_plan).to eq("free")
+    expect(user.plan).to eq("premium") # the stored value is untouched; only the effective plan changes
+  end
+
+  it "is open-ended without an expiry, and moving to free clears the expiry" do
+    user.apply_entitlement!(plan: "premium")
+    expect(user.premium?).to be(true)
+    user.apply_entitlement!(plan: "free", expires_at: 1.day.from_now)
+    expect(user).to have_attributes(plan: "free", plan_expires_at: nil)
+  end
+
+  it "rejects unknown plans" do
+    expect { user.apply_entitlement!(plan: "platinum") }.to raise_error(ActiveRecord::RecordInvalid)
+  end
+end

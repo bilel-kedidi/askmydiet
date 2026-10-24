@@ -41,6 +41,7 @@ export default function AppLayout() {
       <Stack.Screen name="add-weight" options={{ title: "Log weight", presentation: "modal" }} />
       <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
       <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />
+      <Stack.Screen name="paywall" options={{ title: "Premium", presentation: "modal" }} />
       <Stack.Screen name="reminders" options={{ title: "Reminders" }} />
       <Stack.Screen name="reminder-item" options={{ title: "Reminder", presentation: "modal" }} />
     </Stack>

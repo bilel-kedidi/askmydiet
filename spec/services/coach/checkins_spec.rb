@@ -8,7 +8,10 @@ RSpec.describe Coach::Checkins do
   let(:monday_9am) { Time.utc(2026, 10, 26, 8, 5) }
   let(:sunday_6pm) { Time.utc(2026, 10, 25, 17, 5) }
 
-  before { create(:device, user: user) }
+  before do
+    user.apply_entitlement!(plan: "premium")
+    create(:device, user: user)
+  end
 
   def run(now) = described_class.new(llm: llm, notifier: notifier, now: now).run
 
