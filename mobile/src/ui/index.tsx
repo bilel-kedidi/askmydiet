@@ -1,0 +1,154 @@
+import { type ReactNode } from "react";
+import {
+  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
+  type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { spacing, useTheme } from "./theme";
+
+export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const style = { backgroundColor: t.bg, flex: 1 };
+  const content = { padding: padded ? spacing.lg : 0, gap: spacing.md, paddingBottom: insets.bottom + spacing.xl };
+  return scroll ? (
+    <ScrollView style={style} contentContainerStyle={content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[style, content]}>{children}</View>
+  );
+}
+
+type Variant = "title" | "heading" | "body" | "caption";
+const sizes: Record<Variant, { fontSize: number; fontWeight: "400" | "600" | "700" }> = {
+  title: { fontSize: 28, fontWeight: "700" },
+  heading: { fontSize: 18, fontWeight: "600" },
+  body: { fontSize: 16, fontWeight: "400" },
+  caption: { fontSize: 13, fontWeight: "400" },
+};
+
+export function Text({ variant = "body", muted, style, ...rest }: TextProps & { variant?: Variant; muted?: boolean }) {
+  const t = useTheme();
+  return <RNText {...rest} style={[sizes[variant], { color: muted || variant === "caption" ? t.muted : t.text }, style]} />;
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const t = useTheme();
+  return (
+    <View style={[{ backgroundColor: t.card, borderColor: t.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: spacing.lg, gap: spacing.sm }, style]}>
+      {children}
+    </View>
+  );
+}
+
+export function Button({
+  title, onPress, loading, disabled, variant = "primary",
+}: { title: string; onPress: () => void; loading?: boolean; disabled?: boolean; variant?: "primary" | "secondary" | "danger" }) {
+  const t = useTheme();
+  const bg = variant === "primary" ? t.primary : variant === "danger" ? t.danger : "transparent";
+  const fg = variant === "secondary" ? t.text : variant === "primary" ? t.onPrimary : "#FFFFFF";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      disabled={disabled || loading}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        backgroundColor: bg, borderColor: t.border, borderWidth: variant === "secondary" ? 1 : 0, borderRadius: 12,
+        paddingVertical: 14, alignItems: "center", opacity: disabled || loading ? 0.5 : pressed ? 0.85 : 1,
+      })}
+    >
+      {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: 16, fontWeight: "600" }}>{title}</RNText>}
+    </Pressable>
+  );
+}
+
+export function TextField({ label, error, hint, ...rest }: TextInputProps & { label: string; error?: string; hint?: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <Text variant="caption">{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={t.muted}
+        autoCapitalize="none"
+        {...rest}
+        style={{
+          backgroundColor: t.card, color: t.text, borderColor: error ? t.danger : t.border, borderWidth: 1,
+          borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16,
+        }}
+      />
+      {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : hint ? <Text variant="caption">{hint}</Text> : null}
+    </View>
+  );
+}
+
+export function ErrorText({ children }: { children?: string | null }) {
+  const t = useTheme();
+  return children ? <Text variant="caption" style={{ color: t.danger }}>{children}</Text> : null;
+}
+
+export function Segmented<T extends string>({
+  label, options, value, onChange,
+}: { label?: string; options: { value: T; label: string }[]; value: T | null | undefined; onChange: (v: T) => void }) {
+  const t = useTheme();
+  return (
+    <View style={{ gap: spacing.xs }}>
+      {label ? <Text variant="caption">{label}</Text> : null}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+        {options.map((o) => {
+          const selected = o.value === value;
+          return (
+            <Pressable
+              key={o.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange(o.value)}
+              style={{
+                paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1,
+                borderColor: selected ? t.primary : t.border, backgroundColor: selected ? t.primary : t.card,
+              }}
+            >
+              <RNText style={{ color: selected ? t.onPrimary : t.text, fontWeight: "500" }}>{o.label}</RNText>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+export function ProgressBar({ value, max, over }: { value: number; max: number; over?: boolean }) {
+  const t = useTheme();
+  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
+  return (
+    <View style={{ height: 10, borderRadius: 5, backgroundColor: t.track, overflow: "hidden" }}>
+      <View style={{ width: `${pct}%`, height: "100%", backgroundColor: over ? t.warn : t.primary }} />
+    </View>
+  );
+}
+
+export function Row({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md }, style]}>{children}</View>;
+}
+
+export function Centered({ children }: { children: ReactNode }) {
+  const t = useTheme();
+  return <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.bg, padding: spacing.xl, gap: spacing.md }}>{children}</View>;
+}
+
+export function QueryState({ loading, error, onRetry }: { loading?: boolean; error?: Error | null; onRetry?: () => void }) {
+  if (loading) return <ActivityIndicator style={{ marginVertical: spacing.xl }} />;
+  if (error) return (
+    <Card>
+      <Text>Couldn't load data.</Text>
+      <Text variant="caption">{error.message}</Text>
+      {onRetry ? <Button title="Retry" variant="secondary" onPress={onRetry} /> : null}
+    </Card>
+  );
+  return null;
+}
+
+export { spacing, useTheme };

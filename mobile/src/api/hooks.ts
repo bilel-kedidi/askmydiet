@@ -1,0 +1,94 @@
+import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+
+import { api } from "./client";
+import type {
+  CalorieSuggestion, Dashboard, MealLog, PlanEntry, PlanItem, Profile, User, WeeklySummary, WeighIn, WorkoutLog,
+} from "./types";
+import { addDays, toISODate } from "@/lib/dates";
+
+type Collection<T> = { data: T[] };
+
+export const keys = {
+  profile: ["profile"] as const,
+  dashboard: ["dashboard"] as const,
+  weekly: ["weekly"] as const,
+  plan: (date: string) => ["plan", date] as const,
+  planItems: ["plan_items"] as const,
+  meals: ["meal_logs"] as const,
+  workouts: ["workout_logs"] as const,
+  weighIns: ["weigh_ins"] as const,
+};
+
+// Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
+const derived: QueryKey[] = [keys.dashboard, keys.weekly, ["plan"]];
+
+function useInvalidating<TVars, TData>(fn: (v: TVars) => Promise<TData>, ...affected: QueryKey[]) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => Promise.all([...affected, ...derived].map((queryKey) => qc.invalidateQueries({ queryKey }))),
+  });
+}
+
+export const useProfile = () => useQuery({ queryKey: keys.profile, queryFn: () => api.get<Profile>("/profile") });
+
+export const useUpdateProfile = () =>
+  useInvalidating((profile: Partial<Profile>) => api.patch<Profile>("/profile", { profile }), keys.profile);
+
+export const useUpdateAccount = () =>
+  useInvalidating((user: Partial<Pick<User, "name" | "time_zone" | "unit_system">>) => api.patch<User>("/account", { user }));
+
+export const useCalorieSuggestion = () =>
+  useMutation({
+    mutationFn: (weeklyLossKg?: number) =>
+      api.post<CalorieSuggestion>("/profile/calorie_suggestion", { weekly_loss_kg: weeklyLossKg }),
+  });
+
+export const useDashboard = () => useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>("/dashboard") });
+
+export const useWeeklySummary = () =>
+  useQuery({ queryKey: keys.weekly, queryFn: () => api.get<WeeklySummary>("/summaries/weekly") });
+
+export const usePlan = (date: string) =>
+  useQuery({ queryKey: keys.plan(date), queryFn: () => api.get<{ date: string; data: PlanEntry[] }>("/plan", { date }) });
+
+export const usePlanItems = () =>
+  useQuery({ queryKey: keys.planItems, queryFn: () => api.get<Collection<PlanItem>>("/plan_items") });
+
+export const useCreatePlanItem = () =>
+  useInvalidating((plan_item: Partial<PlanItem>) => api.post<PlanItem>("/plan_items", { plan_item }), keys.planItems);
+
+export const useUpdatePlanItem = () =>
+  useInvalidating(
+    ({ id, ...plan_item }: Partial<PlanItem> & { id: string }) => api.patch<PlanItem>(`/plan_items/${id}`, { plan_item }),
+    keys.planItems,
+  );
+
+export const useDeletePlanItem = () =>
+  useInvalidating((id: string) => api.delete(`/plan_items/${id}`), keys.planItems);
+
+const recent = (days: number) => ({ from: addDays(toISODate(), -days), to: toISODate() });
+
+export const useMeals = (days = 7) =>
+  useQuery({ queryKey: [...keys.meals, days], queryFn: () => api.get<Collection<MealLog>>("/meal_logs", recent(days)) });
+
+export const useCreateMeal = () =>
+  useInvalidating((meal_log: Partial<MealLog>) => api.post<MealLog>("/meal_logs", { meal_log }), keys.meals);
+
+export const useDeleteMeal = () => useInvalidating((id: string) => api.delete(`/meal_logs/${id}`), keys.meals);
+
+export const useWorkouts = (days = 14) =>
+  useQuery({ queryKey: [...keys.workouts, days], queryFn: () => api.get<Collection<WorkoutLog>>("/workout_logs", recent(days)) });
+
+export const useCreateWorkout = () =>
+  useInvalidating((workout_log: Partial<WorkoutLog>) => api.post<WorkoutLog>("/workout_logs", { workout_log }), keys.workouts);
+
+export const useDeleteWorkout = () => useInvalidating((id: string) => api.delete(`/workout_logs/${id}`), keys.workouts);
+
+export const useWeighIns = (days = 120) =>
+  useQuery({ queryKey: [...keys.weighIns, days], queryFn: () => api.get<Collection<WeighIn>>("/weigh_ins", recent(days)) });
+
+export const useCreateWeighIn = () =>
+  useInvalidating((weigh_in: Partial<WeighIn>) => api.post<WeighIn>("/weigh_ins", { weigh_in }), keys.weighIns, keys.profile);
+
+export const useDeleteWeighIn = () => useInvalidating((id: string) => api.delete(`/weigh_ins/${id}`), keys.weighIns);

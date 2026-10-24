@@ -1,0 +1,27 @@
+import { Redirect, Stack, usePathname } from "expo-router";
+import { ActivityIndicator } from "react-native";
+
+import { useProfile } from "@/api/hooks";
+import { isProfileComplete } from "@/lib/profile";
+import { Centered, QueryState } from "@/ui";
+
+export default function AppLayout() {
+  const { data: profile, isPending, error, refetch } = useProfile();
+  const pathname = usePathname();
+
+  if (isPending) return <Centered><ActivityIndicator /></Centered>;
+  if (error) return <Centered><QueryState error={error} onRetry={refetch} /></Centered>;
+  if (!isProfileComplete(profile) && pathname !== "/onboarding") return <Redirect href="/onboarding" />;
+
+  return (
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ title: "Your goal", gestureEnabled: isProfileComplete(profile) }} />
+      <Stack.Screen name="add-meal" options={{ title: "Log meal", presentation: "modal" }} />
+      <Stack.Screen name="add-workout" options={{ title: "Log workout", presentation: "modal" }} />
+      <Stack.Screen name="add-weight" options={{ title: "Log weight", presentation: "modal" }} />
+      <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
+      <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />
+    </Stack>
+  );
+}

@@ -1,0 +1,26 @@
+# Coach Diet — mobile
+
+Expo (SDK 58) + Expo Router + TypeScript (strict), TanStack Query for server state, Zustand for auth state,
+Expo SecureStore for the API token.
+
+```bash
+cd mobile
+cp .env.example .env      # set EXPO_PUBLIC_API_URL to your Rails server
+npm install
+npm start                 # then press i (iOS simulator) or a (Android)
+npm run typecheck && npm test
+```
+
+The API runs from the repo root (`bin/rails server`). Android emulators reach the host at `10.0.2.2`
+(used automatically when `EXPO_PUBLIC_API_URL` is unset). If port 3000 is taken: `bin/rails server -p 3100`
+and set `EXPO_PUBLIC_API_URL=http://localhost:3100`.
+
+## Structure
+
+- `src/app` — Expo Router routes. `(auth)` for signed-out screens, `(app)` for signed-in ones
+  (guarded with `Stack.Protected`); `(app)/(tabs)` holds Today, Meals, Workouts, Weight, Settings.
+- `src/api` — fetch client (`client.ts`), response types (`types.ts`), TanStack Query hooks (`hooks.ts`).
+- `src/stores/auth.ts` — session lifecycle; 401 anywhere signs the user out.
+- `src/ui` — small themed component kit (light/dark).
+
+Password-reset emails link to `coachdiet://reset-password?token=…`, handled by `(auth)/reset-password`.

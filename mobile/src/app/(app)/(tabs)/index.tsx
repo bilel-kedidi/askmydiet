@@ -1,0 +1,103 @@
+import { useRouter } from "expo-router";
+
+import { useCreateWorkout, useDashboard, usePlan, useWeeklySummary } from "@/api/hooks";
+import type { PlanEntry } from "@/api/types";
+import { toISODate } from "@/lib/dates";
+import { useAuth } from "@/stores/auth";
+import { Button, Card, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
+
+export default function Today() {
+  const router = useRouter();
+  const name = useAuth((s) => s.user?.name);
+  const today = toISODate();
+  const dash = useDashboard();
+  const plan = usePlan(today);
+  const week = useWeeklySummary();
+  const logWorkout = useCreateWorkout();
+
+  const d = dash.data;
+  const target = d?.calories.target ?? 0;
+  const consumed = d?.calories.consumed ?? 0;
+
+  const act = (item: PlanEntry) => {
+    if (item.kind === "meal") {
+      router.push({
+        pathname: "/add-meal",
+        params: { plan_item_id: item.id, name: item.title, calories: String(item.target_calories ?? ""), meal_type: item.category ?? "" },
+      });
+    }
+  };
+
+  return (
+    <Screen>
+      <Text variant="title">{name ? `Hi ${name}` : "Today"}</Text>
+      <QueryState loading={dash.isPending} error={dash.error} onRetry={dash.refetch} />
+
+      {d ? (
+        <>
+          <Card>
+            <Row>
+              <Text variant="heading">Calories</Text>
+              <Text muted>{target ? `${Math.max(0, d.calories.remaining ?? 0)} left` : ""}</Text>
+            </Row>
+            <Text style={{ fontSize: 32, fontWeight: "700" }}>{consumed}<Text muted> / {target || "—"} kcal</Text></Text>
+            <ProgressBar value={consumed} max={target} over={consumed > target && target > 0} />
+            {target > 0 && consumed > target ? <Text variant="caption">{consumed - target} kcal over today — one day doesn't define your week.</Text> : null}
+          </Card>
+
+          <Row>
+            <Card style={{ flex: 1 }}><Text variant="caption">Streak</Text><Text variant="heading">{d.streak_days} days</Text></Card>
+            <Card style={{ flex: 1 }}><Text variant="caption">Workouts</Text><Text variant="heading">{d.workouts_done} today</Text></Card>
+            <Card style={{ flex: 1 }}><Text variant="caption">Weight</Text><Text variant="heading">{d.weight.latest_kg ?? "—"} kg</Text></Card>
+          </Row>
+
+          {d.weight.progress_pct != null ? (
+            <Card>
+              <Text variant="caption">Progress to goal ({d.weight.start_kg} → {d.weight.target_kg} kg)</Text>
+              <ProgressBar value={d.weight.progress_pct} max={100} />
+            </Card>
+          ) : null}
+        </>
+      ) : null}
+
+      <Row>
+        <Button title="Log meal" onPress={() => router.push("/add-meal")} />
+        <Button title="Log workout" variant="secondary" onPress={() => router.push("/add-workout")} />
+      </Row>
+
+      <Text variant="heading">Today's plan</Text>
+      <QueryState loading={plan.isPending} error={plan.error} onRetry={plan.refetch} />
+      {plan.data?.data.length === 0 ? (
+        <Card><Text muted>Nothing planned for today.</Text><Button title="Set up your plan" variant="secondary" onPress={() => router.push("/plan")} /></Card>
+      ) : null}
+      {plan.data?.data.map((item) => (
+        <Card key={item.id}>
+          <Row>
+            <Text style={{ flex: 1 }}>{item.time_of_day ? `${item.time_of_day}  ` : ""}{item.title}</Text>
+            {item.status !== "pending" ? <Text variant="caption">{item.status === "done" ? "✓ Done" : "Skipped"}</Text> : null}
+          </Row>
+          {item.status === "pending" ? (
+            item.kind === "meal" ? (
+              <Button title="Log it" variant="secondary" onPress={() => act(item)} />
+            ) : (
+              <Row>
+                <Button title="Done" onPress={() => logWorkout.mutate({ plan_item_id: item.id, workout_type: item.title, duration_min: item.target_duration_min, status: "done" })} />
+                <Button title="Skip" variant="secondary" onPress={() => logWorkout.mutate({ plan_item_id: item.id, workout_type: item.title, status: "skipped" })} />
+              </Row>
+            )
+          ) : null}
+        </Card>
+      ))}
+
+      {week.data ? (
+        <Card>
+          <Text variant="heading">This week</Text>
+          <Text muted>
+            {week.data.days_logged} days logged · avg {week.data.avg_calories ?? "—"} kcal · {week.data.workouts_done} workouts
+            {week.data.weight_change_kg != null ? ` · ${week.data.weight_change_kg > 0 ? "+" : ""}${week.data.weight_change_kg} kg` : ""}
+          </Text>
+        </Card>
+      ) : null}
+    </Screen>
+  );
+}

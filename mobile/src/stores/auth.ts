@@ -1,0 +1,82 @@
+import { create } from "zustand";
+
+import { api, ApiError, configureClient } from "@/api/client";
+import type { AuthResponse, User } from "@/api/types";
+import { deviceTimeZone } from "@/lib/dates";
+import { tokenStorage } from "@/lib/tokenStorage";
+
+type Status = "loading" | "signedOut" | "signedIn";
+
+type AuthState = {
+  status: Status;
+  user: User | null;
+  hydrate: () => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (input: { email: string; password: string; name?: string }) => Promise<void>;
+  logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
+  setUser: (user: User) => void;
+};
+
+export const useAuth = create<AuthState>((set) => {
+  const startSession = async ({ user, token }: AuthResponse) => {
+    await tokenStorage.set(token);
+    configureClient({ token });
+    set({ status: "signedIn", user });
+  };
+
+  const endSession = async () => {
+    configureClient({ token: null });
+    await tokenStorage.clear();
+    set({ status: "signedOut", user: null });
+  };
+
+  configureClient({ onUnauthorized: () => void endSession() });
+
+  return {
+    status: "loading",
+    user: null,
+
+    async hydrate() {
+      const token = await tokenStorage.get();
+      if (!token) return set({ status: "signedOut" });
+      configureClient({ token });
+      try {
+        const user = await api.get<User>("/account");
+        set({ status: "signedIn", user });
+      } catch (e) {
+        // 401 already cleared the session via onUnauthorized; on network errors keep the token for next launch.
+        if (!(e instanceof ApiError) || e.status !== 401) configureClient({ token: null });
+        set({ status: "signedOut", user: null });
+      }
+    },
+
+    async login(email, password) {
+      await startSession(await api.post<AuthResponse>("/auth/login", { email, password }, false));
+    },
+
+    async signup({ email, password, name }) {
+      const body = { user: { email, password, name: name || undefined, time_zone: deviceTimeZone() } };
+      await startSession(await api.post<AuthResponse>("/auth/signup", body, false));
+    },
+
+    async logout() {
+      try {
+        await api.delete("/auth/logout");
+      } catch {
+        // Token may already be invalid; local sign-out still proceeds.
+      }
+      await endSession();
+    },
+
+    async deleteAccount() {
+      await api.delete("/account");
+      await endSession();
+    },
+
+    setUser: (user) => set({ user }),
+  };
+});
+
+export const selectIsSignedIn = (s: AuthState) => s.status === "signedIn";
+export const selectIsSignedOut = (s: AuthState) => s.status === "signedOut";
