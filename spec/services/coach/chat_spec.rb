@@ -27,6 +27,19 @@ RSpec.describe Coach::Chat do
     expect(llm.calls.first[:system].last[:text]).to include("imperial (lb, ft/in, fl oz)")
   end
 
+  it "tells the coach the user's goal type" do
+    user.profile.update!(goal_type: "gain", height_cm: 178, start_weight_kg: 65, target_weight_kg: 70)
+    llm = FakeLlm.new([ FakeLlm.text("ok") ])
+    run(llm, "hi")
+    expect(llm.calls.first[:system].last[:text]).to include("Goal: Gain weight, 65.0 -> 70.0 kg")
+    expect(llm.calls.first[:system].first[:text]).to include("Coach toward THAT goal")
+
+    user.profile.update!(goal_type: "maintain", target_weight_kg: 65)
+    llm = FakeLlm.new([ FakeLlm.text("ok") ])
+    run(llm, "hi again")
+    expect(llm.calls.first[:system].last[:text]).to include("Goal: maintain weight around 65.0 kg")
+  end
+
   it "sends the static rules with cache_control, a context block, and the tool list" do
     llm = FakeLlm.new([ FakeLlm.text("ok") ])
     run(llm, "hi")

@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { Alert, Switch } from "react-native";
 
 import { useDeleteCoachHistory, useProfile, useUpdateAccount } from "@/api/hooks";
+import { describeGoal } from "@/lib/goal";
 import { formatHeight, formatWeight } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
 import { Button, Card, Row, Screen, Segmented, Text } from "@/ui";
@@ -37,7 +38,7 @@ export default function Settings() {
       {p ? (
         <Card>
           <Text variant="heading">Goal</Text>
-          <Text muted>{formatWeight(p.start_weight_kg, units)} → {formatWeight(p.target_weight_kg, units)} · {p.daily_calorie_target} kcal/day</Text>
+          <Text muted>{describeGoal(p.goal_type, formatWeight(p.start_weight_kg, units), formatWeight(p.target_weight_kg, units))} · {p.daily_calorie_target} kcal/day</Text>
           <Text variant="caption">Height {formatHeight(p.height_cm, units)}</Text>
           <Button title="Edit goal & profile" variant="secondary" onPress={() => router.push({ pathname: "/onboarding", params: { edit: "1" } })} />
         </Card>

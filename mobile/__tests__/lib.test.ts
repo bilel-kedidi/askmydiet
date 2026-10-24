@@ -23,7 +23,7 @@ describe("parseNumber", () => {
 describe("isProfileComplete", () => {
   const full = {
     birth_date: "1990-01-01", sex: "male", height_cm: 180, activity_level: "light", start_weight_kg: 90,
-    target_weight_kg: 80, target_date: null, daily_calorie_target: 2000, daily_water_target_ml: null, water_target_ml: 2800,
+    target_weight_kg: 80, target_date: null, daily_calorie_target: 2000, daily_water_target_ml: null, water_target_ml: 2800, goal_type: "lose",
   } as const;
   it("is true when all required fields exist", () => expect(isProfileComplete({ ...full })).toBe(true));
   it("is false when the calorie target is missing", () => expect(isProfileComplete({ ...full, daily_calorie_target: null })).toBe(false));

@@ -48,8 +48,13 @@ module Coach
       parts << profile.sex if profile.sex
       parts << "#{profile.height_cm.to_f} cm" if profile.height_cm
       parts << "activity #{profile.activity_level}" if profile.activity_level
-      goal = if profile.start_weight_kg && profile.target_weight_kg
-               "Goal: #{profile.start_weight_kg.to_f} -> #{profile.target_weight_kg.to_f} kg#{" by #{profile.target_date}" if profile.target_date}."
+      goal = case profile.goal_type
+      when "maintain" then "Goal: maintain weight around #{profile.start_weight_kg&.to_f} kg." if profile.start_weight_kg
+      else
+               if profile.start_weight_kg && profile.target_weight_kg
+                 verb = profile.goal_type == "gain" ? "Gain" : "Lose"
+                 "Goal: #{verb} weight, #{profile.start_weight_kg.to_f} -> #{profile.target_weight_kg.to_f} kg#{" by #{profile.target_date}" if profile.target_date}."
+               end
       end
       target = profile.daily_calorie_target ? "Daily target #{profile.daily_calorie_target} kcal (hard floor #{Profile::CALORIE_FLOOR})." : nil
       "Profile: #{parts.join(', ')}. #{[ goal, target ].compact.join(' ')}".strip

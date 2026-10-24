@@ -83,3 +83,17 @@ How it works (`app/services/coach/`):
 | `MEAL_ESTIMATE_MODEL` | `claude-sonnet-5-5` | Model used for calorie estimates |
 | `MEAL_ESTIMATES_PER_DAY` | 30 | Per-user estimates per local day |
 | `MEAL_ESTIMATE_BURST_PER_MINUTE` | 6 | Per-user burst limit |
+
+## Goal types
+
+A profile has a `goal_type`: `lose`, `maintain` or `gain` (`POST /profile/goal_preview` takes it and plans accordingly).
+
+| | Lose | Maintain | Gain |
+|---|---|---|---|
+| Target | below current weight, BMI >= 18.5 | current weight | above current weight, BMI <= 25 |
+| Paces (kg/week) | 0.25, 0.5 (recommended), 0.75, 1.0 | none | 0.1, 0.25 (recommended), 0.5 |
+| Daily calories | maintenance minus deficit, never below `CALORIE_FLOOR` | maintenance | maintenance plus surplus |
+| Not recommended when | BMI below 18.5 | n/a | BMI 25 or above |
+
+Maintenance is Mifflin-St Jeor x activity. The same limits are enforced by `Profile` validations, so they hold for
+direct API calls and for coach-proposed plan changes. The coach is told the goal type and coaches toward it.

@@ -98,7 +98,12 @@ export default function Today() {
             <Card style={{ flex: 1 }}><Text variant="caption">Weight</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card>
           </Row>
 
-          {d.weight.progress_pct != null ? (
+          {d.weight.goal_type === "maintain" ? (
+            <Card>
+              <Text variant="caption">Goal</Text>
+              <Text variant="heading">Maintain around {formatWeight(d.weight.start_kg, units)}</Text>
+            </Card>
+          ) : d.weight.progress_pct != null ? (
             <Card>
               <Text variant="caption">Progress to goal ({formatWeight(d.weight.start_kg, units)} → {formatWeight(d.weight.target_kg, units)})</Text>
               <ProgressBar value={d.weight.progress_pct} max={100} />

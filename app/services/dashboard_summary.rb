@@ -20,6 +20,7 @@ class DashboardSummary
         latest_kg: latest&.weight_kg&.to_f,
         start_kg: profile&.start_weight_kg&.to_f,
         target_kg: profile&.target_weight_kg&.to_f,
+        goal_type: profile&.goal_type,
         progress_pct: progress_pct(profile, latest)
       }
     }
@@ -45,6 +46,7 @@ class DashboardSummary
 
   def progress_pct(profile, latest)
     return unless profile&.start_weight_kg && profile.target_weight_kg && latest
+    return if profile.goal_type == "maintain"
 
     total = profile.start_weight_kg - profile.target_weight_kg
     return if total.zero?

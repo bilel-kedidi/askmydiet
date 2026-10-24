@@ -178,20 +178,23 @@ RSpec.describe "API v1 docs", type: :request do
       consumes "application/json"
       produces "application/json"
       parameter name: :body, in: :body, schema: { type: :object, required: %w[height_cm weight_kg], properties: {
+        goal_type: { type: :string, enum: Profile::GOAL_TYPES, default: "lose" },
         height_cm: { type: :number }, weight_kg: { type: :number }, sex: { type: :string, enum: Profile::SEXES }, birth_date: { type: :string, format: :date },
         activity_level: { type: :string, enum: Profile::ACTIVITY_LEVELS }, target_weight_kg: { type: :number }
       } }
       response "200", "preview" do
         schema type: :object, properties: {
+          goal_type: { type: :string, enum: Profile::GOAL_TYPES }, goal_recommended: { type: :boolean },
+          target_options: { type: :array, items: { type: :object, properties: { label: { type: :string }, weight_kg: { type: :number } } } },
           bmi: { type: :number }, bmi_category: { type: :string, enum: %w[underweight healthy overweight obese] },
           healthy_weight_range_kg: { type: :array, items: { type: :number } }, loss_recommended: { type: :boolean },
           suggested_target_kg: { type: :number }, target_weight_kg: { type: :number }, target_error: { type: :string, nullable: true },
-          kg_to_lose: { type: :number }, recommended_pace_kg_per_week: { type: :number },
+          kg_to_change: { type: :number, description: "Magnitude of the change (positive)" }, recommended_pace_kg_per_week: { type: :number },
           estimated_date_at_recommended_pace: { type: :string, format: :date, nullable: true },
           warnings: { type: :array, items: { type: :string } },
           paces: { type: :array, items: { type: :object, properties: {
-            weekly_loss_kg: { type: :number }, daily_calories: { type: :integer }, floor_applied: { type: :boolean },
-            effective_weekly_loss_kg: { type: :number }, weeks: { type: :integer, nullable: true }, target_date: { type: :string, format: :date, nullable: true },
+            weekly_kg: { type: :number, description: "Pace magnitude in kg/week; 0 when maintaining" }, daily_calories: { type: :integer }, floor_applied: { type: :boolean },
+            effective_weekly_kg: { type: :number }, weeks: { type: :integer, nullable: true }, target_date: { type: :string, format: :date, nullable: true },
             recommended: { type: :boolean }, caution: { type: :string, nullable: true }
           } } }
         }
@@ -212,12 +215,12 @@ RSpec.describe "API v1 docs", type: :request do
       security [ { bearer: [] } ]
       consumes "application/json"
       produces "application/json"
-      parameter name: :body, in: :body, required: false, schema: { type: :object, properties: { weekly_loss_kg: { type: :number, maximum: 1.0, default: 0.5 } } }
+      parameter name: :body, in: :body, required: false, schema: { type: :object, properties: { weekly_kg: { type: :number, maximum: 1.0, default: 0.5 } } }
 
       response "200", "suggestion" do
         schema type: :object, properties: { bmr: { type: :integer }, tdee: { type: :integer }, daily_deficit: { type: :integer },
                                             suggested: { type: :integer }, floor_applied: { type: :boolean }, calorie_floor: { type: :integer } }
-        let(:body) { { weekly_loss_kg: 0.5 } }
+        let(:body) { { weekly_kg: 0.5 } }
         before { user.profile.update!(sex: "male", height_cm: 178, activity_level: "moderate", start_weight_kg: 85, birth_date: "1990-01-01") }
         run_test!
       end

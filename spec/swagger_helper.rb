@@ -22,6 +22,7 @@ RSpec.configure do |config|
                                                time_zone: { type: :string }, unit_system: { type: :string, enum: %w[metric imperial] }, coach_checkins_enabled: { type: :boolean }, email_confirmed: { type: :boolean } } },
           auth_response: { type: :object, required: %w[user token], properties: { user: { "$ref" => "#/components/schemas/user" }, token: { type: :string } } },
           profile: { type: :object, properties: {
+            goal_type: { type: :string, enum: Profile::GOAL_TYPES },
             birth_date: { type: :string, format: :date, nullable: true }, sex: { type: :string, enum: Profile::SEXES, nullable: true },
             height_cm: { type: :number, nullable: true }, activity_level: { type: :string, enum: Profile::ACTIVITY_LEVELS, nullable: true },
             start_weight_kg: { type: :number, nullable: true }, target_weight_kg: { type: :number, nullable: true },

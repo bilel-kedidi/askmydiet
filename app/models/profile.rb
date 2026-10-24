@@ -1,6 +1,9 @@
 class Profile < ApplicationRecord
   CALORIE_FLOOR = Integer(ENV.fetch("CALORIE_FLOOR", 1200))
   MAX_WEEKLY_LOSS_KG = 1.0
+  MAX_WEEKLY_GAIN_KG = 0.5
+  MAX_TARGET_BMI = 25.0 # when gaining
+  GOAL_TYPES = %w[lose maintain gain].freeze
   MIN_TARGET_BMI = 18.5
   MIN_AGE = 18 # plans are for adults
   SEXES = %w[female male].freeze
@@ -8,6 +11,7 @@ class Profile < ApplicationRecord
 
   belongs_to :user
 
+  validates :goal_type, inclusion: { in: GOAL_TYPES }
   validates :sex, inclusion: { in: SEXES }, allow_nil: true
   validates :activity_level, inclusion: { in: ACTIVITY_LEVELS }, allow_nil: true
   validates :height_cm, numericality: { greater_than: 100, less_than: 250 }, allow_nil: true
@@ -16,6 +20,7 @@ class Profile < ApplicationRecord
                                    allow_nil: true
   validates :daily_water_target_ml, numericality: { only_integer: true, greater_than_or_equal_to: 500, less_than_or_equal_to: 6000 }, allow_nil: true
   validate :adult
+  validate :target_matches_goal
   validate :target_bmi_is_healthy
   validate :target_pace_is_safe
 
@@ -45,20 +50,34 @@ class Profile < ApplicationRecord
     errors.add(:birth_date, "must be a date that makes you at least #{MIN_AGE}") if age.nil? || age < MIN_AGE || age > 110
   end
 
+  def target_matches_goal
+    return unless start_weight_kg && target_weight_kg
+
+    case goal_type
+    when "lose" then errors.add(:target_weight_kg, "must be below your current weight to lose weight") unless target_weight_kg < start_weight_kg
+    when "gain" then errors.add(:target_weight_kg, "must be above your current weight to gain weight") unless target_weight_kg > start_weight_kg
+    when "maintain" then errors.add(:target_weight_kg, "must match your current weight when maintaining") unless (target_weight_kg - start_weight_kg).abs <= 0.05
+    end
+  end
+
   def target_bmi_is_healthy
     return unless height_cm && target_weight_kg
 
     bmi = target_weight_kg / ((height_cm / 100.0)**2)
-    errors.add(:target_weight_kg, "would give a BMI below #{MIN_TARGET_BMI}") if bmi < MIN_TARGET_BMI
+    case goal_type
+    when "lose" then errors.add(:target_weight_kg, "would give a BMI below #{MIN_TARGET_BMI}") if bmi < MIN_TARGET_BMI
+    when "gain" then errors.add(:target_weight_kg, "would give a BMI above #{MAX_TARGET_BMI.to_i}") if bmi > MAX_TARGET_BMI
+    end
   end
 
   def target_pace_is_safe
-    return unless start_weight_kg && target_weight_kg && target_date && target_weight_kg < start_weight_kg
+    return unless start_weight_kg && target_weight_kg && target_date && goal_type != "maintain"
 
     weeks = (target_date - user.today).to_f / 7
     return errors.add(:target_date, "must be in the future") if weeks <= 0
 
-    rate = (start_weight_kg - target_weight_kg) / weeks
-    errors.add(:target_date, "requires losing more than #{MAX_WEEKLY_LOSS_KG} kg/week") if rate > MAX_WEEKLY_LOSS_KG
+    rate = (target_weight_kg - start_weight_kg).abs / weeks
+    max = goal_type == "gain" ? MAX_WEEKLY_GAIN_KG : MAX_WEEKLY_LOSS_KG
+    errors.add(:target_date, "requires #{goal_type == 'gain' ? 'gaining' : 'losing'} more than #{max} kg/week") if rate > max
   end
 end

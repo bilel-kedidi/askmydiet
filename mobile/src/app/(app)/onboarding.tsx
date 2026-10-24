@@ -4,10 +4,10 @@ import { View } from "react-native";
 
 import { api, ApiError } from "@/api/client";
 import { useCreateWeighIn, useGoalPreview, useProfile, useUpdateAccount, useUpdateProfile } from "@/api/hooks";
-import type { ActivityLevel, GoalPace, GoalPreviewParams, Sex, UnitSystem } from "@/api/types";
+import type { ActivityLevel, GoalPace, GoalPreviewParams, GoalType, Sex, UnitSystem } from "@/api/types";
 import { errorMessage, parseNumber } from "@/lib/forms";
-import { ACTIVITY_OPTIONS, formatLongDate, formatWeeks, useDebounced, validateAboutYou } from "@/lib/goal";
-import { cmToFtIn, defaultUnits, formatVolume, formatWeight, ftInToCm, round1, weeklyPaceLabel, weightFromInput, weightInput, weightLabel } from "@/lib/units";
+import { ACTIVITY_OPTIONS, GOAL_OPTIONS, formatLongDate, formatWeeks, goalVerb, useDebounced, validateAboutYou } from "@/lib/goal";
+import { cmToFtIn, defaultUnits, formatVolume, formatWeight, ftInToCm, round1, weightFromInput, weightInput, weightLabel } from "@/lib/units";
 import { useAuth } from "@/stores/auth";
 import { Button, ButtonRow, Card, ErrorText, QueryState, Screen, Segmented, Text, TextField, spacing } from "@/ui";
 import { DateField, OptionCard, StepHeader } from "@/ui/Wizard";
@@ -27,6 +27,7 @@ export default function Onboarding() {
 
   const [step, setStep] = useState(1);
   const [units, setUnits] = useState<UnitSystem>(user?.unit_system ?? defaultUnits());
+  const [goalType, setGoalType] = useState<GoalType>(profile?.goal_type ?? "lose");
   const [sex, setSex] = useState<Sex | null>(profile?.sex ?? null);
   const [birthDate, setBirthDate] = useState(profile?.birth_date ?? "1990-01-01");
   const [height, setHeight] = useState(profile?.height_cm != null ? String(profile.height_cm) : "");
@@ -38,7 +39,7 @@ export default function Onboarding() {
   const [pace, setPace] = useState<number | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<{ calories: number; date: string | null; pace: number } | null>(null);
+  const [saved, setSaved] = useState<{ calories: number; date: string | null; pace: number; goal: GoalType } | null>(null);
 
   const heightCm = units === "metric" ? parseNumber(height) : feet === "" && inches === "" ? undefined : ftInToCm(Number(feet) || 0, Number(inches) || 0);
   const h = heightCm;
@@ -68,8 +69,8 @@ export default function Onboarding() {
   const params = useDebounced<GoalPreviewParams | null>(
     step >= 2 && aboutOk && h && w
       ? {
-          height_cm: h, weight_kg: w,
-          ...(t && !Number.isNaN(t) ? { target_weight_kg: t } : {}),
+          goal_type: goalType, height_cm: h, weight_kg: w,
+          ...(goalType !== "maintain" && t && !Number.isNaN(t) ? { target_weight_kg: t } : {}),
           ...(step >= 4 && sex && activity ? { sex, birth_date: birthDate, activity_level: activity } : {}),
         }
       : null,
@@ -79,17 +80,26 @@ export default function Onboarding() {
 
   // Pre-fill the suggested target the first time we have one.
   useEffect(() => {
-    if (p && target === "" && p.loss_recommended) setTarget(weightInput(p.suggested_target_kg, units));
-  }, [p, target, units]);
+    if (p && goalType !== "maintain" && target === "" && p.goal_recommended && p.suggested_target_kg !== w) setTarget(weightInput(p.suggested_target_kg, units));
+  }, [p, target, units, goalType, w]);
 
   // Pre-select the recommended pace when the paces first arrive.
   useEffect(() => {
-    if (p?.paces.length && pace === null) setPace(p.paces.find((x) => x.recommended)?.weekly_loss_kg ?? p.paces[0].weekly_loss_kg);
+    if (p?.paces.length && pace === null) setPace(p.paces.find((x) => x.recommended)?.weekly_kg ?? p.paces[0].weekly_kg);
   }, [p, pace]);
 
-  const chosen: GoalPace | undefined = p?.paces.find((x) => x.weekly_loss_kg === pace);
-  const underweight = p?.bmi_category === "underweight";
-  const targetOk = !!p && !!t && !Number.isNaN(t) && !p.target_error && !underweight && !preview.isPlaceholderData;
+  const chosen: GoalPace | undefined = p?.paces.find((x) => x.weekly_kg === pace);
+  // Losing isn't offered below a healthy BMI; gaining isn't offered above it (the server explains why in `warnings`).
+  const blocked = (goalType === "lose" && p?.bmi_category === "underweight") || (goalType === "gain" && p ? !p.goal_recommended : false);
+  const ready = !!p && !preview.isPlaceholderData;
+  const targetOk = goalType === "maintain" ? ready : ready && !!t && !Number.isNaN(t) && !p.target_error && !blocked;
+
+  const chooseGoal = (g: GoalType) => {
+    if (g === goalType) return;
+    setGoalType(g);
+    setTarget("");
+    setPace(null);
+  };
 
   const next = () => {
     if (step === 1) {
@@ -102,12 +112,13 @@ export default function Onboarding() {
   const back = () => (step === 1 ? router.back() : setStep((s) => s - 1));
 
   const save = async () => {
-    if (!chosen || !sex || !activity || !h || !w || !t) return;
+    if (!chosen || !sex || !activity || !h || !w || (goalType !== "maintain" && !t)) return;
     setSaveError(null);
     try {
       await update.mutateAsync({
-        sex, birth_date: birthDate, height_cm: h, activity_level: activity, start_weight_kg: w, target_weight_kg: t,
-        target_date: chosen.target_date, daily_calorie_target: chosen.daily_calories,
+        goal_type: goalType, sex, birth_date: birthDate, height_cm: h, activity_level: activity, start_weight_kg: w,
+        target_weight_kg: goalType === "maintain" ? w : t, target_date: goalType === "maintain" ? null : chosen.target_date,
+        daily_calorie_target: chosen.daily_calories,
       });
       if (!edit) {
         // Seed the weight chart; a same-day duplicate is harmless.
@@ -116,15 +127,37 @@ export default function Onboarding() {
         });
       }
       if (user?.unit_system !== units) await updateAccount.mutateAsync({ unit_system: units }).then(setUser);
-      setSaved({ calories: chosen.daily_calories, date: chosen.target_date, pace: chosen.weekly_loss_kg });
+      setSaved({ calories: chosen.daily_calories, date: chosen.target_date, pace: chosen.weekly_kg, goal: goalType });
       setStep(5);
     } catch (e) {
       setSaveError(errorMessage(e));
     }
   };
 
+  const footer =
+    step === 1 ? (
+      <Button title="Continue" onPress={next} />
+    ) : step === 2 ? (
+      <ButtonRow>
+        <Button title="Back" variant="secondary" onPress={back} />
+        <Button title="Continue" onPress={next} disabled={!targetOk} />
+      </ButtonRow>
+    ) : step === 3 ? (
+      <ButtonRow>
+        <Button title="Back" variant="secondary" onPress={back} />
+        <Button title="Continue" onPress={next} disabled={!activity} />
+      </ButtonRow>
+    ) : step === 4 ? (
+      <ButtonRow>
+        <Button title="Back" variant="secondary" onPress={back} />
+        <Button title="Create my plan" onPress={save} disabled={!chosen} loading={update.isPending} />
+      </ButtonRow>
+    ) : (
+      <Button title={edit ? "Done" : "Start my plan"} onPress={() => router.replace("/")} />
+    );
+
   return (
-    <Screen>
+    <Screen footer={footer}>
       {step === 1 ? (
         <>
           <StepHeader step={1} total={TOTAL} title="About you" subtitle="We use this to work out a safe daily calorie target." />
@@ -144,13 +177,15 @@ export default function Onboarding() {
             </View>
           )}
           <TextField label={`Current weight (${weightLabel(units)})`} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" error={showErrors ? about.weight : undefined} />
-          <Button title="Continue" onPress={next} />
         </>
       ) : null}
 
       {step === 2 ? (
         <>
-          <StepHeader step={2} total={TOTAL} title="Your goal" subtitle="Pick a target that is realistic for you." />
+          <StepHeader step={2} total={TOTAL} title="Your goal" subtitle="What do you want to do?" />
+          {GOAL_OPTIONS.map((o) => (
+            <OptionCard key={o.value} icon={o.icon as never} title={o.title} description={o.description} selected={goalType === o.value} onPress={() => chooseGoal(o.value)} />
+          ))}
           <QueryState loading={preview.isPending} error={preview.error} onRetry={preview.refetch} />
           {p ? (
             <>
@@ -159,7 +194,12 @@ export default function Onboarding() {
                 <Text variant="caption">Healthy weight for your height: {formatWeight(p.healthy_weight_range_kg[0], units)} – {formatWeight(p.healthy_weight_range_kg[1], units)}</Text>
               </Card>
               {p.warnings.map((m) => <Card key={m}><Text>{m}</Text></Card>)}
-              {!underweight ? (
+              {goalType === "maintain" ? (
+                <Card>
+                  <Text variant="heading">Keep your weight at {formatWeight(w, units)}</Text>
+                  <Text muted>We'll set your daily calories to match what you burn. You can change your goal at any time in Settings.</Text>
+                </Card>
+              ) : !blocked ? (
                 <>
                   {p.target_options.length > 0 ? (
                     <View style={{ gap: spacing.sm }}>
@@ -168,7 +208,7 @@ export default function Onboarding() {
                         <OptionCard
                           key={o.label}
                           title={`${o.label}: ${formatWeight(o.weight_kg, units)}`}
-                          description={`Lose ${formatWeight(round1(p.kg_to_lose + (t ?? p.target_weight_kg) - o.weight_kg), units)}`}
+                          description={`${goalVerb(goalType)} ${formatWeight(round1(Math.abs((w ?? 0) - o.weight_kg)), units)}`}
                           selected={t !== undefined && Math.abs(t - o.weight_kg) < 0.05}
                           onPress={() => setTarget(weightInput(o.weight_kg, units))}
                         />
@@ -176,23 +216,19 @@ export default function Onboarding() {
                     </View>
                   ) : null}
                   <TextField label={`Target weight (${weightLabel(units)})`} value={target} onChangeText={setTarget} keyboardType="decimal-pad"
-                    hint={p.loss_recommended ? "Any target above a healthy weight works. You can set a new goal later in Settings." : "You're already in a healthy range. Choose a small goal if you like."}
+                    hint={p.goal_recommended ? "Any safe target works. You can set a new goal later in Settings." : "You're already in a healthy range. Choose a small goal if you like."}
                     error={t && p.target_error ? p.target_error : undefined} />
                   {targetOk && p.estimated_date_at_recommended_pace ? (
                     <Card>
                       <Text variant="caption">At a steady pace ({formatWeight(p.recommended_pace_kg_per_week, units)} a week)</Text>
-                      <Text variant="heading">Lose {formatWeight(p.kg_to_lose, units)} by {formatLongDate(p.estimated_date_at_recommended_pace)}</Text>
-                      <Text variant="caption">{p.kg_to_lose > (w ?? 0) * 0.2 ? "That's a big goal. It works better in steps: start with a smaller milestone and set the next goal when you reach it." : "You'll pick your pace in a moment, and the date will adjust."}</Text>
+                      <Text variant="heading">{goalVerb(goalType)} {formatWeight(p.kg_to_change, units)} by {formatLongDate(p.estimated_date_at_recommended_pace)}</Text>
+                      <Text variant="caption">{goalType === "lose" && p.kg_to_change > (w ?? 0) * 0.2 ? "That's a big goal. It works better in steps: start with a smaller milestone and set the next goal when you reach it." : "You'll pick your pace in a moment, and the date will adjust."}</Text>
                     </Card>
                   ) : null}
                 </>
               ) : null}
             </>
           ) : null}
-          <ButtonRow>
-            <Button title="Back" variant="secondary" onPress={back} />
-            <Button title="Continue" onPress={next} disabled={!targetOk} />
-          </ButtonRow>
         </>
       ) : null}
 
@@ -202,47 +238,53 @@ export default function Onboarding() {
           {ACTIVITY_OPTIONS.map((o) => (
             <OptionCard key={o.value} icon={o.icon as never} title={o.title} description={o.description} selected={activity === o.value} onPress={() => { setActivity(o.value); setPace(null); }} />
           ))}
-          <ButtonRow>
-            <Button title="Back" variant="secondary" onPress={back} />
-            <Button title="Continue" onPress={next} disabled={!activity} />
-          </ButtonRow>
         </>
       ) : null}
 
       {step === 4 ? (
         <>
-          <StepHeader step={4} total={TOTAL} title="Choose your pace" />
+          <StepHeader step={4} total={TOTAL} title={goalType === "maintain" ? "Your daily calories" : "Choose your pace"} />
           <Card>
-            <Text>Pace is how much weight you aim to lose each week.</Text>
-            <Text muted>A slower pace needs a smaller daily calorie cut, so it is easier to stick to. Faster is possible but harder, and we never go below a safe minimum of calories.</Text>
+            {goalType === "maintain" ? (
+              <>
+                <Text>To keep your weight steady, you eat about what you burn.</Text>
+                <Text muted>This is an estimate from your age, size and activity. If your weight drifts, we'll help you adjust it.</Text>
+              </>
+            ) : goalType === "gain" ? (
+              <>
+                <Text>Pace is how much weight you aim to gain each week.</Text>
+                <Text muted>Slow and steady works best: a small daily surplus, enough protein, and strength training so more of it is muscle. We cap it at 0.5 kg (about 1 lb) a week.</Text>
+              </>
+            ) : (
+              <>
+                <Text>Pace is how much weight you aim to lose each week.</Text>
+                <Text muted>A slower pace needs a smaller daily calorie cut, so it is easier to stick to. Faster is possible but harder, and we never go below a safe minimum of calories.</Text>
+              </>
+            )}
           </Card>
           <QueryState loading={preview.isPending} error={preview.error} onRetry={preview.refetch} />
           {p?.paces.map((x) => (
             <OptionCard
-              key={x.weekly_loss_kg}
-              title={weeklyPaceLabel(x.weekly_loss_kg, units)}
+              key={x.weekly_kg}
+              title={goalType === "maintain" ? "Maintain your weight" : `${goalVerb(goalType)} ${formatWeight(x.weekly_kg, units)} per week`}
               badge={x.recommended ? "Recommended" : undefined}
-              selected={pace === x.weekly_loss_kg}
-              onPress={() => setPace(x.weekly_loss_kg)}
-              description={`${x.daily_calories} kcal a day${x.target_date ? ` · reach ${formatWeight(p.target_weight_kg, units)} by ${formatLongDate(x.target_date)} (${formatWeeks(x.weeks)})` : ""}`}
+              selected={pace === x.weekly_kg}
+              onPress={() => setPace(x.weekly_kg)}
+              description={goalType === "maintain" ? `${x.daily_calories} kcal a day · keeps your weight steady` : `${x.daily_calories} kcal a day${x.target_date ? ` · reach ${formatWeight(p.target_weight_kg, units)} by ${formatLongDate(x.target_date)} (${formatWeeks(x.weeks)})` : ""}`}
               warning={x.caution}
             />
           ))}
           <ErrorText>{saveError}</ErrorText>
-          <ButtonRow>
-            <Button title="Back" variant="secondary" onPress={back} />
-            <Button title="Create my plan" onPress={save} disabled={!chosen} loading={update.isPending} />
-          </ButtonRow>
         </>
       ) : null}
 
-      {step === 5 && saved ? <PlanSummary saved={saved} targetKg={t ?? 0} units={units} email={user?.email ?? ""} confirmed={!!user?.email_confirmed} waterMl={profile?.water_target_ml} onDone={() => router.replace("/")} edit={!!edit} /> : null}
+      {step === 5 && saved ? <PlanSummary saved={saved} targetKg={goalType === "maintain" ? (w ?? 0) : (t ?? 0)} units={units} email={user?.email ?? ""} confirmed={!!user?.email_confirmed} waterMl={profile?.water_target_ml} edit={!!edit} /> : null}
     </Screen>
   );
 }
 
-function PlanSummary({ saved, targetKg, units, email, confirmed, waterMl, onDone, edit }: {
-  saved: { calories: number; date: string | null; pace: number }; targetKg: number; units: UnitSystem; email: string; confirmed: boolean; waterMl?: number; onDone: () => void; edit: boolean;
+function PlanSummary({ saved, targetKg, units, email, confirmed, waterMl, edit }: {
+  saved: { calories: number; date: string | null; pace: number; goal: GoalType }; targetKg: number; units: UnitSystem; email: string; confirmed: boolean; waterMl?: number; edit: boolean;
 }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -262,7 +304,11 @@ function PlanSummary({ saved, targetKg, units, email, confirmed, waterMl, onDone
       <Card>
         <Text variant="caption">Daily calories</Text>
         <Text style={{ fontSize: 36, fontWeight: "700" }}>{saved.calories}<Text muted> kcal</Text></Text>
-        <Text muted>Target {formatWeight(targetKg, units)} by {formatLongDate(saved.date)}, losing about {formatWeight(saved.pace, units)} a week.</Text>
+        <Text muted>
+          {saved.goal === "maintain"
+            ? `Keep your weight around ${formatWeight(targetKg, units)}.`
+            : `Target ${formatWeight(targetKg, units)} by ${formatLongDate(saved.date)}, ${saved.goal === "gain" ? "gaining" : "losing"} about ${formatWeight(saved.pace, units)} a week.`}
+        </Text>
       </Card>
       {waterMl ? (
         <Card>
@@ -278,7 +324,6 @@ function PlanSummary({ saved, targetKg, units, email, confirmed, waterMl, onDone
           <ErrorText>{error}</ErrorText>
         </Card>
       ) : null}
-      <Button title={edit ? "Done" : "Start my plan"} onPress={onDone} />
       <Text variant="caption" style={{ marginTop: spacing.xs }}>You can change any of this later in Settings.</Text>
     </>
   );

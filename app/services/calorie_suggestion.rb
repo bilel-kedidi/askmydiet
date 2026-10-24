@@ -15,7 +15,8 @@ class CalorieSuggestion
     @age = age
     @sex = sex
     @activity_level = activity_level
-    @weekly_loss_kg = [ weekly_loss_kg.to_f, Profile::MAX_WEEKLY_LOSS_KG ].min
+    # Negative values mean gaining weight (a calorie surplus); both directions are capped at the safe maximum.
+    @weekly_loss_kg = weekly_loss_kg.to_f.clamp(-Profile::MAX_WEEKLY_GAIN_KG, Profile::MAX_WEEKLY_LOSS_KG)
   end
 
   def call

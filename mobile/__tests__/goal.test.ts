@@ -1,4 +1,4 @@
-import { ageOn, formatLongDate, formatWeeks, validateAboutYou } from "@/lib/goal";
+import { GOAL_OPTIONS, ageOn, describeGoal, formatLongDate, formatWeeks, goalVerb, validateAboutYou } from "@/lib/goal";
 
 describe("ageOn", () => {
   it("counts whole years, handling birthdays not yet reached", () => {
@@ -29,5 +29,17 @@ describe("formatting", () => {
   it("formats dates and handles missing ones", () => {
     expect(formatLongDate(null)).toBe("—");
     expect(formatLongDate("2027-03-13")).toMatch(/2027/);
+  });
+});
+
+describe("goal types", () => {
+  it("offers lose, maintain and gain", () => expect(GOAL_OPTIONS.map((o) => o.value)).toEqual(["lose", "maintain", "gain"]));
+  it("words each goal", () => {
+    expect(goalVerb("gain")).toBe("Gain");
+    expect(goalVerb("maintain")).toBe("Maintain");
+    expect(goalVerb(undefined)).toBe("Lose");
+    expect(describeGoal("lose", "90 kg", "80 kg")).toBe("Lose 90 kg → 80 kg");
+    expect(describeGoal("gain", "65 kg", "70 kg")).toBe("Gain 65 kg → 70 kg");
+    expect(describeGoal("maintain", "80 kg", "80 kg")).toBe("Maintain 80 kg");
   });
 });

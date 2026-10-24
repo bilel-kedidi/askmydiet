@@ -1,4 +1,5 @@
 export type UnitSystem = "metric" | "imperial";
+export type GoalType = "lose" | "maintain" | "gain";
 export type Sex = "female" | "male";
 export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
@@ -18,6 +19,7 @@ export type User = {
 export type AuthResponse = { user: User; token: string };
 
 export type Profile = {
+  goal_type: GoalType;
   birth_date: string | null;
   sex: Sex | null;
   height_cm: number | null;
@@ -88,7 +90,7 @@ export type Dashboard = {
   water: { consumed_ml: number; target_ml: number | null };
   workouts_done: number;
   streak_days: number;
-  weight: { latest_kg: number | null; start_kg: number | null; target_kg: number | null; progress_pct: number | null };
+  weight: { latest_kg: number | null; start_kg: number | null; target_kg: number | null; goal_type: GoalType | null; progress_pct: number | null };
 };
 
 export type WeeklySummary = {
@@ -150,10 +152,10 @@ export type CoachConversation = {
 export type WaterLog = { id: string; logged_on: string; amount_ml: number; logged_at: string };
 
 export type GoalPace = {
-  weekly_loss_kg: number;
+  weekly_kg: number;
   daily_calories: number;
   floor_applied: boolean;
-  effective_weekly_loss_kg: number;
+  effective_weekly_kg: number;
   weeks: number | null;
   target_date: string | null;
   recommended: boolean;
@@ -161,6 +163,8 @@ export type GoalPace = {
 };
 
 export type GoalPreview = {
+  goal_type: GoalType;
+  goal_recommended: boolean;
   bmi: number;
   bmi_category: "underweight" | "healthy" | "overweight" | "obese";
   healthy_weight_range_kg: [number, number];
@@ -169,7 +173,7 @@ export type GoalPreview = {
   target_options: { label: string; weight_kg: number }[];
   target_weight_kg: number;
   target_error: string | null;
-  kg_to_lose: number;
+  kg_to_change: number;
   recommended_pace_kg_per_week: number;
   estimated_date_at_recommended_pace: string | null;
   paces: GoalPace[];
@@ -177,6 +181,7 @@ export type GoalPreview = {
 };
 
 export type GoalPreviewParams = {
+  goal_type?: GoalType;
   height_cm: number;
   weight_kg: number;
   sex?: Sex;

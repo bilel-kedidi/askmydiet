@@ -68,6 +68,12 @@ components:
     profile:
       type: object
       properties:
+        goal_type:
+          type: string
+          enum:
+          - lose
+          - maintain
+          - gain
         birth_date:
           type: string
           format: date
@@ -551,6 +557,23 @@ paths:
               schema:
                 type: object
                 properties:
+                  goal_type:
+                    type: string
+                    enum:
+                    - lose
+                    - maintain
+                    - gain
+                  goal_recommended:
+                    type: boolean
+                  target_options:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        label:
+                          type: string
+                        weight_kg:
+                          type: number
                   bmi:
                     type: number
                   bmi_category:
@@ -573,8 +596,9 @@ paths:
                   target_error:
                     type: string
                     nullable: true
-                  kg_to_lose:
+                  kg_to_change:
                     type: number
+                    description: Magnitude of the change (positive)
                   recommended_pace_kg_per_week:
                     type: number
                   estimated_date_at_recommended_pace:
@@ -590,13 +614,14 @@ paths:
                     items:
                       type: object
                       properties:
-                        weekly_loss_kg:
+                        weekly_kg:
                           type: number
+                          description: Pace magnitude in kg/week; 0 when maintaining
                         daily_calories:
                           type: integer
                         floor_applied:
                           type: boolean
-                        effective_weekly_loss_kg:
+                        effective_weekly_kg:
                           type: number
                         weeks:
                           type: integer
@@ -625,6 +650,13 @@ paths:
               - height_cm
               - weight_kg
               properties:
+                goal_type:
+                  type: string
+                  enum:
+                  - lose
+                  - maintain
+                  - gain
+                  default: lose
                 height_cm:
                   type: number
                 weight_kg:
@@ -687,7 +719,7 @@ paths:
             schema:
               type: object
               properties:
-                weekly_loss_kg:
+                weekly_kg:
                   type: number
                   maximum: 1.0
                   default: 0.5

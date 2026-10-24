@@ -13,7 +13,7 @@ module Api
       private
 
       def profile_params
-        params.expect(profile: [ :birth_date, :sex, :height_cm, :activity_level, :start_weight_kg,
+        params.expect(profile: [ :goal_type, :birth_date, :sex, :height_cm, :activity_level, :start_weight_kg,
                                  :target_weight_kg, :target_date, :daily_calorie_target, :daily_water_target_ml ])
       end
     end

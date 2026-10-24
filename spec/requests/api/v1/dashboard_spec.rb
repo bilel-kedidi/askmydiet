@@ -24,6 +24,17 @@ RSpec.describe "Dashboard and summaries", type: :request do
       expect(json["weight"]).to include("latest_kg" => 85.0, "progress_pct" => 50.0)
     end
 
+    it "measures progress towards a gain goal, and none when maintaining" do
+      user.profile.update!(goal_type: "gain", height_cm: 178, start_weight_kg: 60, target_weight_kg: 70)
+      create(:weigh_in, user: user, measured_on: today, weight_kg: 65)
+      get "/api/v1/dashboard", headers: headers
+      expect(json["weight"]).to include("goal_type" => "gain", "progress_pct" => 50.0)
+
+      user.profile.update!(goal_type: "maintain", target_weight_kg: 60)
+      get "/api/v1/dashboard", headers: headers
+      expect(json["weight"]).to include("goal_type" => "maintain", "progress_pct" => nil)
+    end
+
     it "counts consecutive logged days and keeps the streak alive before today's first meal" do
       [ 1, 2, 3 ].each { |n| create(:meal_log, user: user, eaten_on: today - n) }
       create(:meal_log, user: user, eaten_on: today - 5)

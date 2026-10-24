@@ -7,17 +7,27 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { spacing, useTheme } from "./theme";
 
-export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
+export function Screen({ children, scroll = true, padded = true, footer }: { children: ReactNode; scroll?: boolean; padded?: boolean; footer?: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const style = { backgroundColor: t.bg, flex: 1 };
-  const content = { padding: padded ? spacing.lg : 0, gap: spacing.md, paddingBottom: insets.bottom + spacing.xl };
-  return scroll ? (
-    <ScrollView style={style} contentContainerStyle={content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
+  const content = { padding: padded ? spacing.lg : 0, gap: spacing.md, paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xl };
+  const body = scroll ? (
+    <ScrollView style={style} contentContainerStyle={content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" showsVerticalScrollIndicator>
       {children}
     </ScrollView>
   ) : (
     <View style={[style, content]}>{children}</View>
+  );
+  if (!footer) return body;
+  // A pinned action bar: the primary buttons stay reachable even on long screens or when scrolling is awkward.
+  return (
+    <View style={style}>
+      {body}
+      <View style={{ padding: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.md, backgroundColor: t.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border }}>
+        {footer}
+      </View>
+    </View>
   );
 }
 

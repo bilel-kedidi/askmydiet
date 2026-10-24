@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { ActivityLevel } from "@/api/types";
+import type { ActivityLevel, GoalType } from "@/api/types";
 
 export const ACTIVITY_OPTIONS: { value: ActivityLevel; title: string; description: string; icon: string }[] = [
   { value: "sedentary", icon: "laptop-outline", title: "Mostly sitting", description: "Desk job, little or no exercise" },
@@ -9,6 +9,21 @@ export const ACTIVITY_OPTIONS: { value: ActivityLevel; title: string; descriptio
   { value: "active", icon: "barbell-outline", title: "Very active", description: "Hard exercise 6–7 days a week" },
   { value: "very_active", icon: "flame-outline", title: "Extremely active", description: "Physical job plus daily training" },
 ];
+
+export const GOAL_OPTIONS: { value: GoalType; icon: string; title: string; description: string }[] = [
+  { value: "lose", icon: "trending-down-outline", title: "Lose weight", description: "Eat a little less than you burn, at a safe pace" },
+  { value: "maintain", icon: "swap-horizontal-outline", title: "Maintain my weight", description: "Eat what you burn, to stay where you are" },
+  { value: "gain", icon: "trending-up-outline", title: "Gain weight", description: "Eat a little more than you burn, slowly" },
+];
+
+/** "Lose" / "Gain" / "Maintain", for sentences. */
+export const goalVerb = (g: GoalType | null | undefined) => (g === "gain" ? "Gain" : g === "maintain" ? "Maintain" : "Lose");
+
+/** "Lose 85 kg → 75 kg" style label, for settings. */
+export function describeGoal(g: GoalType | null | undefined, from: string, to: string): string {
+  if (g === "maintain") return `Maintain ${from}`;
+  return `${goalVerb(g)} ${from} → ${to}`;
+}
 
 export function ageOn(birthISO: string, today: Date = new Date()): number {
   const [y, m, d] = birthISO.split("-").map(Number);
