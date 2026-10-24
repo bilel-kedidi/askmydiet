@@ -25,3 +25,16 @@ FactoryBot.define do
     weight_kg { 82.4 }
   end
 end
+
+FactoryBot.define do
+  factory :reminder do
+    user
+    kind { "meal" }
+    local_time { "12:30" }
+  end
+
+  factory :device do
+    user
+    sequence(:expo_push_token) { |n| "ExponentPushToken[token#{n}]" }
+  end
+end

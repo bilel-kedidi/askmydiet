@@ -344,6 +344,57 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
+  path "/api/v1/reminders" do
+    get "List reminders (push notifications sent by the server at local_time)" do
+      tags "Reminders"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema collection(:reminder); run_test! }
+    end
+
+    post "Create a reminder" do
+      tags "Reminders"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[reminder], properties: { reminder: ref(:reminder) } }
+      response "201", "created" do
+        schema ref(:reminder)
+        let(:body) { { reminder: { kind: "meal", local_time: "12:30" } } }
+        run_test!
+      end
+      response "422", "validation failed" do
+        schema ref(:error)
+        let(:body) { { reminder: { kind: "nap", local_time: "12:30" } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/reminders/{id}" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+    let(:id) { create(:reminder, user: user).id }
+
+    patch "Update a reminder" do
+      tags "Reminders"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, properties: { reminder: ref(:reminder) } }
+      response "200", "ok" do
+        schema ref(:reminder)
+        let(:body) { { reminder: { enabled: false } } }
+        run_test!
+      end
+    end
+
+    delete "Delete a reminder" do
+      tags "Reminders"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
   path "/api/v1/devices" do
     post "Register an Expo push token (idempotent)" do
       tags "Devices"

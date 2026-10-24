@@ -18,14 +18,14 @@ it("hydrates as signed out without a stored token", async () => {
 
 it("hydrates as signed in with a valid stored token", async () => {
   await tokenStorage.set("tok");
-  global.fetch = jest.fn().mockResolvedValue(json(200, user)) as never;
+  globalThis.fetch = jest.fn().mockResolvedValue(json(200, user)) as never;
   await useAuth.getState().hydrate();
   expect(useAuth.getState()).toMatchObject({ status: "signedIn", user });
 });
 
 it("clears an expired token on hydrate", async () => {
   await tokenStorage.set("expired");
-  global.fetch = jest.fn().mockResolvedValue(json(401, { error: { code: "unauthorized", message: "x" } })) as never;
+  globalThis.fetch = jest.fn().mockResolvedValue(json(401, { error: { code: "unauthorized", message: "x" } })) as never;
   await useAuth.getState().hydrate();
   expect(useAuth.getState().status).toBe("signedOut");
   expect(await tokenStorage.get()).toBeNull();
@@ -33,14 +33,14 @@ it("clears an expired token on hydrate", async () => {
 
 it("keeps the token when the server is unreachable at launch", async () => {
   await tokenStorage.set("tok");
-  global.fetch = jest.fn().mockRejectedValue(new TypeError("offline")) as never;
+  globalThis.fetch = jest.fn().mockRejectedValue(new TypeError("offline")) as never;
   await useAuth.getState().hydrate();
   expect(useAuth.getState().status).toBe("signedOut");
   expect(await tokenStorage.get()).toBe("tok");
 });
 
 it("logs in, stores the token, and logs out", async () => {
-  global.fetch = jest.fn().mockResolvedValueOnce(json(200, { user, token: "new" })).mockResolvedValueOnce(json(204)) as never;
+  globalThis.fetch = jest.fn().mockResolvedValueOnce(json(200, { user, token: "new" })).mockResolvedValueOnce(json(204)) as never;
 
   await useAuth.getState().login("a@b.co", "password123");
   expect(useAuth.getState().status).toBe("signedIn");
@@ -53,7 +53,7 @@ it("logs in, stores the token, and logs out", async () => {
 
 it("sends the device time zone on signup", async () => {
   const fetchMock = jest.fn().mockResolvedValue(json(201, { user, token: "t" }));
-  global.fetch = fetchMock as never;
+  globalThis.fetch = fetchMock as never;
   await useAuth.getState().signup({ email: "a@b.co", password: "password123" });
   expect(JSON.parse(fetchMock.mock.calls[0][1].body).user.time_zone).toBeTruthy();
 });

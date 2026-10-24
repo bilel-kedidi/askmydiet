@@ -29,6 +29,7 @@ export default function Settings() {
           <Button title="Edit goal & profile" variant="secondary" onPress={() => router.push({ pathname: "/onboarding", params: { edit: "1" } })} />
         </Card>
       ) : null}
+      <Button title="Reminders" variant="secondary" onPress={() => router.push("/reminders")} />
       <Button title="Daily plan" variant="secondary" onPress={() => router.push("/plan")} />
       <Button title="Log out" variant="secondary" onPress={() => void logout()} />
       <Button title="Delete account" variant="danger" onPress={confirmDelete} />

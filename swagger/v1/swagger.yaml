@@ -206,6 +206,30 @@ components:
         note:
           type: string
           nullable: true
+    reminder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - meal
+          - workout
+          - weigh_in
+        title:
+          type: string
+          nullable: true
+        local_time:
+          type: string
+          example: '12:30'
+        days_of_week:
+          type: array
+          items:
+            type: integer
+        enabled:
+          type: boolean
     device:
       type: object
       properties:
@@ -1063,6 +1087,96 @@ paths:
                   weight_change_kg:
                     type: number
                     nullable: true
+  "/api/v1/reminders":
+    get:
+      summary: List reminders (push notifications sent by the server at local_time)
+      tags:
+      - Reminders
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/reminder"
+    post:
+      summary: Create a reminder
+      tags:
+      - Reminders
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/reminder"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reminder
+              properties:
+                reminder:
+                  "$ref": "#/components/schemas/reminder"
+  "/api/v1/reminders/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    patch:
+      summary: Update a reminder
+      tags:
+      - Reminders
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/reminder"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reminder:
+                  "$ref": "#/components/schemas/reminder"
+    delete:
+      summary: Delete a reminder
+      tags:
+      - Reminders
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
   "/api/v1/devices":
     post:
       summary: Register an Expo push token (idempotent)

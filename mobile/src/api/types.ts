@@ -93,3 +93,14 @@ export type WeeklySummary = {
   workouts_skipped: number;
   weight_change_kg: number | null;
 };
+
+export type ReminderKind = "meal" | "workout" | "weigh_in";
+
+export type Reminder = {
+  id: string;
+  kind: ReminderKind;
+  title: string | null;
+  local_time: string;
+  days_of_week: number[];
+  enabled: boolean;
+};

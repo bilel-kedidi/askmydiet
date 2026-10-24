@@ -1,13 +1,21 @@
 import { Redirect, Stack, usePathname } from "expo-router";
+import { useEffect } from "react";
 import { ActivityIndicator } from "react-native";
 
 import { useProfile } from "@/api/hooks";
 import { isProfileComplete } from "@/lib/profile";
+import { registerForPush } from "@/lib/push";
 import { Centered, QueryState } from "@/ui";
 
 export default function AppLayout() {
   const { data: profile, isPending, error, refetch } = useProfile();
   const pathname = usePathname();
+  const complete = isProfileComplete(profile);
+
+  // Ask for notification permission once the user has finished onboarding, not on first launch.
+  useEffect(() => {
+    if (complete) registerForPush().catch(() => {});
+  }, [complete]);
 
   if (isPending) return <Centered><ActivityIndicator /></Centered>;
   if (error) return <Centered><QueryState error={error} onRetry={refetch} /></Centered>;
@@ -22,6 +30,8 @@ export default function AppLayout() {
       <Stack.Screen name="add-weight" options={{ title: "Log weight", presentation: "modal" }} />
       <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
       <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />
+      <Stack.Screen name="reminders" options={{ title: "Reminders" }} />
+      <Stack.Screen name="reminder-item" options={{ title: "Reminder", presentation: "modal" }} />
     </Stack>
   );
 }

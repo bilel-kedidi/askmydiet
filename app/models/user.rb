@@ -13,6 +13,7 @@ class User < ApplicationRecord
   has_many :workout_logs, dependent: :destroy
   has_many :weigh_ins, dependent: :destroy
   has_many :devices, dependent: :destroy
+  has_many :reminders, dependent: :destroy
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 

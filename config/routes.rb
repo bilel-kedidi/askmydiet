@@ -25,6 +25,7 @@ Rails.application.routes.draw do
       resources :weigh_ins
       resource :dashboard, only: :show
       resource :weekly_summary, only: :show, path: "summaries/weekly"
+      resources :reminders
       resources :devices, only: :create
       delete "devices/:token", to: "devices#destroy"
     end

@@ -46,6 +46,10 @@ RSpec.configure do |config|
           weigh_in: { type: :object, properties: {
             id: { type: :string, format: :uuid }, measured_on: { type: :string, format: :date }, weight_kg: { type: :number }, note: { type: :string, nullable: true }
           } },
+          reminder: { type: :object, properties: {
+            id: { type: :string, format: :uuid }, kind: { type: :string, enum: Reminder::KINDS }, title: { type: :string, nullable: true },
+            local_time: { type: :string, example: "12:30" }, days_of_week: { type: :array, items: { type: :integer } }, enabled: { type: :boolean }
+          } },
           device: { type: :object, properties: { id: { type: :string, format: :uuid }, expo_push_token: { type: :string }, platform: { type: :string, nullable: true } } }
         }
       }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_24_200009) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_24_210001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -74,6 +74,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_200009) do
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
+  create_table "reminders", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "kind", null: false
+    t.string "title"
+    t.time "local_time", null: false
+    t.integer "days_of_week", default: [0, 1, 2, 3, 4, 5, 6], null: false, array: true
+    t.boolean "enabled", default: true, null: false
+    t.date "last_sent_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["enabled", "local_time"], name: "index_reminders_on_enabled_and_local_time"
+    t.index ["user_id"], name: "index_reminders_on_user_id"
+  end
+
   create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.string "token_digest", null: false
@@ -128,6 +142,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_200009) do
   add_foreign_key "meal_logs", "users"
   add_foreign_key "plan_items", "users"
   add_foreign_key "profiles", "users"
+  add_foreign_key "reminders", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "weigh_ins", "users"
   add_foreign_key "workout_logs", "plan_items", on_delete: :nullify

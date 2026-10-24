@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/
 
 import { api } from "./client";
 import type {
-  CalorieSuggestion, Dashboard, MealLog, PlanEntry, PlanItem, Profile, User, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, Dashboard, MealLog, PlanEntry, PlanItem, Profile, Reminder, User, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -17,6 +17,7 @@ export const keys = {
   meals: ["meal_logs"] as const,
   workouts: ["workout_logs"] as const,
   weighIns: ["weigh_ins"] as const,
+  reminders: ["reminders"] as const,
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
@@ -92,3 +93,17 @@ export const useCreateWeighIn = () =>
   useInvalidating((weigh_in: Partial<WeighIn>) => api.post<WeighIn>("/weigh_ins", { weigh_in }), keys.weighIns, keys.profile);
 
 export const useDeleteWeighIn = () => useInvalidating((id: string) => api.delete(`/weigh_ins/${id}`), keys.weighIns);
+
+export const useReminders = () =>
+  useQuery({ queryKey: keys.reminders, queryFn: () => api.get<Collection<Reminder>>("/reminders") });
+
+export const useCreateReminder = () =>
+  useInvalidating((reminder: Partial<Reminder>) => api.post<Reminder>("/reminders", { reminder }), keys.reminders);
+
+export const useUpdateReminder = () =>
+  useInvalidating(
+    ({ id, ...reminder }: Partial<Reminder> & { id: string }) => api.patch<Reminder>(`/reminders/${id}`, { reminder }),
+    keys.reminders,
+  );
+
+export const useDeleteReminder = () => useInvalidating((id: string) => api.delete(`/reminders/${id}`), keys.reminders);
