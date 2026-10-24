@@ -9,6 +9,7 @@ import { formatVolume, formatWeight, waterPresets } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
 import { api } from "@/api/client";
 import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
+import { AdSlot } from "@/ui/AdSlot";
 
 export default function Today() {
   const router = useRouter();
@@ -150,6 +151,7 @@ export default function Today() {
           </Text>
         </Card>
       ) : null}
+      <AdSlot placement="today_bottom" />
     </Screen>
   );
 }

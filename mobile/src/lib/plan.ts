@@ -22,5 +22,6 @@ export const FEATURES: { title: string; free: string; premium: (s: Subscription[
   { title: "AI coach messages", free: "", premium: (l) => `Up to ${l.coach_messages_per_day} a day` },
   { title: "Photo and text calorie estimates", free: "", premium: (l) => `Up to ${l.estimates_per_day} a day` },
   { title: "Personalised coach check-ins", free: "Simple reminders", premium: (l) => (l.ai_checkins ? "Written for you" : "Simple reminders") },
+  { title: "Ads", free: "Some ads", premium: () => "No ads" },
   { title: "Safety support (crisis help, safe calorie limits)", free: "Included", premium: () => "Included" },
 ];

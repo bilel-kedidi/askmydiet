@@ -117,3 +117,16 @@ plan, limits and today's usage.
 The plan can only be changed on the server: `User#apply_entitlement!(plan:, expires_at:)`. For now use
 `rake "plan:set[someone@example.com,premium,30]"` (days optional). A RevenueCat webhook will call the same method later;
 the paywall screen in the app is a stub until purchases are connected.
+
+### Ads (free plan)
+
+Free users see ads, premium users do not. The server decides: `GET /api/v1/subscription` returns `ads_enabled`, which is false for
+premium, while a user is in wellbeing mode, and everywhere when `ADS_ENABLED=false`. In the app, `AdSlot` renders only
+when `ads_enabled` is true and only on calm screens (Today, Meals and Weight, at the bottom). Never in the coach chat,
+onboarding, forms or the paywall.
+
+No ad network is connected yet: development builds show a labelled placeholder and release builds show nothing.
+When connecting AdMob (requires a development build, not Expo Go), also:
+- request non-personalised ads and send no keywords (`AD_REQUEST_OPTIONS`); never pass weight, goals, meals or coach text,
+- show the consent form (UMP for GDPR, App Tracking Transparency on iOS) before the first ad request,
+- in the AdMob console block sensitive categories: dieting and weight loss, supplements, cosmetic surgery, dating, gambling.

@@ -18,7 +18,8 @@ RSpec.describe "Subscription and plan limits", type: :request do
       expect(json["limits"]).to eq("coach_messages_per_day" => 5, "estimates_per_day" => 3)
       expect(json["usage"]).to eq("coach_messages_today" => 2, "estimates_today" => 1)
       expect(json["features"]).to eq("ai_checkins" => false)
-      expect(json["premium_limits"]).to eq("coach_messages_per_day" => 50, "estimates_per_day" => 30, "ai_checkins" => true)
+      expect(json["premium_limits"]).to eq("coach_messages_per_day" => 50, "estimates_per_day" => 30, "ai_checkins" => true, "ads" => false)
+      expect(json["ads_enabled"]).to be(true)
     end
 
     it "describes premium, with its expiry" do
@@ -34,6 +35,37 @@ RSpec.describe "Subscription and plan limits", type: :request do
     it "requires authentication" do
       get "/api/v1/subscription"
       expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  describe "ads" do
+    def ads_enabled
+      get "/api/v1/subscription", headers: headers
+      json["ads_enabled"]
+    end
+
+    it "are on for free users and off for premium users" do
+      expect(ads_enabled).to be(true)
+      user.apply_entitlement!(plan: "premium")
+      expect(ads_enabled).to be(false)
+    end
+
+    it "come back when premium lapses" do
+      user.apply_entitlement!(plan: "premium", expires_at: 1.day.from_now)
+      expect(ads_enabled).to be(false)
+      user.update_column(:plan_expires_at, 1.minute.ago)
+      expect(ads_enabled).to be(true)
+    end
+
+    it "are never shown in wellbeing mode, even on the free plan" do
+      user.enter_coach_safety_mode!
+      expect(ads_enabled).to be(false)
+    end
+
+    it "can be switched off for everyone with ADS_ENABLED=false" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("ADS_ENABLED", "true").and_return("false")
+      expect(ads_enabled).to be(false)
     end
   end
 

@@ -15,6 +15,7 @@ module Api
           limits: { coach_messages_per_day: limits.coach_messages_per_day, estimates_per_day: limits.estimates_per_day },
           usage: { coach_messages_today: usage[:messages_today], estimates_today: usage[:estimates_today] },
           features: { ai_checkins: limits.ai_checkins },
+          ads_enabled: current_user.show_ads?,
           upgrade_available: !current_user.premium?,
           premium_limits: premium_summary
         }
@@ -24,7 +25,7 @@ module Api
 
       def premium_summary
         l = PlanLimits.for_plan("premium")
-        { coach_messages_per_day: l.coach_messages_per_day, estimates_per_day: l.estimates_per_day, ai_checkins: l.ai_checkins }
+        { coach_messages_per_day: l.coach_messages_per_day, estimates_per_day: l.estimates_per_day, ai_checkins: l.ai_checkins, ads: l.ads }
       end
     end
   end

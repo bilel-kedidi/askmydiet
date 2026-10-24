@@ -210,5 +210,6 @@ export type Subscription = {
   usage: { coach_messages_today: number; estimates_today: number };
   features: { ai_checkins: boolean };
   upgrade_available: boolean;
-  premium_limits: { coach_messages_per_day: number; estimates_per_day: number; ai_checkins: boolean };
+  ads_enabled: boolean;
+  premium_limits: { coach_messages_per_day: number; estimates_per_day: number; ai_checkins: boolean; ads: boolean };
 };

@@ -1359,6 +1359,10 @@ paths:
                         type: boolean
                   upgrade_available:
                     type: boolean
+                  ads_enabled:
+                    type: boolean
+                    description: False for premium users and for anyone in wellbeing
+                      mode
                   premium_limits:
                     type: object
                     properties:
@@ -1367,6 +1371,8 @@ paths:
                       estimates_per_day:
                         type: integer
                       ai_checkins:
+                        type: boolean
+                      ads:
                         type: boolean
   "/api/v1/dashboard":
     get:

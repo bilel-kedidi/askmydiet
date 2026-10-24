@@ -5,8 +5,8 @@ RSpec.describe PlanLimits do
     free = described_class.for_plan("free")
     premium = described_class.for_plan("premium")
 
-    expect(free).to have_attributes(coach_messages_per_day: 5, estimates_per_day: 3, ai_checkins: false)
-    expect(premium).to have_attributes(coach_messages_per_day: 50, estimates_per_day: 30, ai_checkins: true)
+    expect(free).to have_attributes(coach_messages_per_day: 5, estimates_per_day: 3, ai_checkins: false, ads: true)
+    expect(premium).to have_attributes(coach_messages_per_day: 50, estimates_per_day: 30, ai_checkins: true, ads: false)
     expect(free.daily_cost_micros).to be < premium.daily_cost_micros
   end
 

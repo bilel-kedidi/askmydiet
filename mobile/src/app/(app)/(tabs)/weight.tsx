@@ -7,6 +7,7 @@ import { formatDay } from "@/lib/dates";
 import { formatWeight, kgToLb } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
 import { Button, Card, QueryState, Row, Screen, Text } from "@/ui";
+import { AdSlot } from "@/ui/AdSlot";
 import { LineChart } from "@/ui/LineChart";
 
 const dayNumber = (iso: string) => Math.round(new Date(`${iso}T00:00:00Z`).getTime() / 86_400_000);
@@ -44,6 +45,7 @@ export default function Weight() {
           <Text muted>{formatWeight(w.weight_kg, units)}</Text>
         </Row>
       ))}
+      <AdSlot placement="weight_bottom" />
     </Screen>
   );
 }

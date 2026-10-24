@@ -3,7 +3,7 @@
 class PlanLimits
   PLANS = %w[free premium].freeze
 
-  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, keyword_init: true) do
+  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, :ads, keyword_init: true) do
     def premium? = plan == "premium"
   end
 
@@ -12,12 +12,12 @@ class PlanLimits
   def self.for_plan(plan)
     case plan
     when "premium"
-      Limits.new(plan: "premium", ai_checkins: true,
+      Limits.new(plan: "premium", ai_checkins: true, ads: false,
                  coach_messages_per_day: int("COACH_DAILY_MESSAGES", 50),
                  estimates_per_day: int("MEAL_ESTIMATES_PER_DAY", 30),
                  daily_cost_micros: int("COACH_DAILY_COST_MICROS", 1_500_000)) # $1.50
     else
-      Limits.new(plan: "free", ai_checkins: false,
+      Limits.new(plan: "free", ai_checkins: false, ads: true,
                  coach_messages_per_day: int("FREE_COACH_MESSAGES_PER_DAY", 5),
                  estimates_per_day: int("FREE_MEAL_ESTIMATES_PER_DAY", 3),
                  daily_cost_micros: int("FREE_DAILY_COST_MICROS", 300_000)) # $0.30

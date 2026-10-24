@@ -438,7 +438,8 @@ RSpec.describe "API v1 docs", type: :request do
           usage: { type: :object, properties: { coach_messages_today: { type: :integer }, estimates_today: { type: :integer } } },
           features: { type: :object, properties: { ai_checkins: { type: :boolean } } },
           upgrade_available: { type: :boolean },
-          premium_limits: { type: :object, properties: { coach_messages_per_day: { type: :integer }, estimates_per_day: { type: :integer }, ai_checkins: { type: :boolean } } }
+          ads_enabled: { type: :boolean, description: "False for premium users and for anyone in wellbeing mode" },
+          premium_limits: { type: :object, properties: { coach_messages_per_day: { type: :integer }, estimates_per_day: { type: :integer }, ai_checkins: { type: :boolean }, ads: { type: :boolean } } }
         }
         run_test!
       end

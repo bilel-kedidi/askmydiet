@@ -5,6 +5,7 @@ import { useDeleteMeal, useMeals } from "@/api/hooks";
 import type { MealLog } from "@/api/types";
 import { formatDay } from "@/lib/dates";
 import { Button, Card, QueryState, Row, Screen, Text } from "@/ui";
+import { AdSlot } from "@/ui/AdSlot";
 import { AuthImage } from "@/ui/AuthImage";
 import { View } from "react-native";
 
@@ -43,6 +44,7 @@ export default function Meals() {
         </Card>
       ))}
       {groups.size ? <Text variant="caption">Long-press a meal to delete it.</Text> : null}
+      <AdSlot placement="meals_bottom" />
     </Screen>
   );
 }

@@ -50,6 +50,12 @@ class User < ApplicationRecord
 
   def premium? = effective_plan == "premium"
 
+  # Ads are for free plans only, can be switched off globally (ADS_ENABLED=false), and are never shown while the
+  # user is in wellbeing mode: weight-loss or diet advertising is the wrong thing to put in front of someone struggling.
+  def show_ads?
+    ENV.fetch("ADS_ENABLED", "true") != "false" && PlanLimits.for(self).ads && !coach_safety_mode?
+  end
+
   # The one place a plan changes. Called by the (future) subscription webhook or by `rake plan:set`; never by user input.
   def apply_entitlement!(plan:, expires_at: nil)
     update!(plan: plan, plan_expires_at: plan == "premium" ? expires_at : nil)
