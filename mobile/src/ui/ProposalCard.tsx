@@ -1,5 +1,5 @@
 import type { PlanChangeProposal, ProposalChange } from "@/api/types";
-import { Button, Card, Row, Text } from "@/ui";
+import { Button, ButtonRow, Card, Text } from "@/ui";
 
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -30,10 +30,10 @@ export function ProposalCard({ proposal, onDecide, busy }: {
       <Text>{proposal.summary}</Text>
       {proposal.changes.map((c, i) => <Text key={i} variant="caption">• {describeChange(c)}</Text>)}
       {proposal.status === "pending" ? (
-        <Row>
+        <ButtonRow>
           <Button title="Accept" onPress={() => onDecide("accept")} loading={busy} />
           <Button title="Not now" variant="secondary" onPress={() => onDecide("reject")} disabled={busy} />
-        </Row>
+        </ButtonRow>
       ) : (
         <Text variant="caption">{proposal.status === "accepted" ? "✓ Applied to your plan" : "Dismissed"}</Text>
       )}

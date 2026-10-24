@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import {
   ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
@@ -132,6 +132,20 @@ export function ProgressBar({ value, max, over }: { value: number; max: number; 
 
 export function Row({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md }, style]}>{children}</View>;
+}
+
+/** Equal-width buttons side by side. */
+export function ButtonRow({ children }: { children: ReactNode }) {
+  return (
+    <View style={{ flexDirection: "row", gap: spacing.md }}>
+      {Children.toArray(children).map((child, i) => <View key={i} style={{ flex: 1 }}>{child}</View>)}
+    </View>
+  );
+}
+
+export function LinkText({ children }: { children: string }) {
+  const t = useTheme();
+  return <RNText style={{ color: t.primary, fontSize: 15, fontWeight: "600", paddingVertical: spacing.xs }}>{children}</RNText>;
 }
 
 export function Centered({ children }: { children: ReactNode }) {

@@ -6,9 +6,10 @@ import { ActivityIndicator } from "react-native";
 import { useProfile } from "@/api/hooks";
 import { isProfileComplete } from "@/lib/profile";
 import { registerForPush } from "@/lib/push";
-import { Centered, QueryState } from "@/ui";
+import { Centered, QueryState, useTheme } from "@/ui";
 
 export default function AppLayout() {
+  const t = useTheme();
   const { data: profile, isPending, error, refetch } = useProfile();
   const pathname = usePathname();
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function AppLayout() {
   if (!isProfileComplete(profile) && pathname !== "/onboarding") return <Redirect href="/onboarding" />;
 
   return (
-    <Stack>
+    <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ title: "Your goal", gestureEnabled: isProfileComplete(profile) }} />
       <Stack.Screen name="add-meal" options={{ title: "Log meal", presentation: "modal" }} />

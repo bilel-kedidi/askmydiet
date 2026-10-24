@@ -4,7 +4,7 @@ import { useCreateWorkout, useDashboard, usePlan, useWeeklySummary } from "@/api
 import type { PlanEntry } from "@/api/types";
 import { toISODate } from "@/lib/dates";
 import { useAuth } from "@/stores/auth";
-import { Button, Card, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
+import { Button, ButtonRow, Card, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
 
 export default function Today() {
   const router = useRouter();
@@ -46,7 +46,7 @@ export default function Today() {
           </Card>
 
           <Row>
-            <Card style={{ flex: 1 }}><Text variant="caption">Streak</Text><Text variant="heading">{d.streak_days} days</Text></Card>
+            <Card style={{ flex: 1 }}><Text variant="caption">Streak</Text><Text variant="heading">{d.streak_days} {d.streak_days === 1 ? "day" : "days"}</Text></Card>
             <Card style={{ flex: 1 }}><Text variant="caption">Workouts</Text><Text variant="heading">{d.workouts_done} today</Text></Card>
             <Card style={{ flex: 1 }}><Text variant="caption">Weight</Text><Text variant="heading">{d.weight.latest_kg ?? "—"} kg</Text></Card>
           </Row>
@@ -60,10 +60,10 @@ export default function Today() {
         </>
       ) : null}
 
-      <Row>
+      <ButtonRow>
         <Button title="Log meal" onPress={() => router.push("/add-meal")} />
         <Button title="Log workout" variant="secondary" onPress={() => router.push("/add-workout")} />
-      </Row>
+      </ButtonRow>
 
       <Text variant="heading">Today's plan</Text>
       <QueryState loading={plan.isPending} error={plan.error} onRetry={plan.refetch} />
@@ -80,10 +80,10 @@ export default function Today() {
             item.kind === "meal" ? (
               <Button title="Log it" variant="secondary" onPress={() => act(item)} />
             ) : (
-              <Row>
+              <ButtonRow>
                 <Button title="Done" onPress={() => logWorkout.mutate({ plan_item_id: item.id, workout_type: item.title, duration_min: item.target_duration_min, status: "done" })} />
                 <Button title="Skip" variant="secondary" onPress={() => logWorkout.mutate({ plan_item_id: item.id, workout_type: item.title, status: "skipped" })} />
-              </Row>
+              </ButtonRow>
             )
           ) : null}
         </Card>
@@ -93,7 +93,7 @@ export default function Today() {
         <Card>
           <Text variant="heading">This week</Text>
           <Text muted>
-            {week.data.days_logged} days logged · avg {week.data.avg_calories ?? "—"} kcal · {week.data.workouts_done} workouts
+            {week.data.days_logged} {week.data.days_logged === 1 ? "day" : "days"} logged · avg {week.data.avg_calories ?? "—"} kcal · {week.data.workouts_done} workouts
             {week.data.weight_change_kg != null ? ` · ${week.data.weight_change_kg > 0 ? "+" : ""}${week.data.weight_change_kg} kg` : ""}
           </Text>
         </Card>

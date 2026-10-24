@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { errorMessage } from "@/lib/forms";
 import { useAuth } from "@/stores/auth";
-import { Button, ErrorText, Screen, Text, TextField } from "@/ui";
+import { Button, ErrorText, LinkText, Screen, Text, TextField } from "@/ui";
 
 export default function Login() {
   const login = useAuth((s) => s.login);
@@ -32,8 +32,8 @@ export default function Login() {
       <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" />
       <ErrorText>{error}</ErrorText>
       <Button title="Log in" onPress={submit} loading={busy} disabled={!email || !password} />
-      <Link href="/forgot-password"><Text variant="caption">Forgot password?</Text></Link>
-      <Link href="/signup"><Text variant="caption">New here? Create an account</Text></Link>
+      <Link href="/forgot-password"><LinkText>Forgot password?</LinkText></Link>
+      <Link href="/signup"><LinkText>New here? Create an account</LinkText></Link>
     </Screen>
   );
 }
