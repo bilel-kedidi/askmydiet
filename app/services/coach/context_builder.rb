@@ -1,0 +1,86 @@
+module Coach
+  # Compact, deterministic per-request summary of the user (instead of dumping history).
+  class ContextBuilder
+    def initialize(user, conversation: nil, now: Time.current)
+      @user = user
+      @conversation = conversation
+      @now = now
+    end
+
+    def call
+      local = @now.in_time_zone(ActiveSupport::TimeZone[@user.time_zone] || ActiveSupport::TimeZone["UTC"])
+      lines = [ "Now: #{local.strftime('%A %Y-%m-%d %H:%M')} (#{@user.time_zone})." ]
+      lines << "User: #{@user.name.presence || 'unnamed'}."
+
+      if @user.coach_safety_mode?
+        lines << "Wellbeing mode is active for this user: no numbers, targets or plans."
+      else
+        lines.concat(numbers(local.to_date))
+      end
+
+      lines << "Earlier conversation summary: #{@conversation.summary}" if @conversation&.summary.present?
+      lines.join("\n")
+    end
+
+    private
+
+    def numbers(today)
+      lines = []
+      profile = @user.profile
+      lines << profile_line(profile, today)
+
+      dash = DashboardSummary.new(@user, date: today)
+      summary = dash.today
+      cal = summary[:calories]
+      lines << "Today so far: #{cal[:consumed]} kcal eaten#{" of #{cal[:target]}" if cal[:target]}, #{summary[:workouts_done]} workout(s) done. Logging streak: #{summary[:streak_days]} day(s)."
+
+      lines << plan_line(today)
+      lines << week_line(today)
+      lines << weight_line
+      lines << pending_line
+      lines.compact
+    end
+
+    def profile_line(profile, today)
+      parts = []
+      parts << "#{profile.age(on: today)}y" if profile.birth_date
+      parts << profile.sex if profile.sex
+      parts << "#{profile.height_cm.to_f} cm" if profile.height_cm
+      parts << "activity #{profile.activity_level}" if profile.activity_level
+      goal = if profile.start_weight_kg && profile.target_weight_kg
+               "Goal: #{profile.start_weight_kg.to_f} -> #{profile.target_weight_kg.to_f} kg#{" by #{profile.target_date}" if profile.target_date}."
+      end
+      target = profile.daily_calorie_target ? "Daily target #{profile.daily_calorie_target} kcal (hard floor #{Profile::CALORIE_FLOOR})." : nil
+      "Profile: #{parts.join(', ')}. #{[ goal, target ].compact.join(' ')}".strip
+    end
+
+    def plan_line(today)
+      items = @user.plan_items.active.on_weekday(today.wday).order(:time_of_day)
+      return "Plan today: nothing scheduled." if items.empty?
+
+      meals = @user.meal_logs.where(eaten_on: today, plan_item_id: items.map(&:id)).pluck(:plan_item_id).to_set
+      works = @user.workout_logs.where(performed_on: today, plan_item_id: items.map(&:id)).pluck(:plan_item_id).to_set
+      entries = items.map do |i|
+        done = i.kind == "meal" ? meals.include?(i.id) : works.include?(i.id)
+        "#{i.time_of_day&.strftime('%H:%M')} #{i.title}#{" ~#{i.target_calories} kcal" if i.target_calories}#{" #{i.target_duration_min} min" if i.target_duration_min} [#{done ? 'logged' : 'pending'}, id #{i.id}]"
+      end
+      "Plan today: #{entries.join('; ')}."
+    end
+
+    def week_line(today)
+      week = WeeklySummary.new(@user, week_of: today).call
+      days = week[:days].map { |d| "#{d[:date].strftime('%a')} #{d[:calories]}" }.join(", ")
+      "This week (kcal/day): #{days}. Days logged #{week[:days_logged]}, workouts done #{week[:workouts_done]}, skipped #{week[:workouts_skipped]}."
+    end
+
+    def weight_line
+      recent = @user.weigh_ins.order(measured_on: :desc).limit(5).map { |w| "#{w.measured_on} #{w.weight_kg.to_f}" }
+      recent.empty? ? "Weigh-ins: none yet." : "Recent weigh-ins (kg): #{recent.join(', ')}."
+    end
+
+    def pending_line
+      n = @user.plan_change_proposals.pending.count
+      n.positive? ? "#{n} plan change proposal(s) already waiting for the user's confirmation." : nil
+    end
+  end
+end

@@ -10,10 +10,49 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_24_210001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_24_220001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "coach_checkins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "message_id"
+    t.string "kind", null: false
+    t.date "local_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id"], name: "index_coach_checkins_on_message_id"
+    t.index ["user_id", "kind", "local_date"], name: "index_coach_checkins_on_user_id_and_kind_and_local_date", unique: true
+    t.index ["user_id"], name: "index_coach_checkins_on_user_id"
+  end
+
+  create_table "coach_usages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "conversation_id"
+    t.string "purpose", null: false
+    t.string "model", null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.integer "cache_read_tokens", default: 0, null: false
+    t.integer "cache_creation_tokens", default: 0, null: false
+    t.bigint "cost_micros", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["conversation_id"], name: "index_coach_usages_on_conversation_id"
+    t.index ["user_id", "created_at"], name: "index_coach_usages_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_coach_usages_on_user_id"
+  end
+
+  create_table "conversations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "title"
+    t.text "summary"
+    t.datetime "summarized_through_at"
+    t.datetime "last_message_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_conversations_on_user_id"
+  end
 
   create_table "devices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
@@ -41,6 +80,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_210001) do
     t.index ["plan_item_id"], name: "index_meal_logs_on_plan_item_id"
     t.index ["user_id", "eaten_on"], name: "index_meal_logs_on_user_id_and_eaten_on"
     t.index ["user_id"], name: "index_meal_logs_on_user_id"
+  end
+
+  create_table "messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "conversation_id", null: false
+    t.string "role", null: false
+    t.string "kind", default: "chat", null: false
+    t.text "content", null: false
+    t.jsonb "tool_events", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
+    t.index ["conversation_id"], name: "index_messages_on_conversation_id"
+  end
+
+  create_table "plan_change_proposals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "message_id"
+    t.string "summary", null: false
+    t.jsonb "payload", default: [], null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id"], name: "index_plan_change_proposals_on_message_id"
+    t.index ["user_id"], name: "index_plan_change_proposals_on_user_id"
   end
 
   create_table "plan_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -108,6 +172,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_210001) do
     t.string "unit_system", default: "metric", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "coach_checkins_enabled", default: true, null: false
+    t.datetime "coach_safety_until"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
@@ -137,9 +203,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_210001) do
     t.index ["user_id"], name: "index_workout_logs_on_user_id"
   end
 
+  add_foreign_key "coach_checkins", "messages", on_delete: :nullify
+  add_foreign_key "coach_checkins", "users"
+  add_foreign_key "coach_usages", "conversations", on_delete: :nullify
+  add_foreign_key "coach_usages", "users"
+  add_foreign_key "conversations", "users"
   add_foreign_key "devices", "users"
   add_foreign_key "meal_logs", "plan_items", on_delete: :nullify
   add_foreign_key "meal_logs", "users"
+  add_foreign_key "messages", "conversations"
+  add_foreign_key "plan_change_proposals", "messages", on_delete: :nullify
+  add_foreign_key "plan_change_proposals", "users"
   add_foreign_key "plan_items", "users"
   add_foreign_key "profiles", "users"
   add_foreign_key "reminders", "users"

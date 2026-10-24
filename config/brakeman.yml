@@ -1,0 +1,4 @@
+---
+# The Expo app lives in mobile/; its node_modules ship Ruby (CocoaPods) scripts that are not ours to audit.
+:skip_files:
+- mobile/

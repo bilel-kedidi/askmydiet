@@ -395,6 +395,101 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
+  path "/api/v1/coach/conversation" do
+    get "The user's coach chat (oldest first within a page of 50)" do
+      tags "Coach"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      parameter name: :before, in: :query, type: :string, format: "date-time", required: false, description: "Load messages older than this timestamp"
+      response "200", "ok" do
+        schema type: :object, properties: {
+          id: { type: :string, format: :uuid }, safety_mode: { type: :boolean, description: "True while wellbeing mode is on (no numbers/targets/plans)" },
+          has_more: { type: :boolean },
+          data: { type: :array, items: { type: :object, properties: {
+            id: { type: :string }, role: { type: :string, enum: Message::ROLES }, kind: { type: :string, enum: Message::KINDS }, content: { type: :string },
+            tool_events: { type: :array, items: { type: :object } }, created_at: { type: :string, format: "date-time" },
+            proposals: { type: :array, items: ref(:proposal) }
+          } } }
+        }
+        run_test!
+      end
+    end
+
+    delete "Permanently delete the chat history" do
+      tags "Coach"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
+  path "/api/v1/coach/conversation/messages" do
+    post "Send a message; the reply streams back as Server-Sent Events" do
+      tags "Coach"
+      description "Response is `text/event-stream`. Events: `delta` {text}, `tool` {name, summary}, `proposal` {id, summary}, " \
+                  "`done` <message>, `error` {code, message}. 429 (JSON) when a per-user limit is hit; includes `Retry-After`."
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "text/event-stream"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[message], properties: { message: { type: :string, maxLength: 2000 } } }
+
+      response "200", "event stream" do
+        let(:body) { { message: "hi" } }
+        before { allow(Coach::LlmClient).to receive(:new).and_return(FakeLlm.new([ FakeLlm.text("Hey!") ])) }
+        run_test!
+      end
+
+      response "422", "blank or too long" do
+        schema ref(:error)
+        let(:body) { { message: "" } }
+        run_test!
+      end
+
+      response "429", "rate limited" do
+        schema ref(:error)
+        let(:body) { { message: "hi" } }
+        before { Coach::RateLimiter::BURST.times { Conversation.current_for(user).messages.create!(role: "user", content: "x") } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/coach/proposals/{id}/accept" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+    let(:id) { user.plan_change_proposals.create!(summary: "Add a snack", payload: [ { "action" => "add", "fields" => { "kind" => "meal", "title" => "Snack" } } ]).id }
+
+    post "Accept a coach suggestion (applies the plan change)" do
+      tags "Coach"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "accepted") { schema ref(:proposal); run_test! }
+    end
+  end
+
+  path "/api/v1/coach/proposals/{id}/reject" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+    let(:id) { user.plan_change_proposals.create!(summary: "Add a snack", payload: [ { "action" => "add", "fields" => { "kind" => "meal", "title" => "Snack" } } ]).id }
+
+    post "Reject a coach suggestion" do
+      tags "Coach"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "rejected") { schema ref(:proposal); run_test! }
+    end
+  end
+
+  path "/api/v1/coach/usage" do
+    get "Today's coach usage vs limits" do
+      tags "Coach"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        schema type: :object, properties: { messages_today: { type: :integer }, messages_limit: { type: :integer }, tokens_today: { type: :integer },
+                                            cost_usd_today: { type: :number }, cost_usd_limit: { type: :number } }
+        run_test!
+      end
+    end
+  end
+
   path "/api/v1/devices" do
     post "Register an Expo push token (idempotent)" do
       tags "Devices"

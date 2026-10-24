@@ -14,6 +14,10 @@ class User < ApplicationRecord
   has_many :weigh_ins, dependent: :destroy
   has_many :devices, dependent: :destroy
   has_many :reminders, dependent: :destroy
+  has_many :conversations, dependent: :destroy
+  has_many :plan_change_proposals, dependent: :destroy
+  has_many :coach_usages, dependent: :destroy
+  has_many :coach_checkins, dependent: :destroy
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
@@ -27,6 +31,16 @@ class User < ApplicationRecord
   # The user's local calendar date; all "today" logic goes through here.
   def today
     Time.use_zone(time_zone) { Time.zone.today }
+  end
+
+  SAFETY_MODE_DURATION = 14.days
+
+  def coach_safety_mode?
+    coach_safety_until.present? && coach_safety_until.future?
+  end
+
+  def enter_coach_safety_mode!
+    update_column(:coach_safety_until, SAFETY_MODE_DURATION.from_now)
   end
 
   private

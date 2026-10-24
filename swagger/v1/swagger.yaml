@@ -51,6 +51,8 @@ components:
           enum:
           - metric
           - imperial
+        coach_checkins_enabled:
+          type: boolean
     auth_response:
       type: object
       required:
@@ -230,6 +232,25 @@ components:
             type: integer
         enabled:
           type: boolean
+    proposal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        summary:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending
+          - accepted
+          - rejected
+        changes:
+          type: array
+          items:
+            type: object
+            description: 'action: add | update | remove | set_calorie_target'
     device:
       type: object
       properties:
@@ -1177,6 +1198,181 @@ paths:
       responses:
         '204':
           description: no content
+  "/api/v1/coach/conversation":
+    get:
+      summary: The user's coach chat (oldest first within a page of 50)
+      tags:
+      - Coach
+      security:
+      - bearer: []
+      parameters:
+      - name: before
+        in: query
+        format: date-time
+        required: false
+        description: Load messages older than this timestamp
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  safety_mode:
+                    type: boolean
+                    description: True while wellbeing mode is on (no numbers/targets/plans)
+                  has_more:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        role:
+                          type: string
+                          enum:
+                          - user
+                          - assistant
+                        kind:
+                          type: string
+                          enum:
+                          - chat
+                          - checkin
+                          - safety
+                        content:
+                          type: string
+                        tool_events:
+                          type: array
+                          items:
+                            type: object
+                        created_at:
+                          type: string
+                          format: date-time
+                        proposals:
+                          type: array
+                          items:
+                            "$ref": "#/components/schemas/proposal"
+    delete:
+      summary: Permanently delete the chat history
+      tags:
+      - Coach
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/coach/conversation/messages":
+    post:
+      summary: Send a message; the reply streams back as Server-Sent Events
+      tags:
+      - Coach
+      description: 'Response is `text/event-stream`. Events: `delta` {text}, `tool`
+        {name, summary}, `proposal` {id, summary}, `done` <message>, `error` {code,
+        message}. 429 (JSON) when a per-user limit is hit; includes `Retry-After`.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: event stream
+        '422':
+          description: blank or too long
+          content:
+            text/event-stream:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '429':
+          description: rate limited
+          content:
+            text/event-stream:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - message
+              properties:
+                message:
+                  type: string
+                  maxLength: 2000
+  "/api/v1/coach/proposals/{id}/accept":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    post:
+      summary: Accept a coach suggestion (applies the plan change)
+      tags:
+      - Coach
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: accepted
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/proposal"
+  "/api/v1/coach/proposals/{id}/reject":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    post:
+      summary: Reject a coach suggestion
+      tags:
+      - Coach
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: rejected
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/proposal"
+  "/api/v1/coach/usage":
+    get:
+      summary: Today's coach usage vs limits
+      tags:
+      - Coach
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages_today:
+                    type: integer
+                  messages_limit:
+                    type: integer
+                  tokens_today:
+                    type: integer
+                  cost_usd_today:
+                    type: number
+                  cost_usd_limit:
+                    type: number
   "/api/v1/devices":
     post:
       summary: Register an Expo push token (idempotent)

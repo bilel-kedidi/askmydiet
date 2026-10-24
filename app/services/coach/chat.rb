@@ -1,0 +1,120 @@
+module Coach
+  # One user turn: safety screen -> persist -> (LLM + tool loop, streaming) -> persist reply.
+  # `emit` receives (type, payload) for :delta, :tool and :proposal events.
+  class Chat
+    MAX_STEPS = 6
+    HISTORY_LIMIT = 24
+    SUMMARIZE_AFTER = 40
+    FALLBACK_REPLY = "Sorry, I couldn't put a good answer together just now. Could you try again or rephrase?".freeze
+
+    def initialize(user:, conversation:, llm: LlmClient.new, now: Time.current)
+      @user = user
+      @conversation = conversation
+      @llm = llm
+      @now = now
+      @tool_events = []
+      @proposals = []
+    end
+
+    def reply(text, &emit)
+      @emit = emit || ->(*) { }
+      user_message = @conversation.messages.create!(role: "user", content: text)
+
+      case SafetyScreen.check(text)
+      when :crisis
+        @user.enter_coach_safety_mode!
+        return finish(Prompts::CRISIS_REPLY, kind: "safety", stream: true)
+      when :distress
+        @user.enter_coach_safety_mode!
+      end
+
+      safe = @user.coach_safety_mode?
+      answer = run_model(safe, user_message)
+      finish(answer.presence || FALLBACK_REPLY, kind: safe ? "safety" : "chat", stream: answer.blank?)
+    ensure
+      enqueue_summary
+    end
+
+    private
+
+    def run_model(safe, user_message)
+      system = system_blocks(safe)
+      tools = safe ? [] : Tools::DEFINITIONS
+      tool_runner = Tools.new(@user)
+      messages = history(user_message)
+      text = +""
+
+      MAX_STEPS.times do
+        response = @llm.stream(system: system, messages: messages, tools: tools) do |delta|
+          text << delta
+          @emit.call(:delta, text: delta)
+        end
+        record_usage(response)
+
+        tool_uses = response.content.select { |b| b.type == :tool_use }
+        return text.strip if response.stop_reason != :tool_use || tool_uses.empty?
+
+        text << "\n\n" unless text.empty? # separate pre-tool text from the post-tool answer
+        messages << { role: "assistant", content: response.content }
+        messages << { role: "user", content: tool_uses.map { |use| tool_result(tool_runner, use) } }
+      end
+      text.strip
+    end
+
+    def tool_result(runner, use)
+      result = runner.execute(use.name, use.input)
+      if result.event
+        event = result.event.merge(name: result.event[:name] || use.name)
+        @tool_events << event
+        @emit.call(:tool, event)
+      end
+      @proposals << result.proposal if result.proposal
+      { type: "tool_result", tool_use_id: use.id, content: result.payload.to_json, is_error: result.error.present? }
+    end
+
+    def finish(content, kind:, stream:)
+      @emit.call(:delta, text: content) if stream
+      message = @conversation.messages.create!(role: "assistant", content: content, kind: kind, tool_events: @tool_events)
+      @proposals.each do |proposal|
+        proposal.update!(message: message)
+        @emit.call(:proposal, id: proposal.id, summary: proposal.summary)
+      end
+      message
+    end
+
+    # Static rules first (cached with the tool list), volatile context last.
+    def system_blocks(safe)
+      rules = safe ? Prompts::SAFE_MODE : Prompts::SYSTEM
+      [ { type: "text", text: rules, cache_control: { type: "ephemeral" } },
+        { type: "text", text: "CONTEXT\n#{ContextBuilder.new(@user, conversation: @conversation, now: @now).call}" } ]
+    end
+
+    # Text-only recent history; the current turn's tool loop is appended by run_model.
+    def history(current)
+      scope = @conversation.messages.where.not(id: current.id).order(:created_at)
+      scope = scope.where("created_at > ?", @conversation.summarized_through_at) if @conversation.summarized_through_at
+      recent = scope.last(HISTORY_LIMIT).map { |m| { role: m.role, content: m.content } }
+      recent << { role: "user", content: current.content }
+
+      merged = recent.each_with_object([]) do |m, out|
+        if out.last && out.last[:role] == m[:role]
+          out.last[:content] = "#{out.last[:content]}\n\n#{m[:content]}"
+        else
+          out << m.dup
+        end
+      end
+      merged.unshift({ role: "user", content: "(earlier messages omitted)" }) if merged.first[:role] == "assistant"
+      merged
+    end
+
+    def record_usage(response)
+      CoachUsage.record!(user: @user, conversation: @conversation, purpose: "chat", model: response.model, usage: response.usage)
+    end
+
+    def enqueue_summary
+      return unless @conversation.messages.where("created_at > ?", @conversation.summarized_through_at || Time.at(0)).count > SUMMARIZE_AFTER
+
+      CoachSummarizeJob.perform_later(@conversation.id)
+    end
+  end
+end

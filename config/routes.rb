@@ -27,6 +27,14 @@ Rails.application.routes.draw do
       resource :weekly_summary, only: :show, path: "summaries/weekly"
       resources :reminders
       resources :devices, only: :create
+
+      get "coach/conversation", to: "coach_conversations#show"
+      delete "coach/conversation", to: "coach_conversations#destroy"
+      post "coach/conversation/messages", to: "coach_messages#create"
+      get "coach/usage", to: "coach_usages#show"
+      get "coach/proposals/:id", to: "coach_proposals#show"
+      post "coach/proposals/:id/accept", to: "coach_proposals#accept"
+      post "coach/proposals/:id/reject", to: "coach_proposals#reject"
       delete "devices/:token", to: "devices#destroy"
     end
   end
