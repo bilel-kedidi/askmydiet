@@ -1,5 +1,5 @@
 class Reminder < ApplicationRecord
-  KINDS = %w[meal workout weigh_in].freeze
+  KINDS = %w[meal workout weigh_in water].freeze
   # A reminder still fires if the job runs up to this late (job backlog, deploy, etc.).
   GRACE = 10.minutes
 
@@ -11,7 +11,7 @@ class Reminder < ApplicationRecord
   validate :days_of_week_valid
 
   def default_title
-    { "meal" => "Time to log your meal", "workout" => "Workout time", "weigh_in" => "Time to weigh in" }.fetch(kind)
+    { "meal" => "Time to log your meal", "workout" => "Workout time", "weigh_in" => "Time to weigh in", "water" => "Time for a glass of water" }.fetch(kind)
   end
 
   # Due when today (in the user's time zone) is a selected weekday, local_time has passed

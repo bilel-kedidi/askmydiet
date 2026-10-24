@@ -32,7 +32,7 @@ module Coach
       dash = DashboardSummary.new(@user, date: today)
       summary = dash.today
       cal = summary[:calories]
-      lines << "Today so far: #{cal[:consumed]} kcal eaten#{" of #{cal[:target]}" if cal[:target]}, #{summary[:workouts_done]} workout(s) done. Logging streak: #{summary[:streak_days]} day(s)."
+      lines << "Today so far: #{cal[:consumed]} kcal eaten#{" of #{cal[:target]}" if cal[:target]}, #{summary[:workouts_done]} workout(s) done. Water: #{summary[:water][:consumed_ml]} of #{summary[:water][:target_ml]} ml. Logging streak: #{summary[:streak_days]} day(s)."
 
       lines << plan_line(today)
       lines << week_line(today)

@@ -19,7 +19,7 @@ RSpec.configure do |config|
                                    properties: { code: { type: :string }, message: { type: :string }, details: { type: :object, nullable: true } } } }
           },
           user: { type: :object, properties: { id: { type: :string, format: :uuid }, email: { type: :string }, name: { type: :string, nullable: true },
-                                               time_zone: { type: :string }, unit_system: { type: :string, enum: %w[metric imperial] }, coach_checkins_enabled: { type: :boolean } } },
+                                               time_zone: { type: :string }, unit_system: { type: :string, enum: %w[metric imperial] }, coach_checkins_enabled: { type: :boolean }, email_confirmed: { type: :boolean } } },
           auth_response: { type: :object, required: %w[user token], properties: { user: { "$ref" => "#/components/schemas/user" }, token: { type: :string } } },
           profile: { type: :object, properties: {
             birth_date: { type: :string, format: :date, nullable: true }, sex: { type: :string, enum: Profile::SEXES, nullable: true },
@@ -50,6 +50,7 @@ RSpec.configure do |config|
             id: { type: :string, format: :uuid }, kind: { type: :string, enum: Reminder::KINDS }, title: { type: :string, nullable: true },
             local_time: { type: :string, example: "12:30" }, days_of_week: { type: :array, items: { type: :integer } }, enabled: { type: :boolean }
           } },
+          water_log: { type: :object, properties: { id: { type: :string, format: :uuid }, logged_on: { type: :string, format: :date }, amount_ml: { type: :integer, maximum: 2000 }, logged_at: { type: :string, format: "date-time" } } },
           proposal: { type: :object, properties: {
             id: { type: :string, format: :uuid }, summary: { type: :string }, status: { type: :string, enum: PlanChangeProposal::STATUSES },
             changes: { type: :array, items: { type: :object, description: "action: add | update | remove | set_calorie_target" } }

@@ -53,6 +53,8 @@ components:
           - imperial
         coach_checkins_enabled:
           type: boolean
+        email_confirmed:
+          type: boolean
     auth_response:
       type: object
       required:
@@ -220,6 +222,7 @@ components:
           - meal
           - workout
           - weigh_in
+          - water
         title:
           type: string
           nullable: true
@@ -232,6 +235,21 @@ components:
             type: integer
         enabled:
           type: boolean
+    water_log:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        logged_on:
+          type: string
+          format: date
+        amount_ml:
+          type: integer
+          maximum: 2000
+        logged_at:
+          type: string
+          format: date-time
     proposal:
       type: object
       properties:
@@ -466,6 +484,156 @@ paths:
               properties:
                 profile:
                   "$ref": "#/components/schemas/profile"
+  "/api/v1/auth/email_confirmation":
+    post:
+      summary: Resend the confirmation email (no-op once confirmed)
+      tags:
+      - Auth
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+    patch:
+      summary: Confirm an email address with the emailed token
+      tags:
+      - Auth
+      parameters: []
+      responses:
+        '204':
+          description: confirmed
+        '422':
+          description: invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+  "/api/v1/profile/goal_preview":
+    post:
+      summary: Preview a target weight, daily calories and target date per pace (saves
+        nothing)
+      tags:
+      - Profile
+      description: Used by onboarding. With only height and weight it returns a suggested
+        target; once sex, birth_date and activity_level are given it also returns
+        `paces`.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: preview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bmi:
+                    type: number
+                  bmi_category:
+                    type: string
+                    enum:
+                    - underweight
+                    - healthy
+                    - overweight
+                    - obese
+                  healthy_weight_range_kg:
+                    type: array
+                    items:
+                      type: number
+                  loss_recommended:
+                    type: boolean
+                  suggested_target_kg:
+                    type: number
+                  target_weight_kg:
+                    type: number
+                  target_error:
+                    type: string
+                    nullable: true
+                  kg_to_lose:
+                    type: number
+                  recommended_pace_kg_per_week:
+                    type: number
+                  estimated_date_at_recommended_pace:
+                    type: string
+                    format: date
+                    nullable: true
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                  paces:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        weekly_loss_kg:
+                          type: number
+                        daily_calories:
+                          type: integer
+                        floor_applied:
+                          type: boolean
+                        effective_weekly_loss_kg:
+                          type: number
+                        weeks:
+                          type: integer
+                          nullable: true
+                        target_date:
+                          type: string
+                          format: date
+                          nullable: true
+                        recommended:
+                          type: boolean
+                        caution:
+                          type: string
+                          nullable: true
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - height_cm
+              - weight_kg
+              properties:
+                height_cm:
+                  type: number
+                weight_kg:
+                  type: number
+                sex:
+                  type: string
+                  enum:
+                  - female
+                  - male
+                birth_date:
+                  type: string
+                  format: date
+                activity_level:
+                  type: string
+                  enum:
+                  - sedentary
+                  - light
+                  - moderate
+                  - active
+                  - very_active
+                target_weight_kg:
+                  type: number
   "/api/v1/profile/calorie_suggestion":
     post:
       summary: Preview a daily calorie target (not saved)
@@ -1373,6 +1541,89 @@ paths:
                     type: number
                   cost_usd_limit:
                     type: number
+  "/api/v1/water_logs":
+    get:
+      summary: List water logs
+      tags:
+      - Water
+      security:
+      - bearer: []
+      parameters:
+      - name: from
+        in: query
+        format: date
+        required: false
+        description: Defaults to 30 days before `to`
+        schema:
+          type: string
+      - name: to
+        in: query
+        format: date
+        required: false
+        description: Defaults to the user's today
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/water_log"
+    post:
+      summary: Log water (ml)
+      tags:
+      - Water
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/water_log"
+        '422':
+          description: validation failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - water_log
+              properties:
+                water_log:
+                  "$ref": "#/components/schemas/water_log"
+  "/api/v1/water_logs/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    delete:
+      summary: Delete a water log
+      tags:
+      - Water
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
   "/api/v1/devices":
     post:
       summary: Register an Expo push token (idempotent)

@@ -7,7 +7,8 @@ class WeeklySummary
 
   def call
     by_day = @user.meal_logs.between(@from, @to).group(:eaten_on).sum(:calories)
-    days = (@from..@to).map { |d| { date: d, calories: by_day.fetch(d, 0) } }
+    water = @user.water_logs.between(@from, @to).group(:logged_on).sum(:amount_ml)
+    days = (@from..@to).map { |d| { date: d, calories: by_day.fetch(d, 0), water_ml: water.fetch(d, 0) } }
     logged = days.select { |d| d[:calories].positive? }
     weigh_ins = @user.weigh_ins.between(@from, @to).order(:measured_on)
 

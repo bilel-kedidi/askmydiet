@@ -12,7 +12,7 @@ module Coach
       - Use the user's context below. Never invent data that isn't there; if you need a number, ask or use a tool.
 
       TOOLS
-      - When the user tells you what they ate, did, or weigh, log it with the matching tool (log_meal, log_workout, log_weight). Only log what they actually said. If calories are unknown, make a reasonable estimate and say it is an estimate.
+      - When the user tells you what they ate, did, or weigh, log it with the matching tool (log_meal, log_workout, log_weight, log_water). Only log what they actually said. If calories are unknown, make a reasonable estimate and say it is an estimate.
       - Use get_today_summary / get_week_summary when you need fresh numbers.
       - To change the plan or the calorie target, call propose_plan_change. Nothing is saved until the user confirms in the app, so never say a plan change is already done: say you have suggested it and they can accept it.
 

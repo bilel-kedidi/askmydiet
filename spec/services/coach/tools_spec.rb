@@ -28,6 +28,14 @@ RSpec.describe Coach::Tools do
     expect(tools.execute("log_weight", { "weight_kg" => 82.0 }).error).to match(/Measured on/)
   end
 
+  it "logs water" do
+    result = tools.execute("log_water", { "amount_ml" => 500 })
+    expect(result.error).to be_nil
+    expect(user.water_logs.last.amount_ml).to eq(500)
+    expect(result.event[:summary]).to eq("Logged water: 500 ml")
+    expect(tools.execute("log_water", { "amount_ml" => -5 }).error).to match(/Amount ml/)
+  end
+
   it "summarises today and the week" do
     create(:meal_log, user: user, eaten_on: user.today, calories: 500)
     expect(tools.execute("get_today_summary", {}).payload[:calories][:consumed]).to eq(500)

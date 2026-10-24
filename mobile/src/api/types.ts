@@ -25,6 +25,8 @@ export type Profile = {
   target_weight_kg: number | null;
   target_date: string | null;
   daily_calorie_target: number | null;
+  daily_water_target_ml: number | null;
+  water_target_ml: number;
 };
 
 export type CalorieSuggestion = {
@@ -78,6 +80,7 @@ export type WeighIn = { id: string; measured_on: string; weight_kg: number; note
 export type Dashboard = {
   date: string;
   calories: { consumed: number; target: number | null; remaining: number | null };
+  water: { consumed_ml: number; target_ml: number | null };
   workouts_done: number;
   streak_days: number;
   weight: { latest_kg: number | null; start_kg: number | null; target_kg: number | null; progress_pct: number | null };
@@ -87,7 +90,7 @@ export type WeeklySummary = {
   from: string;
   to: string;
   target: number | null;
-  days: { date: string; calories: number }[];
+  days: { date: string; calories: number; water_ml: number }[];
   avg_calories: number | null;
   days_logged: number;
   workouts_done: number;
@@ -95,7 +98,7 @@ export type WeeklySummary = {
   weight_change_kg: number | null;
 };
 
-export type ReminderKind = "meal" | "workout" | "weigh_in";
+export type ReminderKind = "meal" | "workout" | "weigh_in" | "water";
 
 export type Reminder = {
   id: string;
@@ -138,3 +141,5 @@ export type CoachConversation = {
   has_more: boolean;
   data: CoachMessage[];
 };
+
+export type WaterLog = { id: string; logged_on: string; amount_ml: number; logged_at: string };

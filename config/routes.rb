@@ -13,16 +13,20 @@ Rails.application.routes.draw do
       delete "auth/logout", to: "sessions#destroy"
       post "auth/password_reset", to: "password_resets#create"
       patch "auth/password_reset", to: "password_resets#update"
+      post "auth/email_confirmation", to: "email_confirmations#create"
+      patch "auth/email_confirmation", to: "email_confirmations#update"
 
       resource :account, only: %i[show update destroy]
       resource :profile, only: %i[show update]
       post "profile/calorie_suggestion", to: "calorie_suggestions#create"
+      post "profile/goal_preview", to: "goal_previews#create"
 
       resources :plan_items
       resource :plan, only: :show
       resources :meal_logs
       resources :workout_logs
       resources :weigh_ins
+      resources :water_logs, only: %i[index create destroy]
       resource :dashboard, only: :show
       resource :weekly_summary, only: :show, path: "summaries/weekly"
       resources :reminders

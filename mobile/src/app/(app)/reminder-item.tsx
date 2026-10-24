@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 
 import { useCreateReminder, useDeleteReminder, useReminders, useUpdateReminder } from "@/api/hooks";
 import type { ReminderKind } from "@/api/types";
 import { errorMessage, fieldErrors } from "@/lib/forms";
 import { Button, ErrorText, Screen, Segmented, Text, TextField } from "@/ui";
+import { DayPicker } from "@/ui/DayPicker";
 
 import { DAY_LABELS } from "./plan";
 import { KIND_LABELS } from "./reminders";
@@ -26,7 +27,6 @@ export default function ReminderItem() {
 
   const mutation = id ? update : create;
   const fe = fieldErrors(mutation.error);
-  const toggle = (d: number) => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort()));
 
   if (id && reminders.isPending) return <Screen><Text muted>Loading…</Text></Screen>;
 
@@ -48,14 +48,7 @@ export default function ReminderItem() {
       <Segmented<ReminderKind> value={kind} onChange={setKind} options={(Object.keys(KIND_LABELS) as ReminderKind[]).map((k) => ({ value: k, label: KIND_LABELS[k] }))} />
       <TextField label="Time (HH:MM)" value={time} onChangeText={setTime} placeholder="12:30" keyboardType="numbers-and-punctuation" error={fe.local_time} />
       <TextField label="Message (optional)" value={title} onChangeText={setTitle} autoCapitalize="sentences" />
-      <View style={{ gap: 4 }}>
-        <Text variant="caption">Days</Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          {DAY_LABELS.map((label, d) => (
-            <Button key={label} title={days.includes(d) ? `✓ ${label}` : label} variant={days.includes(d) ? "primary" : "secondary"} onPress={() => toggle(d)} />
-          ))}
-        </View>
-      </View>
+      <DayPicker value={days} onChange={setDays} error={fe.days_of_week} />
       {mutation.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(mutation.error)}</ErrorText> : null}
       <Button title="Save" onPress={submit} loading={mutation.isPending} disabled={!/^\d{1,2}:\d{2}$/.test(time) || days.length === 0} />
       {id ? <Button title="Delete" variant="danger" onPress={confirmDelete} /> : null}

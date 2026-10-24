@@ -146,6 +146,66 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
+  path "/api/v1/auth/email_confirmation" do
+    post "Resend the confirmation email (no-op once confirmed)" do
+      tags "Auth"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+
+    patch "Confirm an email address with the emailed token" do
+      tags "Auth"
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[token], properties: { token: { type: :string } } }
+      response "204", "confirmed" do
+        let(:body) { { token: user.generate_token_for(:email_confirmation) } }
+        run_test!
+      end
+      response "422", "invalid or expired token" do
+        schema ref(:error)
+        let(:body) { { token: "bad" } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/profile/goal_preview" do
+    post "Preview a target weight, daily calories and target date per pace (saves nothing)" do
+      tags "Profile"
+      description "Used by onboarding. With only height and weight it returns a suggested target; once sex, birth_date and activity_level are given it also returns `paces`."
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[height_cm weight_kg], properties: {
+        height_cm: { type: :number }, weight_kg: { type: :number }, sex: { type: :string, enum: Profile::SEXES }, birth_date: { type: :string, format: :date },
+        activity_level: { type: :string, enum: Profile::ACTIVITY_LEVELS }, target_weight_kg: { type: :number }
+      } }
+      response "200", "preview" do
+        schema type: :object, properties: {
+          bmi: { type: :number }, bmi_category: { type: :string, enum: %w[underweight healthy overweight obese] },
+          healthy_weight_range_kg: { type: :array, items: { type: :number } }, loss_recommended: { type: :boolean },
+          suggested_target_kg: { type: :number }, target_weight_kg: { type: :number }, target_error: { type: :string, nullable: true },
+          kg_to_lose: { type: :number }, recommended_pace_kg_per_week: { type: :number },
+          estimated_date_at_recommended_pace: { type: :string, format: :date, nullable: true },
+          warnings: { type: :array, items: { type: :string } },
+          paces: { type: :array, items: { type: :object, properties: {
+            weekly_loss_kg: { type: :number }, daily_calories: { type: :integer }, floor_applied: { type: :boolean },
+            effective_weekly_loss_kg: { type: :number }, weeks: { type: :integer, nullable: true }, target_date: { type: :string, format: :date, nullable: true },
+            recommended: { type: :boolean }, caution: { type: :string, nullable: true }
+          } } }
+        }
+        let(:body) { { height_cm: 178, weight_kg: 90, sex: "male", birth_date: "1990-05-01", activity_level: "moderate", target_weight_kg: 80 } }
+        run_test!
+      end
+      response "422", "validation failed" do
+        schema ref(:error)
+        let(:body) { { height_cm: 10, weight_kg: 90 } }
+        run_test!
+      end
+    end
+  end
+
   path "/api/v1/profile/calorie_suggestion" do
     post "Preview a daily calorie target (not saved)" do
       tags "Profile"
@@ -487,6 +547,45 @@ RSpec.describe "API v1 docs", type: :request do
                                             cost_usd_today: { type: :number }, cost_usd_limit: { type: :number } }
         run_test!
       end
+    end
+  end
+
+  path "/api/v1/water_logs" do
+    get "List water logs" do
+      tags "Water"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      range_params
+      response("200", "ok") { schema collection(:water_log); run_test! }
+    end
+
+    post "Log water (ml)" do
+      tags "Water"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[water_log], properties: { water_log: ref(:water_log) } }
+      response "201", "created" do
+        schema ref(:water_log)
+        let(:body) { { water_log: { amount_ml: 250 } } }
+        run_test!
+      end
+      response "422", "validation failed" do
+        schema ref(:error)
+        let(:body) { { water_log: { amount_ml: 0 } } }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/water_logs/{id}" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+    let(:id) { create(:water_log, user: user).id }
+
+    delete "Delete a water log" do
+      tags "Water"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
     end
   end
 

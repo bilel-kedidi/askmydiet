@@ -6,7 +6,7 @@ import { Button, Card, QueryState, Row, Screen, Text } from "@/ui";
 
 import { DAY_LABELS } from "./plan";
 
-export const KIND_LABELS = { meal: "Meal", workout: "Workout", weigh_in: "Weigh-in" } as const;
+export const KIND_LABELS = { meal: "Meal", workout: "Workout", weigh_in: "Weigh-in", water: "Water" } as const;
 
 export default function Reminders() {
   const router = useRouter();

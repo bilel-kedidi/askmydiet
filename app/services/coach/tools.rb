@@ -43,6 +43,11 @@ module Coach
         }
       },
       {
+        name: "log_water",
+        description: "Log water the user says they drank, in millilitres (a glass is about 250 ml, a bottle 500 ml).",
+        input_schema: { type: "object", properties: { amount_ml: { type: "integer" }, date: DATE }, required: %w[amount_ml] }
+      },
+      {
         name: "get_today_summary",
         description: "Calories eaten vs target, workouts, streak, and today's meals.",
         input_schema: { type: "object", properties: {} }
@@ -100,6 +105,7 @@ module Coach
       when "log_meal" then log_meal(input)
       when "log_workout" then log_workout(input)
       when "log_weight" then log_weight(input)
+      when "log_water" then log_water(input)
       when "get_today_summary" then today_summary
       when "get_week_summary" then week_summary(input)
       when "propose_plan_change" then propose(input)
@@ -128,6 +134,11 @@ module Coach
     def log_weight(input)
       w = @user.weigh_ins.create!(weight_kg: input["weight_kg"], measured_on: date(input))
       ok({ logged: "weigh_in", id: w.id }, "Logged weight: #{w.weight_kg.to_f} kg")
+    end
+
+    def log_water(input)
+      w = @user.water_logs.create!(amount_ml: input["amount_ml"], logged_on: date(input))
+      ok({ logged: "water", id: w.id }, "Logged water: #{w.amount_ml} ml")
     end
 
     def today_summary

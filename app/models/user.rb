@@ -6,12 +6,17 @@ class User < ApplicationRecord
     password_salt&.last(10)
   end
 
+  generates_token_for :email_confirmation, expires_in: 3.days do
+    email
+  end
+
   has_many :sessions, dependent: :destroy
   has_one :profile, dependent: :destroy
   has_many :plan_items, dependent: :destroy
   has_many :meal_logs, dependent: :destroy
   has_many :workout_logs, dependent: :destroy
   has_many :weigh_ins, dependent: :destroy
+  has_many :water_logs, dependent: :destroy
   has_many :devices, dependent: :destroy
   has_many :reminders, dependent: :destroy
   has_many :conversations, dependent: :destroy
@@ -34,6 +39,8 @@ class User < ApplicationRecord
   end
 
   SAFETY_MODE_DURATION = 14.days
+
+  def email_confirmed? = email_confirmed_at.present?
 
   def coach_safety_mode?
     coach_safety_until.present? && coach_safety_until.future?

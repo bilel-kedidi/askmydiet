@@ -13,8 +13,19 @@ class Profile < ApplicationRecord
   validates :start_weight_kg, :target_weight_kg, numericality: { greater_than: 30, less_than: 400 }, allow_nil: true
   validates :daily_calorie_target, numericality: { only_integer: true, greater_than_or_equal_to: CALORIE_FLOOR, less_than_or_equal_to: 6000 },
                                    allow_nil: true
+  validates :daily_water_target_ml, numericality: { only_integer: true, greater_than_or_equal_to: 500, less_than_or_equal_to: 6000 }, allow_nil: true
   validate :target_bmi_is_healthy
   validate :target_pace_is_safe
+
+  # ~35 ml per kg of body weight, rounded to 50 ml and kept in a sensible range, unless the user set their own.
+  def water_target_ml
+    return daily_water_target_ml if daily_water_target_ml
+
+    weight = user.weigh_ins.order(measured_on: :desc).first&.weight_kg || start_weight_kg
+    return 2000 unless weight
+
+    ((weight.to_f * 35 / 50).round * 50).clamp(1500, 4000)
+  end
 
   def age(on: user.today)
     return unless birth_date

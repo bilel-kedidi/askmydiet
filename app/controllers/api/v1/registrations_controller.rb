@@ -6,6 +6,7 @@ module Api
 
       def create
         user = User.create!(params.expect(user: [ :email, :password, :name, :time_zone, :unit_system ]))
+        EmailConfirmationMailer.with(user: user, token: user.generate_token_for(:email_confirmation)).confirm.deliver_later
         _session, token = Session.issue_for(user, device_name: params[:device_name], ip_address: request.remote_ip)
         render json: { user: UserResource.new(user).to_h, token: token }, status: :created
       end

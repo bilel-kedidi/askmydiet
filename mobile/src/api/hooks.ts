@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/
 
 import { api } from "./client";
 import type {
-  CalorieSuggestion, CoachConversation, Dashboard, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, User, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, Dashboard, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, User, WaterLog, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -18,6 +18,7 @@ export const keys = {
   workouts: ["workout_logs"] as const,
   weighIns: ["weigh_ins"] as const,
   reminders: ["reminders"] as const,
+  water: ["water_logs"] as const,
   coach: ["coach"] as const,
 };
 
@@ -123,3 +124,16 @@ export const useDecideProposal = () =>
     keys.planItems,
     keys.profile,
   );
+
+export const useWaterToday = () => {
+  const today = toISODate();
+  return useQuery({
+    queryKey: [...keys.water, today],
+    queryFn: () => api.get<Collection<WaterLog>>("/water_logs", { from: today, to: today }),
+  });
+};
+
+export const useAddWater = () =>
+  useInvalidating((amount_ml: number) => api.post<WaterLog>("/water_logs", { water_log: { amount_ml } }), keys.water);
+
+export const useDeleteWater = () => useInvalidating((id: string) => api.delete(`/water_logs/${id}`), keys.water);

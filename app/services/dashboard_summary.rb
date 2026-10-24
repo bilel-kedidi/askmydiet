@@ -13,6 +13,7 @@ class DashboardSummary
     {
       date: @date,
       calories: { consumed: consumed, target: target, remaining: target && (target - consumed) },
+      water: { consumed_ml: @user.water_logs.where(logged_on: @date).sum(:amount_ml), target_ml: profile&.water_target_ml },
       workouts_done: @user.workout_logs.done.where(performed_on: @date).count,
       streak_days: streak,
       weight: {

@@ -1,4 +1,5 @@
 class ProfileResource < ApplicationResource
-  attributes :birth_date, :sex, :activity_level, :target_date, :daily_calorie_target
+  attributes :birth_date, :sex, :activity_level, :target_date, :daily_calorie_target, :daily_water_target_ml
+  attribute(:water_target_ml) { |p| p.water_target_ml }
   decimals :height_cm, :start_weight_kg, :target_weight_kg
 end

@@ -38,3 +38,10 @@ FactoryBot.define do
     sequence(:expo_push_token) { |n| "ExponentPushToken[token#{n}]" }
   end
 end
+
+FactoryBot.define do
+  factory :water_log do
+    user
+    amount_ml { 250 }
+  end
+end

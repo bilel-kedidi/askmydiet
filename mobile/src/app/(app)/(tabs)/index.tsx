@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
+import { Pressable } from "react-native";
 
-import { useCreateWorkout, useDashboard, usePlan, useWeeklySummary } from "@/api/hooks";
+import { useAddWater, useCreateWorkout, useDashboard, useDeleteWater, usePlan, useWaterToday, useWeeklySummary } from "@/api/hooks";
 import type { PlanEntry } from "@/api/types";
 import { toISODate } from "@/lib/dates";
 import { useAuth } from "@/stores/auth";
-import { Button, ButtonRow, Card, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
+import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
 
 export default function Today() {
   const router = useRouter();
@@ -14,6 +15,10 @@ export default function Today() {
   const plan = usePlan(today);
   const week = useWeeklySummary();
   const logWorkout = useCreateWorkout();
+  const waterToday = useWaterToday();
+  const addWater = useAddWater();
+  const deleteWater = useDeleteWater();
+  const lastWater = waterToday.data?.data[0]; // newest first
 
   const d = dash.data;
   const target = d?.calories.target ?? 0;
@@ -43,6 +48,24 @@ export default function Today() {
             <Text style={{ fontSize: 32, fontWeight: "700" }}>{consumed}<Text muted> / {target || "—"} kcal</Text></Text>
             <ProgressBar value={consumed} max={target} over={consumed > target && target > 0} />
             {target > 0 && consumed > target ? <Text variant="caption">{consumed - target} kcal over today — one day doesn't define your week.</Text> : null}
+          </Card>
+
+          <Card>
+            <Row>
+              <Text variant="heading">Water</Text>
+              <Text muted>{d.water.target_ml ? `${Math.max(0, d.water.target_ml - d.water.consumed_ml)} ml to go` : ""}</Text>
+            </Row>
+            <Text style={{ fontSize: 28, fontWeight: "700" }}>{(d.water.consumed_ml / 1000).toFixed(2).replace(/\.?0+$/, "")}<Text muted> / {d.water.target_ml ? (d.water.target_ml / 1000).toFixed(1).replace(/\.0$/, "") : "—"} L</Text></Text>
+            <ProgressBar value={d.water.consumed_ml} max={d.water.target_ml ?? 0} />
+            <ButtonRow>
+              <Button title="+ 250 ml" variant="secondary" onPress={() => addWater.mutate(250)} disabled={addWater.isPending} />
+              <Button title="+ 500 ml" variant="secondary" onPress={() => addWater.mutate(500)} disabled={addWater.isPending} />
+            </ButtonRow>
+            {lastWater ? (
+              <Pressable onPress={() => deleteWater.mutate(lastWater.id)} accessibilityRole="button">
+                <LinkText>{`Undo last (${lastWater.amount_ml} ml)`}</LinkText>
+              </Pressable>
+            ) : null}
           </Card>
 
           <Row>

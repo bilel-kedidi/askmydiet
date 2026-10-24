@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 
 import { useCreatePlanItem, useDeletePlanItem, usePlanItems, useUpdatePlanItem } from "@/api/hooks";
 import type { PlanKind } from "@/api/types";
 import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
 import { Button, ErrorText, Screen, Segmented, Text, TextField } from "@/ui";
+import { DayPicker } from "@/ui/DayPicker";
 import { DAY_LABELS } from "./plan";
 
 export default function PlanItemForm() {
@@ -27,7 +28,6 @@ export default function PlanItemForm() {
 
   const mutation = id ? update : create;
   const fe = fieldErrors(mutation.error);
-  const toggle = (d: number) => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort()));
 
   if (id && items.isPending) return <Screen><Text muted>Loading…</Text></Screen>;
 
@@ -53,15 +53,7 @@ export default function PlanItemForm() {
       <Segmented<PlanKind> value={kind} onChange={setKind} options={[{ value: "meal", label: "Meal" }, { value: "workout", label: "Workout" }]} />
       <TextField label="Title" value={title} onChangeText={setTitle} autoCapitalize="sentences" error={fe.title} />
       <TextField label="Time (HH:MM)" value={time} onChangeText={setTime} placeholder="12:30" keyboardType="numbers-and-punctuation" error={fe.time_of_day} />
-      <View style={{ gap: 4 }}>
-        <Text variant="caption">Days</Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          {DAY_LABELS.map((label, d) => (
-            <Button key={label} title={days.includes(d) ? `✓ ${label}` : label} variant={days.includes(d) ? "primary" : "secondary"} onPress={() => toggle(d)} />
-          ))}
-        </View>
-        {fe.days_of_week ? <ErrorText>{fe.days_of_week}</ErrorText> : null}
-      </View>
+      <DayPicker value={days} onChange={setDays} error={fe.days_of_week} />
       {kind === "meal"
         ? <TextField label="Target calories (optional)" value={calories} onChangeText={setCalories} keyboardType="number-pad" error={fe.target_calories} />
         : <TextField label="Target duration, min (optional)" value={duration} onChangeText={setDuration} keyboardType="number-pad" error={fe.target_duration_min} />}
