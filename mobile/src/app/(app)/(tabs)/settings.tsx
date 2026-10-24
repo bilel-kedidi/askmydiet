@@ -72,6 +72,7 @@ export default function Settings() {
         <Text variant="caption">A short message after a missed day and a weekly recap.</Text>
         <Button title="Delete coach chat history" variant="secondary" onPress={confirmClearChat} />
       </Card>
+      <Button title="Health data" variant="secondary" onPress={() => router.push("/health")} />
       <Button title="Reminders" variant="secondary" onPress={() => router.push("/reminders")} />
       <Button title="Daily plan" variant="secondary" onPress={() => router.push("/plan")} />
       <Button title="Log out" variant="secondary" onPress={() => void logout()} />

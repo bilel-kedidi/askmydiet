@@ -166,10 +166,14 @@ Android uses Health Connect.
 - **Privacy:** ads are off for connected users (Apple's rule: health data must not be used for advertising); the AI coach sees
   activity only after the user opts in (`PATCH /health`), and it is sent to the AI provider, so say so in the privacy policy.
 
-App-side checklist (not done yet):
-1. EAS development build; `react-native-health-connect` (+ `expo-build-properties`; do not install `expo-health-connect`) and
-   a HealthKit package (verify maintenance and Expo support first); HealthKit entitlement and usage strings.
-2. Google Play: Health apps declaration for steps, exercise sessions and weight, with a privacy policy that matches the one
-   linked from Health Connect. Apple: disclose the health data collected.
-3. One `HealthProvider` interface with an adapter per platform; connect screen; sync on app open; weight write-back;
-   Today shows steps; the monthly suggestion card.
+App side:
+- **Done (Android):** `HealthProvider` interface (`mobile/src/health/types.ts`), the Health Connect adapter, sync (reads the last
+  30 days, then from 3 days before the last sync; uploads in batches; writes manual weigh-ins back), a connect screen
+  (Settings > Health data), steps on Today, the monthly activity suggestion card, and a sync whenever the app opens
+  (at most every 15 minutes). Unit-tested with a fake Health Connect module; **not yet run on a device**.
+- **Development build required:** `eas login`, `eas init`, then `eas build --profile development --platform android`
+  and install the APK. Use `npm run start:go` if you want Expo Go for non-health work.
+- **Google Play:** Health apps declaration (steps, exercise sessions, active calories, weight read; weight write) and a privacy
+  policy matching the one linked from Health Connect. Approval can take about 7 days plus another 5-7 business days
+  before access works.
+- **Still to do:** the iOS HealthKit adapter (same interface), Apple's entitlement and health-data disclosure.

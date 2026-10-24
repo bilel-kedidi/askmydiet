@@ -89,6 +89,7 @@ export type Dashboard = {
   date: string;
   calories: { consumed: number; target: number | null; remaining: number | null };
   water: { consumed_ml: number; target_ml: number | null };
+  activity: { steps: number; active_kcal: number | null } | null;
   workouts_done: number;
   streak_days: number;
   weight: { latest_kg: number | null; start_kg: number | null; target_kg: number | null; goal_type: GoalType | null; progress_pct: number | null };
@@ -212,4 +213,24 @@ export type Subscription = {
   upgrade_available: boolean;
   ads_enabled: boolean;
   premium_limits: { coach_messages_per_day: number; estimates_per_day: number; ai_checkins: boolean; ads: boolean };
+};
+
+export type HealthStatus = {
+  connected: boolean;
+  source: "apple_health" | "health_connect" | null;
+  connected_at: string | null;
+  last_synced_at: string | null;
+  share_activity_with_coach: boolean;
+};
+
+export type SyncCounts = { created: number; updated: number; skipped: number; invalid: number };
+export type SyncResponse = { weights: SyncCounts; workouts: SyncCounts; activity: SyncCounts; errors: string[] };
+
+export type ActivitySuggestion = {
+  current_level: ActivityLevel;
+  suggested_level: ActivityLevel;
+  avg_steps: number;
+  days_with_data: number;
+  current_calorie_target: number;
+  suggested_calorie_target: number;
 };

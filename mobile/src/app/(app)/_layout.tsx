@@ -5,6 +5,7 @@ import { ActivityIndicator } from "react-native";
 
 import { useProfile } from "@/api/hooks";
 import { isProfileComplete } from "@/lib/profile";
+import { useHealthSyncOnForeground } from "@/health/useHealthSync";
 import { registerForPush } from "@/lib/push";
 import { Centered, QueryState, useTheme } from "@/ui";
 
@@ -14,6 +15,7 @@ export default function AppLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const complete = isProfileComplete(profile);
+  useHealthSyncOnForeground();
 
   // Ask for notification permission once the user has finished onboarding, not on first launch.
   useEffect(() => {
@@ -42,6 +44,7 @@ export default function AppLayout() {
       <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
       <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />
       <Stack.Screen name="paywall" options={{ title: "Premium", presentation: "modal" }} />
+      <Stack.Screen name="health" options={{ title: "Health data" }} />
       <Stack.Screen name="reminders" options={{ title: "Reminders" }} />
       <Stack.Screen name="reminder-item" options={{ title: "Reminder", presentation: "modal" }} />
     </Stack>

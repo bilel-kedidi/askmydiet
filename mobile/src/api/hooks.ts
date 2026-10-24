@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey 
 
 import { api } from "./client";
 import type {
+  ActivitySuggestion, HealthStatus,
   CalorieSuggestion, CoachConversation, Dashboard, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, Subscription, User, WaterLog, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
@@ -21,6 +22,8 @@ export const keys = {
   water: ["water_logs"] as const,
   coach: ["coach"] as const,
   subscription: ["subscription"] as const,
+  health: ["health"] as const,
+  activitySuggestion: ["activity_suggestion"] as const,
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
@@ -149,3 +152,21 @@ export const useGoalPreview = (params: GoalPreviewParams | null) =>
   });
 
 export const useSubscription = () => useQuery({ queryKey: keys.subscription, queryFn: () => api.get<Subscription>("/subscription") });
+
+export const useHealthStatus = () => useQuery({ queryKey: keys.health, queryFn: () => api.get<HealthStatus>("/health") });
+
+export const useConnectHealth = () =>
+  useInvalidating((source: "apple_health" | "health_connect") => api.post<HealthStatus>("/health/connect", { source }), keys.health, keys.subscription);
+
+export const useDisconnectHealth = () =>
+  useInvalidating(() => api.delete("/health/connection"), keys.health, keys.subscription, keys.weighIns, keys.workouts, keys.activitySuggestion);
+
+export const useShareActivityWithCoach = () =>
+  useInvalidating((share: boolean) => api.patch<HealthStatus>("/health", { share_activity_with_coach: share }), keys.health);
+
+// Only asked for when connected; the server also returns null unless a month of data disagrees with the chosen level.
+export const useActivitySuggestion = (enabled: boolean) =>
+  useQuery({ queryKey: keys.activitySuggestion, queryFn: () => api.get<{ suggestion: ActivitySuggestion | null }>("/health/activity_suggestion"), enabled });
+
+export const useDismissActivitySuggestion = () =>
+  useInvalidating(() => api.post("/health/activity_suggestion/dismiss"), keys.activitySuggestion);

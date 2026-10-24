@@ -2,7 +2,8 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable } from "react-native";
 
-import { useAddWater, useCreateWorkout, useDashboard, useDeleteWater, usePlan, useWaterToday, useWeeklySummary } from "@/api/hooks";
+import { useActivitySuggestion, useAddWater, useCreateWorkout, useDashboard, useDeleteWater, useDismissActivitySuggestion, usePlan, useUpdateProfile, useWaterToday, useWeeklySummary } from "@/api/hooks";
+import { ACTIVITY_OPTIONS } from "@/lib/goal";
 import type { PlanEntry } from "@/api/types";
 import { toISODate } from "@/lib/dates";
 import { formatVolume, formatWeight, waterPresets } from "@/lib/units";
@@ -26,6 +27,10 @@ export default function Today() {
   const waterToday = useWaterToday();
   const addWater = useAddWater();
   const deleteWater = useDeleteWater();
+  const suggestion = useActivitySuggestion(!!dash.data?.activity).data?.suggestion;
+  const updateProfile = useUpdateProfile();
+  const dismissSuggestion = useDismissActivitySuggestion();
+  const levelName = (l: string) => ACTIVITY_OPTIONS.find((o) => o.value === l)?.title ?? l;
   const lastWater = waterToday.data?.data[0]; // newest first
 
   useEffect(() => {
@@ -92,6 +97,30 @@ export default function Today() {
               </Pressable>
             ) : null}
           </Card>
+
+          {d.activity ? (
+            <Card>
+              <Row>
+                <Text variant="heading">Steps</Text>
+                <Text muted>{d.activity.active_kcal != null ? `${d.activity.active_kcal} kcal active` : ""}</Text>
+              </Row>
+              <Text style={{ fontSize: 28, fontWeight: "700" }}>{d.activity.steps.toLocaleString()}</Text>
+            </Card>
+          ) : null}
+
+          {suggestion ? (
+            <Card>
+              <Text variant="heading">Update your activity level?</Text>
+              <Text muted>
+                Over the last {suggestion.days_with_data} days you averaged {suggestion.avg_steps.toLocaleString()} steps a day. That looks closer to "{levelName(suggestion.suggested_level)}" than "{levelName(suggestion.current_level)}".
+                Your daily target would change from {suggestion.current_calorie_target} to {suggestion.suggested_calorie_target} kcal, keeping the same pace.
+              </Text>
+              <ButtonRow>
+                <Button title="Update" onPress={() => updateProfile.mutate({ activity_level: suggestion.suggested_level, daily_calorie_target: suggestion.suggested_calorie_target }, { onSuccess: () => dismissSuggestion.mutate(undefined) })} loading={updateProfile.isPending} />
+                <Button title="Not now" variant="secondary" onPress={() => dismissSuggestion.mutate(undefined)} />
+              </ButtonRow>
+            </Card>
+          ) : null}
 
           <Row>
             <Card style={{ flex: 1 }}><Text variant="caption">Streak</Text><Text variant="heading">{d.streak_days} {d.streak_days === 1 ? "day" : "days"}</Text></Card>
