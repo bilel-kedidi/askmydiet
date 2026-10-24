@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_110001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_25_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -105,6 +105,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_110001) do
     t.datetime "logged_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "calorie_source", default: "manual", null: false
+    t.jsonb "estimate_details", default: {}, null: false
     t.index ["plan_item_id"], name: "index_meal_logs_on_plan_item_id"
     t.index ["user_id", "eaten_on"], name: "index_meal_logs_on_user_id_and_eaten_on"
     t.index ["user_id"], name: "index_meal_logs_on_user_id"

@@ -168,6 +168,19 @@ components:
         fat_g:
           type: number
           nullable: true
+        calorie_source:
+          type: string
+          enum:
+          - manual
+          - estimated
+        estimate_details:
+          type: object
+        has_photo:
+          type: boolean
+        photo_path:
+          type: string
+          nullable: true
+          description: Authenticated GET returns the image
         logged_at:
           type: string
           format: date-time
@@ -1173,6 +1186,92 @@ paths:
       responses:
         '204':
           description: no content
+  "/api/v1/meal_estimates":
+    post:
+      summary: Estimate a meal's calories from a photo and/or a description (saves
+        no meal)
+      tags:
+      - Meals
+      description: 'multipart/form-data with `photo` (JPEG/PNG/WebP, max 5 MB) and/or
+        `description`. Returns an editable estimate; if a photo was sent, `photo_signed_id`
+        can be passed as `meal_log[photo_signed_id]` when saving the meal (valid 1
+        day, owner only). Errors: 422 `not_food` / `invalid_photo`, 429 `rate_limited`,
+        503 `estimate_unavailable` (also in wellbeing mode).'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: estimate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estimate:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      meal_type:
+                        type: string
+                        enum:
+                        - breakfast
+                        - lunch
+                        - dinner
+                        - snack
+                      calories:
+                        type: integer
+                      confidence:
+                        type: string
+                        enum:
+                        - low
+                        - medium
+                        - high
+                      notes:
+                        type: string
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            portion:
+                              type: string
+                            calories:
+                              type: integer
+                  photo_signed_id:
+                    type: string
+                    nullable: true
+        '422':
+          description: no photo or description / not food / invalid photo
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: string
+  "/api/v1/meal_logs/{id}/photo":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    get:
+      summary: The meal's photo (owner only, requires the bearer token)
+      tags:
+      - Meals
+      security:
+      - bearer: []
+      responses:
+        '404':
+          description: no photo
   "/api/v1/dashboard":
     get:
       summary: 'Today: calories vs target, workouts, streak, weight progress'

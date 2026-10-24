@@ -41,6 +41,9 @@ module CoachDietApi
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Photos are only served through authenticated API endpoints, never through Active Storage's public signed URLs.
+    config.active_storage.draw_routes = false
+
     config.generators do |g|
       g.orm :active_record, primary_key_type: :uuid
       g.test_framework :rspec, fixture: false

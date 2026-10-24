@@ -26,6 +26,17 @@ module Coach
       raise RateLimited.new("daily_budget", seconds_until_tomorrow) if status[:cost_micros_today] >= DAILY_COST_MICROS
     end
 
+    ESTIMATES_PER_DAY = Integer(ENV.fetch("MEAL_ESTIMATES_PER_DAY", 30))
+    ESTIMATE_BURST = Integer(ENV.fetch("MEAL_ESTIMATE_BURST_PER_MINUTE", 6))
+
+    # Meal estimates share the daily spend cap with the coach but have their own counters.
+    def check_estimate!
+      usage = CoachUsage.where(user: @user, purpose: "meal_estimate")
+      raise RateLimited.new("burst", 30) if usage.where(created_at: (@now - 1.minute)..).count >= ESTIMATE_BURST
+      raise RateLimited.new("daily_estimates", seconds_until_tomorrow) if usage.since(day_start).count >= ESTIMATES_PER_DAY
+      raise RateLimited.new("daily_budget", seconds_until_tomorrow) unless budget_left?
+    end
+
     def status
       @status ||= {
         messages_today: user_messages.where(created_at: day_start..).count,

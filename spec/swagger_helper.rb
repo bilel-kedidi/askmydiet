@@ -36,6 +36,8 @@ RSpec.configure do |config|
             id: { type: :string, format: :uuid }, plan_item_id: { type: :string, nullable: true }, eaten_on: { type: :string, format: :date },
             meal_type: { type: :string, enum: MealLog::MEAL_TYPES }, name: { type: :string }, calories: { type: :integer },
             protein_g: { type: :number, nullable: true }, carbs_g: { type: :number, nullable: true }, fat_g: { type: :number, nullable: true },
+            calorie_source: { type: :string, enum: MealLog::CALORIE_SOURCES }, estimate_details: { type: :object },
+            has_photo: { type: :boolean }, photo_path: { type: :string, nullable: true, description: "Authenticated GET returns the image" },
             logged_at: { type: :string, format: "date-time" }
           } },
           workout_log: { type: :object, properties: {

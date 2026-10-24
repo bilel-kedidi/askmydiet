@@ -21,3 +21,7 @@ production:
     class: CoachCheckinsJob
     queue: default
     schedule: every 15 minutes
+  purge_unattached_blobs:
+    class: PurgeUnattachedBlobsJob
+    queue: default
+    schedule: every day at 4am

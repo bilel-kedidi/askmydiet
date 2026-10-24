@@ -19,8 +19,11 @@ module Coach
       build_response(stream.accumulated_message)
     end
 
-    def complete(system:, messages:, model: SUMMARY_MODEL, max_tokens: 1024, effort: "low")
-      build_response(client.messages.create(**base_params(system, messages, [], model, max_tokens, effort)))
+    # output_schema: a JSON Schema hash; the reply is then guaranteed to be JSON matching it.
+    def complete(system:, messages:, model: SUMMARY_MODEL, max_tokens: 1024, effort: "low", output_schema: nil)
+      params = base_params(system, messages, [], model, max_tokens, effort)
+      params[:output_config][:format_] = { type: :json_schema, schema: output_schema } if output_schema
+      build_response(client.messages.create(**params))
     end
 
     private

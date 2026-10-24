@@ -23,7 +23,10 @@ Rails.application.routes.draw do
 
       resources :plan_items
       resource :plan, only: :show
-      resources :meal_logs
+      resources :meal_logs do
+        get :photo, on: :member
+      end
+      post "meal_estimates", to: "meal_estimates#create"
       resources :workout_logs
       resources :weigh_ins
       resources :water_logs, only: %i[index create destroy]

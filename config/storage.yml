@@ -25,3 +25,11 @@ local:
 #   service: Mirror
 #   primary: local
 #   mirrors: [ amazon, google, microsoft ]
+
+amazon:
+  service: S3
+  bucket: <%= ENV["AWS_S3_BUCKET"] %>
+  region: <%= ENV.fetch("AWS_REGION", "eu-west-1") %>
+  # Objects stay private; the API streams them to the owner after authentication.
+  upload:
+    server_side_encryption: AES256

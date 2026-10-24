@@ -368,6 +368,58 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
+  path "/api/v1/meal_estimates" do
+    post "Estimate a meal's calories from a photo and/or a description (saves no meal)" do
+      tags "Meals"
+      description "multipart/form-data with `photo` (JPEG/PNG/WebP, max 5 MB) and/or `description`. Returns an editable estimate; " \
+                  "if a photo was sent, `photo_signed_id` can be passed as `meal_log[photo_signed_id]` when saving the meal (valid 1 day, owner only). " \
+                  "Errors: 422 `not_food` / `invalid_photo`, 429 `rate_limited`, 503 `estimate_unavailable` (also in wellbeing mode)."
+      security [ { bearer: [] } ]
+      consumes "multipart/form-data"
+      produces "application/json"
+      parameter name: :description, in: :formData, type: :string, required: false
+      parameter name: :photo, in: :formData, type: :file, required: false
+
+      response "200", "estimate" do
+        schema type: :object, properties: {
+          estimate: { type: :object, properties: {
+            name: { type: :string }, meal_type: { type: :string, enum: MealLog::MEAL_TYPES }, calories: { type: :integer },
+            confidence: { type: :string, enum: %w[low medium high] }, notes: { type: :string },
+            items: { type: :array, items: { type: :object, properties: { name: { type: :string }, portion: { type: :string }, calories: { type: :integer } } } }
+          } },
+          photo_signed_id: { type: :string, nullable: true }
+        }
+        let(:description) { "oatmeal and a banana" }
+        before do
+          json = { is_food: true, name: "Oatmeal", meal_type: "breakfast", confidence: "high", notes: "", total_calories: 355,
+                   items: [ { name: "Oatmeal", portion: "1 bowl", calories: 355 } ] }.to_json
+          allow(Coach::LlmClient).to receive(:new).and_return(FakeLlm.new([ FakeLlm.text(json) ]))
+        end
+        run_test!
+      end
+
+      response "422", "no photo or description / not food / invalid photo" do
+        schema ref(:error)
+        let(:description) { "" }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/meal_logs/{id}/photo" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+
+    get "The meal's photo (owner only, requires the bearer token)" do
+      tags "Meals"
+      security [ { bearer: [] } ]
+      produces "image/png", "image/jpeg", "image/webp"
+      response "404", "no photo" do
+        let(:id) { create(:meal_log, user: user).id }
+        run_test!
+      end
+    end
+  end
+
   path "/api/v1/dashboard" do
     get "Today: calories vs target, workouts, streak, weight progress" do
       tags "Dashboard"

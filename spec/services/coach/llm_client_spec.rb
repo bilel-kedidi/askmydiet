@@ -75,6 +75,13 @@ RSpec.describe Coach::LlmClient do
     expect(request).not_to have_key("thinking")
   end
 
+  it "sends a JSON schema as structured output format" do
+    bodies.clear
+    schema = { type: "object", additionalProperties: false, required: %w[a], properties: { a: { type: "string" } } }
+    expect { llm.complete(system: "s", messages: [ { role: "user", content: "x" } ], output_schema: schema) }.to raise_error(StandardError)
+    expect(bodies.last["output_config"]).to include("effort" => "low", "format" => { "type" => "json_schema", "schema" => JSON.parse(schema.to_json) })
+  end
+
   it "supports non-streaming completions for summaries" do
     bodies.clear
     expect { llm.complete(system: "s", messages: [ { role: "user", content: "x" } ]) }.to raise_error(StandardError) # fake server only speaks SSE
