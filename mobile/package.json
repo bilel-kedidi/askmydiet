@@ -7,7 +7,9 @@
     "@react-native-community/datetimepicker": "9.2.1",
     "@tanstack/react-query": "^5.104.5",
     "expo": "~58.0.19",
+    "expo-build-properties": "~58.0.11",
     "expo-constants": "~58.0.13",
+    "expo-dev-client": "~58.0.15",
     "expo-device": "~58.0.5",
     "expo-file-system": "~58.0.11",
     "expo-image-manipulator": "~58.0.15",
@@ -20,6 +22,7 @@
     "react": "19.3.0",
     "react-dom": "^19.3.0",
     "react-native": "0.88.0",
+    "react-native-health-connect": "^4.1.3",
     "react-native-safe-area-context": "~5.10.1",
     "react-native-screens": "~4.30.0",
     "react-native-svg": "15.16.0",
@@ -40,7 +43,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "start:go": "expo start --go"
   },
   "private": true,
   "jest": {

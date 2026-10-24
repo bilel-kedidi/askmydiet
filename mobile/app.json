@@ -18,7 +18,14 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.bilel.coachdiet"
+      "package": "com.bilel.coachdiet",
+      "permissions": [
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.WRITE_WEIGHT"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -33,7 +40,20 @@
         "expo-image-picker",
         {
           "cameraPermission": "Coach Diet uses the camera so you can photograph a meal and get a calorie estimate.",
-          "photosPermission": "Coach Diet uses your photos so you can pick a meal picture to estimate its calories."
+          "photosPermission": "Coach Diet uses your photos so you can pick a meal picture to estimate its calories.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-dev-client",
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "minSdkVersion": 26
+          }
         }
       ]
     ],
