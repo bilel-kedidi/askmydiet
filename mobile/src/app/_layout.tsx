@@ -36,6 +36,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="confirm-email" options={{ headerShown: true, title: "Confirm email", headerBackVisible: false }} />
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(app)" />
           </Stack.Protected>

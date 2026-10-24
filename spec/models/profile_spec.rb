@@ -4,6 +4,16 @@ RSpec.describe Profile do
   let(:user) { create(:user) }
   let(:profile) { user.profile }
 
+  it "requires an adult birth date" do
+    profile.birth_date = user.today - 17.years
+    expect(profile).not_to be_valid
+    expect(profile.errors[:birth_date]).to be_present
+    profile.birth_date = user.today - 18.years
+    expect(profile).to be_valid
+    profile.birth_date = user.today - 120.years
+    expect(profile).not_to be_valid
+  end
+
   it "rejects calorie targets below the floor" do
     profile.daily_calorie_target = Profile::CALORIE_FLOOR - 1
     expect(profile).not_to be_valid

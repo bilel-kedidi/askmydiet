@@ -5,6 +5,8 @@ import { useDeleteMeal, useMeals } from "@/api/hooks";
 import type { MealLog } from "@/api/types";
 import { formatDay } from "@/lib/dates";
 import { Button, Card, QueryState, Row, Screen, Text } from "@/ui";
+import { AuthImage } from "@/ui/AuthImage";
+import { View } from "react-native";
 
 export default function Meals() {
   const router = useRouter();
@@ -30,8 +32,12 @@ export default function Meals() {
           </Row>
           {items.map((m) => (
             <Row key={m.id}>
-              <Text style={{ flex: 1 }} onLongPress={() => confirmDelete(m)} accessibilityHint="Long press to delete">{m.name} <Text variant="caption">{m.meal_type}</Text></Text>
-              <Text muted>{m.calories}</Text>
+              {m.photo_path ? <AuthImage path={m.photo_path} style={{ width: 48, height: 48, borderRadius: 8 }} /> : null}
+              <View style={{ flex: 1 }}>
+                <Text onLongPress={() => confirmDelete(m)} accessibilityHint="Long press to delete">{m.name}</Text>
+                <Text variant="caption">{m.meal_type}{m.calorie_source === "estimated" ? " · estimated" : ""}</Text>
+              </View>
+              <Text muted>{m.calorie_source === "estimated" ? "~" : ""}{m.calories}</Text>
             </Row>
           ))}
         </Card>

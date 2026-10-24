@@ -27,7 +27,15 @@
       "expo-router",
       "expo-secure-store",
       "expo-status-bar",
-      "expo-notifications"
+      "expo-notifications",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Coach Diet uses the camera so you can photograph a meal and get a calorie estimate.",
+          "photosPermission": "Coach Diet uses your photos so you can pick a meal picture to estimate its calories."
+        }
+      ]
     ],
     "scheme": "coachdiet"
   }

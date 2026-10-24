@@ -34,9 +34,9 @@ export function configureClient(opts: { token?: string | null; onUnauthorized?: 
   if (opts.onUnauthorized !== undefined) onUnauthorized = opts.onUnauthorized;
 }
 
-type Options = { body?: unknown; query?: Record<string, string | number | undefined>; auth?: boolean };
+type Options = { body?: unknown; form?: FormData; query?: Record<string, string | number | undefined>; auth?: boolean };
 
-export async function request<T>(method: string, path: string, { body, query, auth = true }: Options = {}): Promise<T> {
+export async function request<T>(method: string, path: string, { body, form, query, auth = true }: Options = {}): Promise<T> {
   const qs = query
     ? "?" +
       Object.entries(query)
@@ -51,12 +51,14 @@ export async function request<T>(method: string, path: string, { body, query, au
       method,
       headers: {
         Accept: "application/json",
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        // For multipart, fetch must set the Content-Type itself (with the boundary).
+        ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}),
         ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
-  } catch {
+  } catch (e) {
+    if (__DEV__) console.warn(`Network error on ${method} ${path}:`, e);
     throw new ApiError(0, "network_error", "Can't reach the server. Check your connection.");
   }
 
@@ -78,4 +80,5 @@ export const api = {
   post: <T>(path: string, body?: unknown, auth = true) => request<T>("POST", path, { body: body ?? {}, auth }),
   patch: <T>(path: string, body: unknown, auth = true) => request<T>("PATCH", path, { body, auth }),
   delete: <T = void>(path: string) => request<T>("DELETE", path),
+  upload: <T>(path: string, form: FormData) => request<T>("POST", path, { form }),
 };

@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 
 import { api } from "./client";
 import type {
-  CalorieSuggestion, CoachConversation, Dashboard, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, User, WaterLog, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, Dashboard, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, User, WaterLog, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -76,7 +76,7 @@ export const useMeals = (days = 7) =>
   useQuery({ queryKey: [...keys.meals, days], queryFn: () => api.get<Collection<MealLog>>("/meal_logs", recent(days)) });
 
 export const useCreateMeal = () =>
-  useInvalidating((meal_log: Partial<MealLog>) => api.post<MealLog>("/meal_logs", { meal_log }), keys.meals);
+  useInvalidating((meal_log: Partial<MealLog> & { photo_signed_id?: string | null }) => api.post<MealLog>("/meal_logs", { meal_log }), keys.meals);
 
 export const useDeleteMeal = () => useInvalidating((id: string) => api.delete(`/meal_logs/${id}`), keys.meals);
 
@@ -137,3 +137,12 @@ export const useAddWater = () =>
   useInvalidating((amount_ml: number) => api.post<WaterLog>("/water_logs", { water_log: { amount_ml } }), keys.water);
 
 export const useDeleteWater = () => useInvalidating((id: string) => api.delete(`/water_logs/${id}`), keys.water);
+
+export const useGoalPreview = (params: GoalPreviewParams | null) =>
+  useQuery({
+    queryKey: ["goal_preview", params],
+    queryFn: () => api.post<GoalPreview>("/profile/goal_preview", params),
+    enabled: params !== null,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });

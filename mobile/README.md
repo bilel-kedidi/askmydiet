@@ -30,3 +30,10 @@ Password-reset emails link to `coachdiet://reset-password?token=…`, handled by
 `src/api/coach.ts` streams the reply with `expo/fetch` (Server-Sent Events, parsed by `src/lib/sse.ts`).
 Tool actions show as "✓ Logged lunch…" lines, and plan suggestions as cards the user accepts or dismisses.
 Push notifications need a real device and an EAS project id (`eas init`, then `extra.eas.projectId` in `app.json`).
+
+## Meal photos
+
+`src/lib/photo.ts` picks a photo (camera or library) and downsizes it to a 1280 px JPEG before upload.
+Uploads use `expo/fetch`, which only accepts `expo-file-system` `File` objects as multipart file parts
+(`{ uri, name, type }` objects fail with "Unsupported FormDataPart implementation").
+Stored photos are shown with `AuthImage`, which sends the bearer token, because there are no public photo URLs.

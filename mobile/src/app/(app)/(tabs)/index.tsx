@@ -1,15 +1,20 @@
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Pressable } from "react-native";
 
 import { useAddWater, useCreateWorkout, useDashboard, useDeleteWater, usePlan, useWaterToday, useWeeklySummary } from "@/api/hooks";
 import type { PlanEntry } from "@/api/types";
 import { toISODate } from "@/lib/dates";
 import { useAuth } from "@/stores/auth";
+import { api } from "@/api/client";
 import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
 
 export default function Today() {
   const router = useRouter();
-  const name = useAuth((s) => s.user?.name);
+  const user = useAuth((s) => s.user);
+  const refreshUser = useAuth((s) => s.refreshUser);
+  const name = user?.name;
+  const [resent, setResent] = useState(false);
   const today = toISODate();
   const dash = useDashboard();
   const plan = usePlan(today);
@@ -19,6 +24,10 @@ export default function Today() {
   const addWater = useAddWater();
   const deleteWater = useDeleteWater();
   const lastWater = waterToday.data?.data[0]; // newest first
+
+  useEffect(() => {
+    if (user && !user.email_confirmed) void refreshUser();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = dash.data;
   const target = d?.calories.target ?? 0;
@@ -36,6 +45,20 @@ export default function Today() {
   return (
     <Screen>
       <Text variant="title">{name ? `Hi ${name}` : "Today"}</Text>
+      {user && !user.email_confirmed ? (
+        <Card>
+          <Text variant="heading">Confirm your email</Text>
+          <Text muted>Check {user.email} for a confirmation link. It lets you recover your account if you forget your password.</Text>
+          {resent ? (
+            <Text variant="caption">Sent. Check your inbox.</Text>
+          ) : (
+            <ButtonRow>
+              <Button title="Resend email" variant="secondary" onPress={() => api.post("/auth/email_confirmation").then(() => setResent(true)).catch(() => {})} />
+              <Button title="I confirmed" variant="secondary" onPress={() => void refreshUser()} />
+            </ButtonRow>
+          )}
+        </Card>
+      ) : null}
       <QueryState loading={dash.isPending} error={dash.error} onRetry={dash.refetch} />
 
       {d ? (

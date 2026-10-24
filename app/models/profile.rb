@@ -2,6 +2,7 @@ class Profile < ApplicationRecord
   CALORIE_FLOOR = Integer(ENV.fetch("CALORIE_FLOOR", 1200))
   MAX_WEEKLY_LOSS_KG = 1.0
   MIN_TARGET_BMI = 18.5
+  MIN_AGE = 18 # plans are for adults
   SEXES = %w[female male].freeze
   ACTIVITY_LEVELS = %w[sedentary light moderate active very_active].freeze
 
@@ -14,6 +15,7 @@ class Profile < ApplicationRecord
   validates :daily_calorie_target, numericality: { only_integer: true, greater_than_or_equal_to: CALORIE_FLOOR, less_than_or_equal_to: 6000 },
                                    allow_nil: true
   validates :daily_water_target_ml, numericality: { only_integer: true, greater_than_or_equal_to: 500, less_than_or_equal_to: 6000 }, allow_nil: true
+  validate :adult
   validate :target_bmi_is_healthy
   validate :target_pace_is_safe
 
@@ -36,6 +38,12 @@ class Profile < ApplicationRecord
   end
 
   private
+
+  def adult
+    return unless birth_date
+
+    errors.add(:birth_date, "must be a date that makes you at least #{MIN_AGE}") if age.nil? || age < MIN_AGE || age > 110
+  end
 
   def target_bmi_is_healthy
     return unless height_cm && target_weight_kg

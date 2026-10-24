@@ -64,3 +64,22 @@ How it works (`app/services/coach/`):
 - `RateLimiter` + `CoachUsage` track tokens and estimated cost for every call.
 - `Checkins` (every 15 min) sends a missed-day message and a Sunday recap as chat messages + push notifications.
 - `DELETE /api/v1/coach/conversation` permanently deletes the chat history.
+
+## Onboarding, meal photos and water
+
+- **Onboarding** is five steps (about you, goal, activity, pace, plan). `POST /api/v1/profile/goal_preview` computes the
+  suggested target weight (BMI about 22.5, max 15% of body weight for a first goal, never below BMI 18.5) and, per pace,
+  the daily calories and target date. It saves nothing; the app saves the chosen plan with `PATCH /profile`.
+- **Email** is confirmed softly: a link (`coachdiet://confirm-email?token=...`) is sent at signup and the app works
+  meanwhile, with a banner on Today.
+- **Meal estimates:** `POST /api/v1/meal_estimates` takes a photo and/or a description and returns an editable estimate
+  (`MEAL_ESTIMATE_MODEL`, default `claude-sonnet-5-5`). Photos are validated by content, stored privately
+  (Active Storage; set `AWS_S3_BUCKET`/`AWS_REGION` for a private S3 bucket in production) and are only ever served to
+  their owner by `GET /api/v1/meal_logs/:id/photo`. Active Storage's public routes are disabled.
+- **Water:** `/api/v1/water_logs`; the daily target defaults to about 35 ml per kg and can be overridden on the profile.
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `MEAL_ESTIMATE_MODEL` | `claude-sonnet-5-5` | Model used for calorie estimates |
+| `MEAL_ESTIMATES_PER_DAY` | 30 | Per-user estimates per local day |
+| `MEAL_ESTIMATE_BURST_PER_MINUTE` | 6 | Per-user burst limit |

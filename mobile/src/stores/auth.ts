@@ -16,6 +16,7 @@ type AuthState = {
   logout: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   setUser: (user: User) => void;
+  refreshUser: () => Promise<void>;
 };
 
 export const useAuth = create<AuthState>((set) => {
@@ -75,6 +76,14 @@ export const useAuth = create<AuthState>((set) => {
     },
 
     setUser: (user) => set({ user }),
+
+    async refreshUser() {
+      try {
+        set({ user: await api.get<User>("/account") });
+      } catch {
+        // keep the cached user; a 401 already signs out
+      }
+    },
   };
 });
 

@@ -12,6 +12,7 @@ export type User = {
   time_zone: string;
   unit_system: UnitSystem;
   coach_checkins_enabled: boolean;
+  email_confirmed: boolean;
 };
 
 export type AuthResponse = { user: User; token: string };
@@ -62,6 +63,10 @@ export type MealLog = {
   protein_g: number | null;
   carbs_g: number | null;
   fat_g: number | null;
+  calorie_source: "manual" | "estimated";
+  estimate_details: { confidence?: string; notes?: string; items?: { name: string; portion?: string; calories: number }[] };
+  has_photo: boolean;
+  photo_path: string | null;
   logged_at: string;
 };
 
@@ -143,3 +148,49 @@ export type CoachConversation = {
 };
 
 export type WaterLog = { id: string; logged_on: string; amount_ml: number; logged_at: string };
+
+export type GoalPace = {
+  weekly_loss_kg: number;
+  daily_calories: number;
+  floor_applied: boolean;
+  effective_weekly_loss_kg: number;
+  weeks: number | null;
+  target_date: string | null;
+  recommended: boolean;
+  caution: string | null;
+};
+
+export type GoalPreview = {
+  bmi: number;
+  bmi_category: "underweight" | "healthy" | "overweight" | "obese";
+  healthy_weight_range_kg: [number, number];
+  loss_recommended: boolean;
+  suggested_target_kg: number;
+  target_weight_kg: number;
+  target_error: string | null;
+  kg_to_lose: number;
+  recommended_pace_kg_per_week: number;
+  estimated_date_at_recommended_pace: string | null;
+  paces: GoalPace[];
+  warnings: string[];
+};
+
+export type GoalPreviewParams = {
+  height_cm: number;
+  weight_kg: number;
+  sex?: Sex;
+  birth_date?: string;
+  activity_level?: ActivityLevel;
+  target_weight_kg?: number;
+};
+
+export type MealEstimate = {
+  name: string;
+  meal_type: MealType;
+  calories: number;
+  confidence: "low" | "medium" | "high";
+  notes: string;
+  items: { name: string; portion: string; calories: number }[];
+};
+
+export type MealEstimateResponse = { estimate: MealEstimate; photo_signed_id: string | null };
