@@ -8,17 +8,16 @@ describe("ageOn", () => {
 });
 
 describe("validateAboutYou", () => {
-  const ok = { sex: "male", birthDate: "1990-05-01", height: "178", weight: "85" };
+  const ok = { sex: "male", birthDate: "1990-05-01", heightCm: 178, weightKg: 85 };
   it("accepts valid input", () => expect(validateAboutYou(ok)).toEqual({}));
   it("requires adults", () => {
     const year = new Date().getFullYear() - 17;
     expect(validateAboutYou({ ...ok, birthDate: `${year}-01-01` }).birthDate).toMatch(/18/);
   });
   it("rejects out-of-range or missing body measures and a missing sex", () => {
-    const e = validateAboutYou({ sex: null, birthDate: "1990-05-01", height: "20", weight: "" });
+    const e = validateAboutYou({ sex: null, birthDate: "1990-05-01", heightCm: 20, weightKg: undefined });
     expect(Object.keys(e).sort()).toEqual(["height", "sex", "weight"]);
   });
-  it("accepts comma decimals", () => expect(validateAboutYou({ ...ok, weight: "85,5" })).toEqual({}));
 });
 
 describe("formatting", () => {

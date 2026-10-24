@@ -166,6 +166,7 @@ export type GoalPreview = {
   healthy_weight_range_kg: [number, number];
   loss_recommended: boolean;
   suggested_target_kg: number;
+  target_options: { label: string; weight_kg: number }[];
   target_weight_kg: number;
   target_error: string | null;
   kg_to_lose: number;

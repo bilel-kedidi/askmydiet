@@ -5,7 +5,8 @@ import { Pressable } from "react-native";
 import { useAddWater, useCreateWorkout, useDashboard, useDeleteWater, usePlan, useWaterToday, useWeeklySummary } from "@/api/hooks";
 import type { PlanEntry } from "@/api/types";
 import { toISODate } from "@/lib/dates";
-import { useAuth } from "@/stores/auth";
+import { formatVolume, formatWeight, waterPresets } from "@/lib/units";
+import { selectUnits, useAuth } from "@/stores/auth";
 import { api } from "@/api/client";
 import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
 
@@ -13,6 +14,7 @@ export default function Today() {
   const router = useRouter();
   const user = useAuth((s) => s.user);
   const refreshUser = useAuth((s) => s.refreshUser);
+  const units = useAuth(selectUnits);
   const name = user?.name;
   const [resent, setResent] = useState(false);
   const today = toISODate();
@@ -78,15 +80,14 @@ export default function Today() {
               <Text variant="heading">Water</Text>
               <Text muted>{d.water.target_ml ? `${Math.max(0, d.water.target_ml - d.water.consumed_ml)} ml to go` : ""}</Text>
             </Row>
-            <Text style={{ fontSize: 28, fontWeight: "700" }}>{(d.water.consumed_ml / 1000).toFixed(2).replace(/\.?0+$/, "")}<Text muted> / {d.water.target_ml ? (d.water.target_ml / 1000).toFixed(1).replace(/\.0$/, "") : "—"} L</Text></Text>
+            <Text style={{ fontSize: 28, fontWeight: "700" }}>{formatVolume(d.water.consumed_ml, units)}<Text muted> / {d.water.target_ml ? formatVolume(d.water.target_ml, units) : "—"}</Text></Text>
             <ProgressBar value={d.water.consumed_ml} max={d.water.target_ml ?? 0} />
             <ButtonRow>
-              <Button title="+ 250 ml" variant="secondary" onPress={() => addWater.mutate(250)} disabled={addWater.isPending} />
-              <Button title="+ 500 ml" variant="secondary" onPress={() => addWater.mutate(500)} disabled={addWater.isPending} />
+              {waterPresets(units).map((pr) => <Button key={pr.label} title={pr.label} variant="secondary" onPress={() => addWater.mutate(pr.ml)} disabled={addWater.isPending} />)}
             </ButtonRow>
             {lastWater ? (
               <Pressable onPress={() => deleteWater.mutate(lastWater.id)} accessibilityRole="button">
-                <LinkText>{`Undo last (${lastWater.amount_ml} ml)`}</LinkText>
+                <LinkText>{`Undo last (${formatVolume(lastWater.amount_ml, units)})`}</LinkText>
               </Pressable>
             ) : null}
           </Card>
@@ -94,12 +95,12 @@ export default function Today() {
           <Row>
             <Card style={{ flex: 1 }}><Text variant="caption">Streak</Text><Text variant="heading">{d.streak_days} {d.streak_days === 1 ? "day" : "days"}</Text></Card>
             <Card style={{ flex: 1 }}><Text variant="caption">Workouts</Text><Text variant="heading">{d.workouts_done} today</Text></Card>
-            <Card style={{ flex: 1 }}><Text variant="caption">Weight</Text><Text variant="heading">{d.weight.latest_kg ?? "—"} kg</Text></Card>
+            <Card style={{ flex: 1 }}><Text variant="caption">Weight</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card>
           </Row>
 
           {d.weight.progress_pct != null ? (
             <Card>
-              <Text variant="caption">Progress to goal ({d.weight.start_kg} → {d.weight.target_kg} kg)</Text>
+              <Text variant="caption">Progress to goal ({formatWeight(d.weight.start_kg, units)} → {formatWeight(d.weight.target_kg, units)})</Text>
               <ProgressBar value={d.weight.progress_pct} max={100} />
             </Card>
           ) : null}
@@ -140,7 +141,7 @@ export default function Today() {
           <Text variant="heading">This week</Text>
           <Text muted>
             {week.data.days_logged} {week.data.days_logged === 1 ? "day" : "days"} logged · avg {week.data.avg_calories ?? "—"} kcal · {week.data.workouts_done} workouts
-            {week.data.weight_change_kg != null ? ` · ${week.data.weight_change_kg > 0 ? "+" : ""}${week.data.weight_change_kg} kg` : ""}
+            {week.data.weight_change_kg != null ? ` · ${week.data.weight_change_kg > 0 ? "+" : ""}${formatWeight(week.data.weight_change_kg, units)}` : ""}
           </Text>
         </Card>
       ) : null}

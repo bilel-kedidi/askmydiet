@@ -31,6 +31,29 @@ RSpec.describe GoalPlanner do
     expect(r[:suggested_target_kg]).to eq(70)
   end
 
+  describe "target options" do
+    it "offers the top of the healthy range, a milestone and the ideal weight, nearest first" do
+      expect(plan[:target_options]).to eq([
+        { label: "Top of healthy range", weight_kg: 78.8 },
+        { label: "First milestone", weight_kg: 76.5 },
+        { label: "Ideal weight", weight_kg: 71.5 }
+      ])
+    end
+
+    it "never offers a weight below a healthy BMI or at/above the current weight" do
+      min = (18.5 * 1.78**2).ceil(1)
+      expect(plan[:target_options].map { |o| o[:weight_kg] }).to all(be >= min)
+      r = described_class.new(height_cm: 178, weight_kg: 70, today: today).call
+      expect(r[:target_options].map { |o| o[:label] }).not_to include("Top of healthy range")
+    end
+
+    it "offers nothing when underweight, and merges coinciding options" do
+      expect(described_class.new(height_cm: 178, weight_kg: 55, today: today).call[:target_options]).to eq([])
+      r = described_class.new(height_cm: 178, weight_kg: 80, today: today).call
+      expect(r[:target_options].map { |o| o[:weight_kg] }.uniq.size).to eq(r[:target_options].size)
+    end
+  end
+
   it "rejects targets that are not below the current weight or that give an underweight BMI" do
     expect(plan(target_weight_kg: 95)[:target_error]).to match(/below your current weight/)
     expect(plan(target_weight_kg: 55)[:target_error]).to match(/healthy BMI/)

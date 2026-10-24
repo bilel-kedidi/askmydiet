@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 
 import type { ActivityLevel } from "@/api/types";
-import { parseNumber } from "@/lib/forms";
 
-export const ACTIVITY_OPTIONS: { value: ActivityLevel; title: string; description: string }[] = [
-  { value: "sedentary", title: "Mostly sitting", description: "Desk job, little or no exercise" },
-  { value: "light", title: "Lightly active", description: "Light exercise or walks 1–3 days a week" },
-  { value: "moderate", title: "Moderately active", description: "Exercise 3–5 days a week, or a job on your feet" },
-  { value: "active", title: "Very active", description: "Hard exercise 6–7 days a week" },
-  { value: "very_active", title: "Extremely active", description: "Physical job plus daily training" },
+export const ACTIVITY_OPTIONS: { value: ActivityLevel; title: string; description: string; icon: string }[] = [
+  { value: "sedentary", icon: "laptop-outline", title: "Mostly sitting", description: "Desk job, little or no exercise" },
+  { value: "light", icon: "walk-outline", title: "Lightly active", description: "Light exercise or walks 1–3 days a week" },
+  { value: "moderate", icon: "bicycle-outline", title: "Moderately active", description: "Exercise 3–5 days a week, or a job on your feet" },
+  { value: "active", icon: "barbell-outline", title: "Very active", description: "Hard exercise 6–7 days a week" },
+  { value: "very_active", icon: "flame-outline", title: "Extremely active", description: "Physical job plus daily training" },
 ];
 
 export function ageOn(birthISO: string, today: Date = new Date()): number {
@@ -31,19 +30,16 @@ export function formatWeeks(weeks: number | null): string {
   return `about ${months} months`;
 }
 
-export const paceLabel = (kg: number) => `${kg} kg per week`;
 
-/** Validation for step 1; returns a message per invalid field. */
-export function validateAboutYou(v: { sex: string | null; birthDate: string; height: string; weight: string }) {
+/** Validation for step 1 (values already converted to cm / kg); returns a message per invalid field. */
+export function validateAboutYou(v: { sex: string | null; birthDate: string; heightCm: number | undefined; weightKg: number | undefined }) {
   const errors: Record<string, string> = {};
   if (!v.sex) errors.sex = "Choose one";
   const age = v.birthDate ? ageOn(v.birthDate) : NaN;
   if (!(age >= 18)) errors.birthDate = "You need to be 18 or older to use this plan";
   if (age > 110) errors.birthDate = "Please check your birth date";
-  const h = parseNumber(v.height);
-  if (h === undefined || Number.isNaN(h) || h < 100 || h > 250) errors.height = "Enter your height in cm (100–250)";
-  const w = parseNumber(v.weight);
-  if (w === undefined || Number.isNaN(w) || w < 30 || w > 400) errors.weight = "Enter your weight in kg (30–400)";
+  if (v.heightCm === undefined || Number.isNaN(v.heightCm) || v.heightCm < 100 || v.heightCm > 250) errors.height = "Enter a realistic height";
+  if (v.weightKg === undefined || Number.isNaN(v.weightKg) || v.weightKg < 30 || v.weightKg > 400) errors.weight = "Enter a realistic weight";
   return errors;
 }
 

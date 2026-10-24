@@ -35,6 +35,7 @@ class GoalPlanner
       healthy_weight_range_kg: [ weight_for_bmi(HEALTHY_RANGE.min).ceil(1), weight_for_bmi(HEALTHY_RANGE.max).floor(1) ],
       loss_recommended: loss_recommended,
       suggested_target_kg: suggested,
+      target_options: target_options(suggested),
       target_weight_kg: target,
       target_error: target_error,
       kg_to_lose: kg_to_lose,
@@ -67,6 +68,23 @@ class GoalPlanner
     floor = weight_for_bmi(HEALTHY_RANGE.min).ceil(1)
     rounded = ([ capped, floor ].max * 2).round / 2.0 # nearest 0.5 kg
     @weight_kg - rounded < 1 ? @weight_kg : rounded
+  end
+
+  # Ready-made goals to pick from; the user can still type any target above a healthy BMI.
+  # Ideal comes first so that when two options coincide, the more accurate label wins.
+  def target_options(suggested)
+    return [] if bmi < HEALTHY_RANGE.min
+
+    floor = weight_for_bmi(HEALTHY_RANGE.min).ceil(1)
+    candidates = [
+      [ "Ideal weight", (weight_for_bmi(HEALTHY_BMI) * 2).round / 2.0 ],
+      [ "Top of healthy range", weight_for_bmi(HEALTHY_RANGE.max).floor(1) ],
+      [ "First milestone", suggested ]
+    ]
+    candidates.select { |_, kg| kg <= @weight_kg - 1 && kg >= floor }
+              .uniq(&:last)
+              .sort_by { |_, kg| -kg }
+              .map { |label, kg| { label: label, weight_kg: kg } }
   end
 
   def target_error_for(target)

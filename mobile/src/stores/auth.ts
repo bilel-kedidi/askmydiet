@@ -89,3 +89,5 @@ export const useAuth = create<AuthState>((set) => {
 
 export const selectIsSignedIn = (s: AuthState) => s.status === "signedIn";
 export const selectIsSignedOut = (s: AuthState) => s.status === "signedOut";
+
+export const selectUnits = (s: AuthState) => s.user?.unit_system ?? "metric";

@@ -2,14 +2,17 @@ import { useRouter } from "expo-router";
 import { Alert, Switch } from "react-native";
 
 import { useDeleteCoachHistory, useProfile, useUpdateAccount } from "@/api/hooks";
-import { useAuth } from "@/stores/auth";
-import { Button, Card, Row, Screen, Text } from "@/ui";
+import { formatHeight, formatWeight } from "@/lib/units";
+import { selectUnits, useAuth } from "@/stores/auth";
+import { Button, Card, Row, Screen, Segmented, Text } from "@/ui";
+import type { UnitSystem } from "@/api/types";
 
 export default function Settings() {
   const router = useRouter();
   const { user, logout, deleteAccount, setUser } = useAuth();
   const updateAccount = useUpdateAccount();
   const deleteHistory = useDeleteCoachHistory();
+  const units = useAuth(selectUnits);
   const { data: p } = useProfile();
 
   const confirmDelete = () =>
@@ -29,11 +32,13 @@ export default function Settings() {
       <Card>
         <Text variant="heading">{user?.name ?? "Account"}</Text>
         <Text muted>{user?.email}</Text>
+        <Segmented<UnitSystem> label="Units" value={units} onChange={(v) => updateAccount.mutate({ unit_system: v }, { onSuccess: setUser })} options={[{ value: "metric", label: "Metric (cm, kg)" }, { value: "imperial", label: "US (ft, lb)" }]} />
       </Card>
       {p ? (
         <Card>
           <Text variant="heading">Goal</Text>
-          <Text muted>{p.start_weight_kg} → {p.target_weight_kg} kg · {p.daily_calorie_target} kcal/day</Text>
+          <Text muted>{formatWeight(p.start_weight_kg, units)} → {formatWeight(p.target_weight_kg, units)} · {p.daily_calorie_target} kcal/day</Text>
+          <Text variant="caption">Height {formatHeight(p.height_cm, units)}</Text>
           <Button title="Edit goal & profile" variant="secondary" onPress={() => router.push({ pathname: "/onboarding", params: { edit: "1" } })} />
         </Card>
       ) : null}

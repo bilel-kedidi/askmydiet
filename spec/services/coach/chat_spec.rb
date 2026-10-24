@@ -20,6 +20,13 @@ RSpec.describe Coach::Chat do
     expect(usage.cost_micros).to eq(4000 + 2000)
   end
 
+  it "tells the coach which units the user prefers" do
+    user.update!(unit_system: "imperial")
+    llm = FakeLlm.new([ FakeLlm.text("ok") ])
+    run(llm, "hi")
+    expect(llm.calls.first[:system].last[:text]).to include("imperial (lb, ft/in, fl oz)")
+  end
+
   it "sends the static rules with cache_control, a context block, and the tool list" do
     llm = FakeLlm.new([ FakeLlm.text("ok") ])
     run(llm, "hi")
