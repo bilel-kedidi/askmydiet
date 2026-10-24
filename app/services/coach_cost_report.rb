@@ -37,6 +37,7 @@ class CoachCostReport
       lines << "  per user (period): avg #{money(s[:avg_usd_per_user])}, p90 #{money(s[:p90_usd_per_user])}, max #{money(s[:max_usd_per_user])}"
       lines << "  per user per 30 days (projected): #{money(s[:projected_usd_per_user_30d])}"
       lines << "  per active user-day: #{money(s[:avg_usd_per_active_day])}"
+      lines << "  prompt cache hit rate: #{(s[:cache_hit_rate] * 100).round}% of input tokens"
       lines << "  tokens: #{s[:input_tokens]} in, #{s[:output_tokens]} out, #{s[:cache_read_tokens]} cache-read, #{s[:cache_write_tokens]} cache-write"
       lines << ""
     end
@@ -71,7 +72,9 @@ class CoachCostReport
       p90_usd_per_user: percentile(per_user, 0.9), max_usd_per_user: per_user.last || 0.0,
       projected_usd_per_user_30d: users.zero? ? 0.0 : (total_usd / users) * (30.0 / @days),
       avg_usd_per_active_day: active_days.zero? ? 0.0 : total_usd / active_days,
-      input_tokens: input, output_tokens: output, cache_read_tokens: cache_read, cache_write_tokens: cache_write
+      input_tokens: input, output_tokens: output, cache_read_tokens: cache_read, cache_write_tokens: cache_write,
+      # Share of all input tokens served from the prompt cache (input_tokens counts only the uncached part).
+      cache_hit_rate: (input + cache_read + cache_write).zero? ? 0.0 : cache_read.to_f / (input + cache_read + cache_write)
     }
   end
 

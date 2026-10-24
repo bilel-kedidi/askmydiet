@@ -133,6 +133,12 @@ When connecting AdMob (requires a development build, not Expo Go), also:
 - show the consent form (UMP for GDPR, App Tracking Transparency on iOS) before the first ad request,
 - in the AdMob console block sensitive categories: dieting and weight loss, supplements, cosmetic surgery, dating, gambling.
 
+### Prompt caching
+
+The coach marks its static rules and tool list with `cache_control` (about 1,600 tokens, above the 512-token minimum of the Claude 5.5 models) and puts the
+changing context after it. The cost report shows the **prompt cache hit rate** per plan so you can confirm it works with real traffic. The estimator's prompt is
+too short to cache and is one-shot, so it isn't.
+
 ### Measured cost per plan
 
 Every model call records its plan, model, tokens and cost. See what each plan really costs:
@@ -176,4 +182,7 @@ App side:
 - **Google Play:** Health apps declaration (steps, exercise sessions, active calories, weight read; weight write) and a privacy
   policy matching the one linked from Health Connect. Approval can take about 7 days plus another 5-7 business days
   before access works.
-- **Still to do:** the iOS HealthKit adapter (same interface), Apple's entitlement and health-data disclosure.
+- **iOS (Apple Health):** `@kingstinct/react-native-healthkit` adapter behind the same interface; the Expo plugin adds the HealthKit
+  entitlement and usage strings (background delivery is off: we sync on app open). HealthKit never reveals whether *read* access was
+  granted, so a denied type just reads as empty and the connect screen says where to check. Also unit-tested, not yet run on a device.
+  Needs an Apple Developer account for the HealthKit capability, and Apple's health-data disclosure at submission.

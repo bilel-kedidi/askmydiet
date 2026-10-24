@@ -43,6 +43,17 @@ RSpec.describe CoachCostReport do
     expect(described_class.new(days: 15, now: now).call[:plans]["free"][:projected_usd_per_user_30d]).to be_within(1e-9).of(free[:avg_usd_per_user] * 2)
   end
 
+  it "reports how much input came from the prompt cache" do
+    usage(premium_user, purpose: "chat", model: "claude-opus-5-5", input: 500, output: 50)
+    CoachUsage.where(user: premium_user).last.update_columns(cache_read_tokens: 1500, cache_creation_tokens: 0)
+
+    premium = report[:plans]["premium"]
+    expect(premium[:cache_read_tokens]).to eq(1500)
+    expect(premium[:cache_hit_rate]).to be_within(0.001).of(1500.0 / (5000 + 500 + 1500))
+    expect(report[:plans]["free"][:cache_hit_rate]).to eq(0.0)
+    expect(described_class.new(days: 30, now: now).to_text).to include("prompt cache hit rate: 21% of input tokens")
+  end
+
   it "breaks cost down by purpose and by model, biggest first" do
     r = report
     expect(r[:by_purpose].keys).to match_array(%w[chat meal_estimate])

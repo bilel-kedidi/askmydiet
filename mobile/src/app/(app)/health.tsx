@@ -39,7 +39,14 @@ export default function HealthScreen() {
       }
       await connect.mutateAsync(provider.source);
       const summary = await syncNow(null);
-      setMessage(summary ? `Synced: ${summary.weights.created} weights, ${summary.workouts.created} workouts, ${summary.activity.created} days of steps.` : null);
+      const nothing = !!summary && summary.weights.created + summary.workouts.created + summary.activity.created === 0;
+      setMessage(
+        summary
+          ? `Synced: ${summary.weights.created} weights, ${summary.workouts.created} workouts, ${summary.activity.created} days of steps.${
+              nothing && provider.source === "apple_health" ? " Nothing came through. Apple doesn't tell apps which types you allowed, so check Health > Sharing > Apps > Coach Diet." : ""
+            }`
+          : null,
+      );
     } catch (e) {
       setError(errorMessage(e));
     } finally {

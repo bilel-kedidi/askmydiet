@@ -9,7 +9,7 @@ let mockStatus: HealthStatus;
 const mockConnect = jest.fn();
 const mockSync = jest.fn();
 
-jest.mock("@/health", () => ({ getHealthProvider: () => mockProvider, healthUnavailableReason: () => "Apple Health support is coming soon." }));
+jest.mock("@/health", () => ({ getHealthProvider: () => mockProvider, healthUnavailableReason: () => "Health sync needs the full app build; it isn't available in Expo Go." }));
 jest.mock("@/health/useHealthSync", () => ({ useHealthSyncNow: () => mockSync }));
 jest.mock("@/api/hooks", () => ({
   useHealthStatus: () => ({ data: mockStatus, isPending: false, error: null, refetch: jest.fn() }),
@@ -31,7 +31,7 @@ beforeEach(() => { jest.clearAllMocks(); mockStatus = disconnected; mockSync.moc
 it("explains when there is no health platform to use", async () => {
   mockProvider = null;
   await render(<HealthScreen />);
-  expect(screen.getByText("Apple Health support is coming soon.")).toBeTruthy();
+  expect(screen.getByText(/needs the full app build/)).toBeTruthy();
 });
 
 it("connects: asks permission, tells the API, then syncs", async () => {

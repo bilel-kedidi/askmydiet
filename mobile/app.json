@@ -55,6 +55,14 @@
             "minSdkVersion": 26
           }
         }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Coach Diet reads your steps, workouts and weight from Apple Health so you don't have to log them twice. It is never used for advertising.",
+          "NSHealthUpdateUsageDescription": "Coach Diet saves the weights you enter to Apple Health.",
+          "background": false
+        }
       ]
     ],
     "scheme": "coachdiet",
