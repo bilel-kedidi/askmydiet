@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       resources :reminders
       resource :subscription, only: :show
       get "app_version", to: "app_versions#show"
+      post "webhooks/revenuecat", to: "webhooks/revenuecat#create"
 
       get "health", to: "health#show"
       patch "health", to: "health#update"

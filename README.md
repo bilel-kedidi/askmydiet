@@ -120,6 +120,34 @@ The plan can only be changed on the server: `User#apply_entitlement!(plan:, expi
 `rake "plan:set[someone@example.com,premium,30]"` (days optional). A RevenueCat webhook will call the same method later;
 the paywall screen in the app is a stub until purchases are connected.
 
+### Subscriptions (RevenueCat)
+
+The stores take the payment, RevenueCat sits between them and us, and **only the server decides who is premium**.
+
+```
+App (react-native-purchases) --buys--> App Store / Google Play
+                                   RevenueCat --webhook--> POST /api/v1/webhooks/revenuecat --> User#apply_entitlement!
+App --GET /api/v1/subscription--> plan, limits, ads (what the app shows)
+```
+
+Server: `REVENUECAT_WEBHOOK_AUTH` is the shared secret (set the same string as the "Authorization header value" of the webhook in the
+RevenueCat dashboard; with it unset every call is rejected). `RevenueCatEvent` grants premium until the store's expiry on purchase,
+renewal, product change and uncancellation; keeps it after a cancellation or billing issue until the paid period ends; revokes
+on expiration. Duplicate and out-of-order events are ignored (`users.plan_event_at`). `REVENUECAT_ENTITLEMENT` defaults to `premium`.
+`rake "plan:set[email,premium,30]"` still grants a plan by hand for testing.
+
+App: set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (public SDK keys, per build profile in `eas.json`
+`env`). Without a key the paywall says purchases aren't available. The user is identified to RevenueCat by their server id
+(`PurchasesBridge`). After a purchase the paywall polls `/subscription` until the webhook has arrived. Needs a development
+build (not Expo Go) with `react-native-purchases`.
+
+Setup checklist:
+1. App Store Connect: sign the Paid Apps agreement, create a subscription group with `premium_monthly` and `premium_yearly` (add a 7-day free trial offer if wanted). Play Console: upload a build to a testing track first, then create the subscription with the same two base plans.
+2. RevenueCat: add the iOS and Android apps with their store credentials, import the products, create the entitlement `premium`, attach both products, create a default Offering with a monthly and an annual package.
+3. RevenueCat webhook: URL `https://coach.rendevum.com/api/v1/webhooks/revenuecat`, Authorization header = `REVENUECAT_WEBHOOK_AUTH`.
+4. Put the SDK keys in `eas.json`, build, and test with sandbox accounts (Apple sandbox tester, Google licence tester).
+5. Required by the stores: the paywall states price, renewal and cancellation terms and has Restore purchases; add links to your Privacy Policy and Terms before submitting.
+
 ### Ads (free plan)
 
 Free users see ads, premium users do not. The server decides: `GET /api/v1/subscription` returns `ads_enabled`, which is false for

@@ -7,6 +7,7 @@ import { useProfile } from "@/api/hooks";
 import { isProfileComplete } from "@/lib/profile";
 import { useHealthSyncOnForeground } from "@/health/useHealthSync";
 import { registerForPush } from "@/lib/push";
+import { PurchasesBridge } from "@/purchases/PurchasesBridge";
 import { Centered, QueryState, useTheme } from "@/ui";
 
 export default function AppLayout() {
@@ -35,6 +36,8 @@ export default function AppLayout() {
   if (!isProfileComplete(profile) && pathname !== "/onboarding") return <Redirect href="/onboarding" />;
 
   return (
+    <>
+    <PurchasesBridge />
     <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ title: "Your goal", gestureEnabled: isProfileComplete(profile) }} />
@@ -48,5 +51,6 @@ export default function AppLayout() {
       <Stack.Screen name="reminders" options={{ title: "Reminders" }} />
       <Stack.Screen name="reminder-item" options={{ title: "Reminder", presentation: "modal" }} />
     </Stack>
+    </>
   );
 }

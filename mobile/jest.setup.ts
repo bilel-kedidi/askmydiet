@@ -7,3 +7,9 @@ jest.mock("expo-secure-store", () => {
     deleteItemAsync: jest.fn(async (k: string) => void store.delete(k)),
   };
 });
+
+// The native purchases module is not available under Jest.
+jest.mock("react-native-purchases", () => ({
+  __esModule: true,
+  default: { configure: jest.fn(), logIn: jest.fn(), logOut: jest.fn(), getOfferings: jest.fn(), purchasePackage: jest.fn(), restorePurchases: jest.fn() },
+}));

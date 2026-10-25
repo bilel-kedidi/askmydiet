@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_200001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_25_200002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -231,6 +231,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_200001) do
     t.datetime "health_last_synced_at"
     t.boolean "share_activity_with_coach", default: false, null: false
     t.datetime "health_nudge_dismissed_at"
+    t.datetime "plan_event_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
