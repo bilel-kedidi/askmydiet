@@ -688,18 +688,20 @@ RSpec.describe "API v1 docs", type: :request do
   end
 
   path "/api/v1/coach/conversation/messages" do
-    post "Send a message; the reply streams back as Server-Sent Events" do
+    post "Send a message; the coach's reply is written in the background (poll GET /coach/messages/{id})" do
       tags "Coach"
-      description "Response is `text/event-stream`. Events: `delta` {text}, `tool` {name, summary}, `proposal` {id, summary}, " \
-                  "`done` <message>, `error` {code, message}. 429 (JSON) when a per-user limit is hit; includes `Retry-After`."
+      description "Returns 202 at once with the saved user message and a `reply` placeholder (status `streaming`, empty content). A background job " \
+                  "fills the reply in while the model works; poll `GET /coach/messages/{id}` until `status` is `complete` or `failed`. " \
+                  "409 `reply_in_progress` while the previous reply is still being written. 429 (JSON) when a per-user limit is hit; " \
+                  "includes `Retry-After` and `details.upgrade`."
       security [ { bearer: [] } ]
       consumes "application/json"
-      produces "text/event-stream"
+      produces "application/json"
       parameter name: :body, in: :body, schema: { type: :object, required: %w[message], properties: { message: { type: :string, maxLength: 2000 } } }
 
-      response "200", "event stream" do
+      response "202", "accepted" do
+        schema type: :object, properties: { message: ref(:coach_message), reply: ref(:coach_message) }
         let(:body) { { message: "hi" } }
-        before { allow(Coach::LlmClient).to receive(:new).and_return(FakeLlm.new([ FakeLlm.text("Hey!") ])) }
         run_test!
       end
 
@@ -715,6 +717,19 @@ RSpec.describe "API v1 docs", type: :request do
         before { Coach::RateLimiter::BURST.times { Conversation.current_for(user).messages.create!(role: "user", content: "x") } }
         run_test!
       end
+    end
+  end
+
+  path "/api/v1/coach/messages/{id}" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+    let(:id) { Conversation.current_for(user).messages.create!(role: "assistant", content: "Hello!").id }
+
+    get "A coach message: poll it while its status is `streaming`" do
+      tags "Coach"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema ref(:coach_message); run_test! }
+      response("404", "not found") { schema ref(:error); let(:id) { SecureRandom.uuid }; run_test! }
     end
   end
 

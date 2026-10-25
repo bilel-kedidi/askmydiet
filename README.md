@@ -54,7 +54,7 @@ bin/jobs                                 # Solid Queue: reminders, coach check-i
 
 How it works (`app/services/coach/`):
 
-- `Chat` runs one turn: safety screen, persist, Claude call (streamed over SSE) and a server-side tool loop
+- `Chat` runs one turn: safety screen, persist, Claude call (streamed) and a server-side tool loop
   (`log_meal`, `log_workout`, `log_weight`, `get_today_summary`, `get_week_summary`, `propose_plan_change`,
   `flag_wellbeing_concern`). Plan changes are only *proposed*; the user accepts them in the app.
 - `ContextBuilder` sends a compact snapshot of the user (goal, today, plan, last week, weigh-ins) instead of history.
@@ -132,6 +132,19 @@ When connecting AdMob (requires a development build, not Expo Go), also:
 - request non-personalised ads and send no keywords (`AD_REQUEST_OPTIONS`); never pass weight, goals, meals or coach text,
 - show the consent form (UMP for GDPR, App Tracking Transparency on iOS) before the first ad request,
 - in the AdMob console block sensitive categories: dieting and weight loss, supplements, cosmetic surgery, dating, gambling.
+
+### Replies run in a background job
+
+`POST /api/v1/coach/conversation/messages` returns **202** within milliseconds with the saved message and a `reply` placeholder
+(`status: "streaming"`); `CoachReplyJob` runs the turn (`Coach::Chat#respond`) and writes the growing text and tool actions into
+the placeholder, and the app polls `GET /api/v1/coach/messages/:id` until `status` is `complete` or `failed`. This keeps Puma
+threads (3 by default) free instead of tying one up for the whole model call.
+
+- One reply at a time per conversation (`limits_concurrency`); a second message gets 409 `reply_in_progress`.
+- Not retried on failure (a tool may already have logged a meal): the reply is marked `failed` and the user resends.
+- A reply that has been silent for 90 seconds is reported as `failed` (worker died), so no client polls forever.
+- **Production needs a job worker:** run `bin/jobs` (Solid Queue), or set `SOLID_QUEUE_IN_PUMA=1` for a single small server.
+  In development, jobs run in-process.
 
 ### Prompt caching
 

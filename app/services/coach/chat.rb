@@ -16,9 +16,17 @@ module Coach
       @proposals = []
     end
 
+    # Synchronous entry point: saves the user's message, then answers it.
     def reply(text, &emit)
+      respond(@conversation.messages.create!(role: "user", content: text), &emit)
+    end
+
+    # Answers an already-saved user message. With `assistant` (a "streaming" placeholder row, used by the background
+    # job) that row is filled in; otherwise a new assistant message is created.
+    def respond(user_message, assistant: nil, &emit)
       @emit = emit || ->(*) { }
-      user_message = @conversation.messages.create!(role: "user", content: text)
+      @assistant = assistant
+      text = user_message.content
 
       case SafetyScreen.check(text)
       when :crisis
@@ -74,7 +82,8 @@ module Coach
 
     def finish(content, kind:, stream:)
       @emit.call(:delta, text: content) if stream
-      message = @conversation.messages.create!(role: "assistant", content: content, kind: kind, tool_events: @tool_events)
+      attrs = { role: "assistant", content: content, kind: kind, tool_events: @tool_events, status: "complete", error_code: nil }
+      message = @assistant ? @assistant.tap { |m| m.update!(attrs) } : @conversation.messages.create!(attrs)
       @proposals.each do |proposal|
         proposal.update!(message: message)
         @emit.call(:proposal, id: proposal.id, summary: proposal.summary)
@@ -91,7 +100,7 @@ module Coach
 
     # Text-only recent history; the current turn's tool loop is appended by run_model.
     def history(current)
-      scope = @conversation.messages.where.not(id: current.id).order(:created_at)
+      scope = @conversation.messages.complete.where.not(id: current.id).order(:created_at)
       scope = scope.where("created_at > ?", @conversation.summarized_through_at) if @conversation.summarized_through_at
       recent = scope.last(HISTORY_LIMIT).map { |m| { role: m.role, content: m.content } }
       recent << { role: "user", content: current.content }
@@ -112,7 +121,7 @@ module Coach
     end
 
     def enqueue_summary
-      return unless @conversation.messages.where("created_at > ?", @conversation.summarized_through_at || Time.at(0)).count > SUMMARIZE_AFTER
+      return unless @conversation.messages.complete.where("created_at > ?", @conversation.summarized_through_at || Time.at(0)).count > SUMMARIZE_AFTER
 
       CoachSummarizeJob.perform_later(@conversation.id)
     end

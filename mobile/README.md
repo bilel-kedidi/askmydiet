@@ -27,7 +27,8 @@ Password-reset emails link to `coachdiet://reset-password?token=…`, handled by
 
 ## Coach tab
 
-`src/api/coach.ts` streams the reply with `expo/fetch` (Server-Sent Events, parsed by `src/lib/sse.ts`).
+`src/api/coach.ts` sends the message (the server answers 202 and writes the reply in a background job) and then polls the reply every
+~600 ms (`pollCoachReply`), so text and tool actions appear as they are written. Reopening the tab while a reply is in flight resumes it.
 Tool actions show as "✓ Logged lunch…" lines, and plan suggestions as cards the user accepts or dismisses.
 Push notifications need a real device and an EAS project id (`eas init`, then `extra.eas.projectId` in `app.json`).
 

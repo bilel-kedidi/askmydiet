@@ -9,7 +9,7 @@ module Coach
     end
 
     def call
-      scope = @conversation.messages.order(:created_at)
+      scope = @conversation.messages.complete.order(:created_at)
       scope = scope.where("created_at > ?", @conversation.summarized_through_at) if @conversation.summarized_through_at
       old = scope.to_a[0...-KEEP_RECENT] || []
       return if old.empty?

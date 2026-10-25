@@ -49,6 +49,7 @@ Rails.application.routes.draw do
       get "coach/conversation", to: "coach_conversations#show"
       delete "coach/conversation", to: "coach_conversations#destroy"
       post "coach/conversation/messages", to: "coach_messages#create"
+      get "coach/messages/:id", to: "coach_messages#show"
       get "coach/usage", to: "coach_usages#show"
       get "coach/proposals/:id", to: "coach_proposals#show"
       post "coach/proposals/:id/accept", to: "coach_proposals#accept"

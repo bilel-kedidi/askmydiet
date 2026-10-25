@@ -138,6 +138,8 @@ export type CoachMessage = {
   id: string;
   role: "user" | "assistant";
   kind: "chat" | "checkin" | "safety";
+  status: "complete" | "streaming" | "failed";
+  error_code: string | null;
   content: string;
   tool_events: ToolEvent[];
   created_at: string;

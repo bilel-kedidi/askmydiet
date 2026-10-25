@@ -54,6 +54,12 @@ RSpec.configure do |config|
             local_time: { type: :string, example: "12:30" }, days_of_week: { type: :array, items: { type: :integer } }, enabled: { type: :boolean }
           } },
           water_log: { type: :object, properties: { id: { type: :string, format: :uuid }, logged_on: { type: :string, format: :date }, amount_ml: { type: :integer, maximum: 2000 }, logged_at: { type: :string, format: "date-time" } } },
+          coach_message: { type: :object, properties: {
+            id: { type: :string }, role: { type: :string, enum: Message::ROLES }, kind: { type: :string, enum: Message::KINDS }, content: { type: :string },
+            status: { type: :string, enum: Message::STATUSES, description: "streaming while the reply is being written; a long-silent one is reported as failed" },
+            error_code: { type: :string, nullable: true }, tool_events: { type: :array, items: { type: :object } },
+            created_at: { type: :string, format: "date-time" }, proposals: { type: :array, items: { type: :object } }
+          } },
           proposal: { type: :object, properties: {
             id: { type: :string, format: :uuid }, summary: { type: :string }, status: { type: :string, enum: PlanChangeProposal::STATUSES },
             changes: { type: :array, items: { type: :object, description: "action: add | update | remove | set_calorie_target" } }

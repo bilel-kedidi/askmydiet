@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 
-import { sendCoachMessage } from "@/api/coach";
+import { pollCoachReply, sendCoachMessage } from "@/api/coach";
 import { ApiError } from "@/api/client";
 import { useCoachConversation, useDecideProposal } from "@/api/hooks";
 import type { CoachMessage, ToolEvent } from "@/api/types";
@@ -11,7 +11,8 @@ import { errorMessage } from "@/lib/forms";
 import { Button, QueryState, Text, spacing, useTheme } from "@/ui";
 import { ProposalCard } from "@/ui/ProposalCard";
 
-type Pending = { user: string; assistant: string; tools: ToolEvent[] };
+// `user` is null when we are resuming a reply that was already in flight (its user message is in the saved list).
+type Pending = { user: string | null; assistant: string; tools: ToolEvent[] };
 
 function Bubble({ role, children }: { role: "user" | "assistant"; children: React.ReactNode }) {
   const t = useTheme();
@@ -35,10 +36,45 @@ export default function Coach() {
   const [upgrade, setUpgrade] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
+  // The in-flight reply is shown by `pending`, so its placeholder row is left out of the saved list.
   const rows = useMemo(() => {
-    const saved: CoachMessage[] = convo.data?.data ?? [];
+    const saved: CoachMessage[] = (convo.data?.data ?? []).filter((m) => m.status !== "streaming");
     return [...saved].reverse(); // inverted list: newest first
   }, [convo.data]);
+
+  // Follows a reply being written by the server until it is complete or failed.
+  const follow = useCallback(
+    async (replyId: string) => {
+      abort.current?.abort();
+      abort.current = new AbortController();
+      try {
+        const final = await pollCoachReply(replyId, {
+          signal: abort.current.signal,
+          onUpdate: (m) => setPending((p) => p && { ...p, assistant: m.content, tools: m.tool_events }),
+        });
+        if (final.status === "failed") setError("The coach couldn't answer. Please try sending it again.");
+      } catch (e) {
+        if (!(e instanceof ApiError && e.code === "aborted")) setError(errorMessage(e));
+      } finally {
+        // Reload everything: the saved reply, plus data the coach may have logged.
+        await qc.invalidateQueries();
+        setPending(null);
+      }
+    },
+    [qc],
+  );
+
+  // Coming back to the tab (or reopening the app) while the coach is still answering: pick the reply up again.
+  useEffect(() => {
+    const inFlight = convo.data?.data.find((m) => m.role === "assistant" && m.status === "streaming");
+    if (inFlight && !pending) {
+      setPending({ user: null, assistant: inFlight.content, tools: inFlight.tool_events });
+      void follow(inFlight.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [convo.data]);
+
+  useEffect(() => () => abort.current?.abort(), []);
 
   const send = async () => {
     const text = input.trim();
@@ -47,21 +83,17 @@ export default function Coach() {
     setError(null);
     setUpgrade(false);
     setPending({ user: text, assistant: "", tools: [] });
-    abort.current = new AbortController();
     try {
-      await sendCoachMessage(text, {
-        signal: abort.current.signal,
-        onDelta: (d) => setPending((p) => p && { ...p, assistant: p.assistant + d }),
-        onTool: (e) => setPending((p) => p && { ...p, tools: [...p.tools, e] }),
-      });
+      const { reply } = await sendCoachMessage(text);
+      await follow(reply.id);
     } catch (e) {
-      const limited = e instanceof ApiError && e.code === "rate_limited";
-      setUpgrade(e instanceof ApiError && e.upgradeRequired);
-      setError(limited ? "You've reached today's coach limit." : errorMessage(e));
-    } finally {
-      // The server saved everything it could; reload it, plus data the coach may have logged.
-      await qc.invalidateQueries();
+      // Not accepted by the server: nothing was saved, so give the text back to the user.
+      setInput(text);
       setPending(null);
+      setUpgrade(e instanceof ApiError && e.upgradeRequired);
+      if (e instanceof ApiError && e.code === "rate_limited") setError("You've reached today's coach limit.");
+      else if (e instanceof ApiError && e.code === "reply_in_progress") setError("The coach is still answering your last message.");
+      else setError(errorMessage(e));
     }
   };
 
@@ -86,7 +118,7 @@ export default function Coach() {
               <>
                 {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
                 <Bubble role="assistant"><Text>{pending.assistant || "…"}</Text></Bubble>
-                <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble>
+                {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
               </>
             ) : null}
           </View>
@@ -107,9 +139,13 @@ export default function Coach() {
               <ProposalCard key={p.id} proposal={p} busy={decide.isPending && decide.variables?.id === p.id} onDecide={(decision) => decide.mutate({ id: p.id, decision })} />
             ))}
             {item.tool_events.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
-            <Bubble role={item.role}>
-              <Text style={item.role === "user" ? { color: t.onPrimary } : undefined}>{item.content}</Text>
-            </Bubble>
+            {item.status === "failed" && !item.content ? (
+              <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>The coach couldn't answer that one. Try sending it again.</Text>
+            ) : (
+              <Bubble role={item.role}>
+                <Text style={item.role === "user" ? { color: t.onPrimary } : undefined}>{item.content}</Text>
+              </Bubble>
+            )}
           </View>
         )}
       />

@@ -17,6 +17,16 @@ RSpec.describe Coach::Summarizer do
     expect(CoachUsage.last.purpose).to eq("summary")
   end
 
+  it "ignores empty or failed placeholder replies" do
+    20.times { |i| conversation.messages.create!(role: i.even? ? "user" : "assistant", content: "m#{i}", created_at: Time.utc(2026, 10, 1, 0, i)) }
+    conversation.messages.create!(role: "assistant", content: "", status: "failed", created_at: Time.utc(2026, 10, 1, 1, 0))
+    llm = FakeLlm.new([ FakeLlm.text("Summary.") ])
+
+    described_class.new(conversation, llm: llm).call
+
+    expect(llm.calls.first[:messages].first[:content]).not_to match(/Coach: \n/) # no empty Coach turn in the transcript
+  end
+
   it "does nothing when there is little to fold" do
     3.times { conversation.messages.create!(role: "user", content: "x") }
     llm = FakeLlm.new

@@ -274,6 +274,46 @@ components:
         logged_at:
           type: string
           format: date-time
+    coach_message:
+      type: object
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+          enum:
+          - user
+          - assistant
+        kind:
+          type: string
+          enum:
+          - chat
+          - checkin
+          - safety
+        content:
+          type: string
+        status:
+          type: string
+          enum:
+          - complete
+          - streaming
+          - failed
+          description: streaming while the reply is being written; a long-silent one
+            is reported as failed
+        error_code:
+          type: string
+          nullable: true
+        tool_events:
+          type: array
+          items:
+            type: object
+        created_at:
+          type: string
+          format: date-time
+        proposals:
+          type: array
+          items:
+            type: object
     proposal:
       type: object
       properties:
@@ -1916,28 +1956,41 @@ paths:
           description: no content
   "/api/v1/coach/conversation/messages":
     post:
-      summary: Send a message; the reply streams back as Server-Sent Events
+      summary: Send a message; the coach's reply is written in the background (poll
+        GET /coach/messages/{id})
       tags:
       - Coach
-      description: 'Response is `text/event-stream`. Events: `delta` {text}, `tool`
-        {name, summary}, `proposal` {id, summary}, `done` <message>, `error` {code,
-        message}. 429 (JSON) when a per-user limit is hit; includes `Retry-After`.'
+      description: Returns 202 at once with the saved user message and a `reply` placeholder
+        (status `streaming`, empty content). A background job fills the reply in while
+        the model works; poll `GET /coach/messages/{id}` until `status` is `complete`
+        or `failed`. 409 `reply_in_progress` while the previous reply is still being
+        written. 429 (JSON) when a per-user limit is hit; includes `Retry-After` and
+        `details.upgrade`.
       security:
       - bearer: []
       parameters: []
       responses:
-        '200':
-          description: event stream
+        '202':
+          description: accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    "$ref": "#/components/schemas/coach_message"
+                  reply:
+                    "$ref": "#/components/schemas/coach_message"
         '422':
           description: blank or too long
           content:
-            text/event-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/error"
         '429':
           description: rate limited
           content:
-            text/event-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/error"
       requestBody:
@@ -1951,6 +2004,33 @@ paths:
                 message:
                   type: string
                   maxLength: 2000
+  "/api/v1/coach/messages/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    get:
+      summary: 'A coach message: poll it while its status is `streaming`'
+      tags:
+      - Coach
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/coach_message"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
   "/api/v1/coach/proposals/{id}/accept":
     parameters:
     - name: id

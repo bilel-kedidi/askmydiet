@@ -108,7 +108,7 @@ RSpec.describe "Subscription and plan limits", type: :request do
       user.apply_entitlement!(plan: "premium")
       6.times { Conversation.current_for(user).messages.create!(role: "user", content: "x", created_at: 2.minutes.ago) }
       send_message
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:accepted)
     end
 
     it "does not suggest upgrading a premium user who hit their own limit" do
@@ -143,7 +143,7 @@ RSpec.describe "Subscription and plan limits", type: :request do
 
       user.apply_entitlement!(plan: "premium")
       send_message
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:accepted)
     end
   end
 

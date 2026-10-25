@@ -1,14 +1,8 @@
 module Api
   module V1
-    # Streams the coach's reply as Server-Sent Events:
-    #   event: delta     data: {"text": "..."}
-    #   event: tool      data: {"name": "log_meal", "summary": "Logged lunch: ..."}
-    #   event: proposal  data: {"id": "...", "summary": "..."}
-    #   event: done      data: <message>
-    #   event: error     data: {"code": "...", "message": "..."}
+    # Sending a message returns at once; the reply is written by CoachReplyJob and the app polls GET /coach/messages/:id
+    # until its status is no longer "streaming".
     class CoachMessagesController < BaseController
-      include ActionController::Live
-
       MAX_LENGTH = 2000
 
       def create
@@ -20,38 +14,29 @@ module Api
           Coach::RateLimiter.new(current_user).check!
         rescue Coach::RateLimited => e
           response.headers["Retry-After"] = e.retry_after.to_s
-          return render_error("rate_limited", "You've reached today's coach limit. Try again later.", details: { reason: e.reason, retry_after: e.retry_after, upgrade: e.upgrade }, status: :too_many_requests)
+          return render_error("rate_limited", "You've reached today's coach limit. Try again later.",
+                              details: { reason: e.reason, retry_after: e.retry_after, upgrade: e.upgrade }, status: :too_many_requests)
         end
-
-        stream_reply(text)
-      end
-
-      private
-
-      # Everything after the first byte is streamed, so failures become SSE `error` events, not HTTP errors.
-      def stream_reply(text)
-        response.headers["Content-Type"] = "text/event-stream"
-        response.headers["Cache-Control"] = "no-cache"
-        response.headers["X-Accel-Buffering"] = "no"
 
         conversation = Conversation.current_for(current_user)
-        message = Coach::Chat.new(user: current_user, conversation: conversation, llm: llm).reply(text) do |type, payload|
-          send_event(type, payload)
+        if conversation.messages.streaming_now.exists?
+          return render_error("reply_in_progress", "The coach is still answering your last message", status: :conflict)
         end
-        send_event(:done, JSON.parse(MessageResource.new(message.reload).serialize))
-      rescue ActionController::Live::ClientDisconnected, IOError
-        nil
-      rescue StandardError => e
-        Rails.logger.error("Coach chat failed: #{e.class}: #{e.message}")
-        send_event(:error, code: "coach_unavailable", message: "The coach is unavailable right now. Please try again.")
-      ensure
-        response.stream.close
+
+        user_message, reply = nil
+        Message.transaction do
+          user_message = conversation.messages.create!(role: "user", content: text)
+          reply = conversation.messages.create!(role: "assistant", content: "", status: "streaming")
+        end
+        CoachReplyJob.perform_later(conversation.id, user_message.id, reply.id)
+
+        render json: { message: MessageResource.new(user_message).to_h, reply: MessageResource.new(reply).to_h }, status: :accepted
       end
 
-      def llm = Coach::LlmClient.new
-
-      def send_event(type, payload)
-        response.stream.write("event: #{type}\ndata: #{payload.to_json}\n\n")
+      # Poll target: the reply's current text, tool actions, status and (once complete) plan suggestions.
+      def show
+        message = Message.joins(:conversation).where(conversations: { user_id: current_user.id }).find(params[:id])
+        render_resource MessageResource, message
       end
     end
   end
