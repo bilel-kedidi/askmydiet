@@ -22,7 +22,7 @@ module Api
         render_error("not_food", e.message, status: :unprocessable_content)
       rescue MealEstimator::Unavailable => e
         render_error("estimate_unavailable", e.message, status: :service_unavailable)
-      rescue Anthropic::Errors::APIError => e
+      rescue Anthropic::Errors::APIError, Coach::LlmError => e
         Rails.logger.error("Meal estimate failed: #{e.class}: #{e.message}")
         render_error("estimate_unavailable", "Estimates are unavailable right now. Please enter the calories yourself.", status: :service_unavailable)
       end

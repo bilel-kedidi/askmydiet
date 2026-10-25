@@ -3,16 +3,22 @@ module Coach
   class LlmClient
     Response = Struct.new(:content, :stop_reason, :usage, :model, keyword_init: true)
 
+    # Models named "ollama:<name>" run on a local Ollama server instead of the Anthropic API.
+    OLLAMA_PREFIX = "ollama:"
+
     DEFAULT_MODEL = ENV.fetch("COACH_MODEL", "claude-opus-5-5")
     SUMMARY_MODEL = ENV.fetch("COACH_SUMMARY_MODEL", "claude-haiku-5-5")
     EFFORT = ENV.fetch("COACH_EFFORT", "medium")
 
-    def initialize(client: nil)
+    def initialize(client: nil, ollama: nil)
       @client = client
+      @ollama = ollama
     end
 
     # Streams text deltas to the block; returns the final Response (content blocks can be replayed as-is).
-    def stream(system:, messages:, tools: [], model: DEFAULT_MODEL, max_tokens: 4096, effort: EFFORT)
+    def stream(system:, messages:, tools: [], model: DEFAULT_MODEL, max_tokens: 4096, effort: EFFORT, &block)
+      return ollama.stream(system: system, messages: messages, tools: tools, model: local_name(model), max_tokens: max_tokens, &block) if local?(model)
+
       params = base_params(system, messages, tools, model, max_tokens, effort)
       stream = client.messages.stream(**params)
       stream.each { |event| yield event.text if block_given? && event.type == :text }
@@ -21,12 +27,20 @@ module Coach
 
     # output_schema: a JSON Schema hash; the reply is then guaranteed to be JSON matching it.
     def complete(system:, messages:, model: SUMMARY_MODEL, max_tokens: 1024, effort: "low", output_schema: nil)
+      if local?(model)
+        return ollama.complete(system: system, messages: messages, model: local_name(model), max_tokens: max_tokens, output_schema: output_schema)
+      end
+
       params = base_params(system, messages, [], model, max_tokens, effort)
       params[:output_config][:format_] = { type: :json_schema, schema: output_schema } if output_schema
       build_response(client.messages.create(**params))
     end
 
     private
+
+    def local?(model) = model.to_s.start_with?(OLLAMA_PREFIX)
+    def local_name(model) = model.to_s.delete_prefix(OLLAMA_PREFIX)
+    def ollama = @ollama ||= OllamaClient.new
 
     def client = @client ||= Anthropic::Client.new
 

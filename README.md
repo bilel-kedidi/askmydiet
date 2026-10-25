@@ -133,6 +133,36 @@ When connecting AdMob (requires a development build, not Expo Go), also:
 - show the consent form (UMP for GDPR, App Tracking Transparency on iOS) before the first ad request,
 - in the AdMob console block sensitive categories: dieting and weight loss, supplements, cosmetic surgery, dating, gambling.
 
+### Running on a local model (Ollama)
+
+Any model setting can point at a local [Ollama](https://ollama.com) server by prefixing the name with `ollama:`. Chat, tools,
+calorie estimates and summaries all go through the same interface (`Coach::LlmClient` routes by prefix), so switching is config only:
+
+```bash
+ollama pull gemma4
+export FREE_COACH_MODEL=ollama:gemma4:latest            # free plan chat (premium keeps COACH_MODEL, e.g. Claude)
+export FREE_MEAL_ESTIMATE_MODEL=ollama:gemma4:latest    # free plan estimates (premium: MEAL_ESTIMATE_MODEL)
+export COACH_SUMMARY_MODEL=ollama:gemma4:latest         # summaries
+# For all-local development set COACH_MODEL and MEAL_ESTIMATE_MODEL to ollama:... too.
+rake "coach:check_model[ollama:gemma4:latest]"     # plain reply, tool calling, schema JSON, wellbeing rule
+```
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `OLLAMA_HOST` | `http://localhost:11434` | Where Ollama runs. |
+| `OLLAMA_NUM_CTX` | 8192 | Context window (Ollama's own default is too small for the coach prompt). |
+| `OLLAMA_KEEP_ALIVE` | `30m` | How long the model stays loaded. |
+| `OLLAMA_THINK` | unset | `true`/`false` forces thinking; by default it is off for thinking-capable models (about 16s -> 1s per reply). |
+
+Things to know before using it for real users:
+- Local calls are recorded in the cost report with **$0** cost (tokens are still counted). There is no prompt caching.
+- Photo estimates need a **vision-capable** model. A text-only model will ignore the image.
+- The safety behaviour (no numbers in wellbeing mode, no unsafe targets) depends on the model following the prompt.
+  Server-side guards (calorie floor, safety screen) still apply, but run `coach:check_model` on any model you choose, and prefer
+  keeping paying users on Claude.
+- If Ollama is down, chat replies are marked failed and estimates answer 503 `estimate_unavailable`; nothing else breaks.
+- Production on a small server won't run a useful model; use a separate GPU machine via `OLLAMA_HOST` (keep it private, Ollama has no auth).
+
 ### Replies run in a background job
 
 `POST /api/v1/coach/conversation/messages` returns **202** within milliseconds with the saved message and a `reply` placeholder

@@ -12,6 +12,8 @@ class CoachUsage < ApplicationRecord
   scope :since, ->(time) { where(created_at: time..) }
 
   def self.cost_micros(model, input:, output:, cache_read: 0, cache_write: 0)
+    return 0 if model.to_s.start_with?(Coach::LlmClient::OLLAMA_PREFIX) # local models cost nothing per call
+
     p = PRICES[model.to_s] || PRICES.fetch("claude-opus-5-5") # unknown model: assume the most expensive
     ((input * p[:input]) + (output * p[:output]) + (cache_read * p[:cache_read]) + (cache_write * p[:cache_write])).round
   end
