@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { selectIsSignedIn, useAuth } from "@/stores/auth";
 import { Centered } from "@/ui";
+import { UpdateGate } from "@/updates/UpdateGate";
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } }));
@@ -35,15 +36,17 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="confirm-email" options={{ headerShown: true, title: "Confirm email", headerBackVisible: false }} />
-          <Stack.Protected guard={signedIn}>
-            <Stack.Screen name="(app)" />
-          </Stack.Protected>
-          <Stack.Protected guard={!signedIn}>
-            <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-        </Stack>
+        <UpdateGate>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="confirm-email" options={{ headerShown: true, title: "Confirm email", headerBackVisible: false }} />
+            <Stack.Protected guard={signedIn}>
+              <Stack.Screen name="(app)" />
+            </Stack.Protected>
+            <Stack.Protected guard={!signedIn}>
+              <Stack.Screen name="(auth)" />
+            </Stack.Protected>
+          </Stack>
+        </UpdateGate>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

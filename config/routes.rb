@@ -34,6 +34,7 @@ Rails.application.routes.draw do
       resource :weekly_summary, only: :show, path: "summaries/weekly"
       resources :reminders
       resource :subscription, only: :show
+      get "app_version", to: "app_versions#show"
 
       get "health", to: "health#show"
       patch "health", to: "health#update"

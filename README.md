@@ -197,6 +197,35 @@ the premium margin per subscriber and how many free users one subscriber can car
 and have not been quality-tested with real calls: compare a few conversations and photos before launch, and flip
 `FREE_COACH_MODEL` / `FREE_MEAL_ESTIMATE_MODEL` to Sonnet if Haiku isn't good enough.
 
+## App updates
+
+Two mechanisms, for two kinds of change.
+
+**Store releases (native changes).** `GET /api/v1/app_version?platform=ios|android` is public and returns `min_supported`,
+`latest` and `store_url`. The app asks at launch and whenever it returns to the foreground (`mobile/src/updates/`):
+below `min_supported` it shows a blocking "Please update" screen; below `latest` a dismissible banner. A failed check never
+blocks anyone. Set the versions without a deploy:
+
+| Env var (per platform: `_IOS` / `_ANDROID`) | Default | Purpose |
+|---|---|---|
+| `APP_MIN_VERSION_*` | `1.0.0` | Oldest build still allowed. Raise it only after the new build is live in the store and after any API change an old build can't handle. |
+| `APP_LATEST_VERSION_*` | `1.0.0` | Newest build in the store (drives the banner). |
+| `APP_STORE_URL_*` | Play listing / placeholder App Store id | Where the button goes. **Set the real App Store URL before release.** |
+
+**Over-the-air (JS-only fixes) with EAS Update.** `expo-updates` is configured with `runtimeVersion: appVersion`, so an update
+only reaches builds with the same `version` in `app.json`; bump `version` whenever native code or dependencies change.
+Each build profile has a channel (`development`, `preview`, `production`). The app checks on launch, downloads in the
+background and shows an "Update ready - Restart" banner (otherwise it applies on the next launch).
+
+```bash
+cd mobile
+eas update --channel production --message "Fix meal list"    # JS/assets only
+eas build --profile production --platform all               # needed for native changes, then raise APP_LATEST_VERSION_*
+```
+
+Use OTA for fixes only; changing what the app does needs a store release (App Store guideline 3.3.2). Test a new update on
+`preview` first. A bad update is undone by publishing the previous one again (`eas update:republish`).
+
 ## Health sync (Apple Health / Health Connect)
 
 Server side is built; the app side needs a development build (see the checklist). The Google Fit APIs are being retired, so

@@ -345,6 +345,43 @@ components:
           type: string
           nullable: true
 paths:
+  "/api/v1/app_version":
+    get:
+      summary: Minimum and latest app version for a platform (no sign-in needed)
+      tags:
+      - App
+      parameters:
+      - name: platform
+        in: query
+        required: true
+        description: ios or android
+        schema:
+          type: string
+      responses:
+        '200':
+          description: versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - platform
+                - min_supported
+                - latest
+                - store_url
+                properties:
+                  platform:
+                    type: string
+                  min_supported:
+                    type: string
+                    example: 1.0.0
+                  latest:
+                    type: string
+                    example: 1.2.0
+                  store_url:
+                    type: string
+        '400':
+          description: unknown platform
   "/api/v1/auth/signup":
     post:
       summary: Sign up

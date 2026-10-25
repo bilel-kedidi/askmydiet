@@ -63,7 +63,8 @@
           "NSHealthUpdateUsageDescription": "Coach Diet saves the weights you enter to Apple Health.",
           "background": false
         }
-      ]
+      ],
+      "expo-updates"
     ],
     "scheme": "coachdiet",
     "owner": "bilel.kedidi",
@@ -76,6 +77,14 @@
       "eas": {
         "projectId": "6df8d26a-c0e9-4a37-a7f3-83dfd9cda58f"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/6df8d26a-c0e9-4a37-a7f3-83dfd9cda58f",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }

@@ -18,6 +18,26 @@ RSpec.describe "API v1 docs", type: :request do
     parameter name: :to, in: :query, type: :string, format: :date, required: false, description: "Defaults to the user's today"
   end
 
+  path "/api/v1/app_version" do
+    get "Minimum and latest app version for a platform (no sign-in needed)" do
+      tags "App"
+      produces "application/json"
+      parameter name: :platform, in: :query, type: :string, required: true, description: "ios or android"
+
+      response "200", "versions" do
+        let(:platform) { "ios" }
+        schema type: :object, required: %w[platform min_supported latest store_url],
+               properties: { platform: { type: :string }, min_supported: { type: :string, example: "1.0.0" }, latest: { type: :string, example: "1.2.0" }, store_url: { type: :string } }
+        run_test!
+      end
+
+      response "400", "unknown platform" do
+        let(:platform) { "windows" }
+        run_test!
+      end
+    end
+  end
+
   path "/api/v1/auth/signup" do
     post "Sign up" do
       tags "Auth"
