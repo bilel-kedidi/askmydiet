@@ -197,6 +197,23 @@ the premium margin per subscriber and how many free users one subscriber can car
 and have not been quality-tested with real calls: compare a few conversations and photos before launch, and flip
 `FREE_COACH_MODEL` / `FREE_MEAL_ESTIMATE_MODEL` to Sonnet if Haiku isn't good enough.
 
+## Production exposure
+
+Serving at `https://coach.rendevum.com` (TLS terminated by the reverse proxy; `force_ssl` and `assume_ssl` are on).
+
+- **Hosts:** `config.hosts` allows only `APP_HOSTS` (comma separated, default `coach.rendevum.com`); `/up` is exempt for health checks.
+  Mails link to the first host.
+- **Throttles** (`config/initializers/rack_attack.rb`, per client IP, 429 JSON with `Retry-After`): 300 requests / 5 min overall
+  (`THROTTLE_OVERALL_PER_5_MIN`), 10 signups / hour (`THROTTLE_SIGNUP_PER_HOUR`), 20 logins / 5 min per IP
+  (`THROTTLE_LOGIN_PER_5_MIN`) and 8 / 5 min per email, 5 password-reset or confirmation emails / hour per IP and per address.
+  Coach and estimate limits per user stay in `Coach::RateLimiter`.
+- **Client IP:** the proxy must set `X-Forwarded-For` (and be the only way in), otherwise every user shares one IP and the
+  overall limit trips for everyone. Check with a request log (`request_id` line shows `remote_ip`) after deploying.
+- **Mobile:** the `production` EAS profile sets `EXPO_PUBLIC_API_URL=https://coach.rendevum.com`. `development` and `preview`
+  keep using your local/staging URL.
+- Swagger UI (`/api-docs`) is not served in production. Still needed on the server: `RAILS_MASTER_KEY`, `DATABASE_URL`,
+  `ANTHROPIC_API_KEY`, a job worker (`bin/jobs` or `SOLID_QUEUE_IN_PUMA=1`), and S3 for photos if the disk isn't persistent.
+
 ## App updates
 
 Two mechanisms, for two kinds of change.
