@@ -105,8 +105,8 @@ Limits per plan live in `PlanLimits` and are enforced by `Coach::RateLimiter`; e
 
 | | Free | Premium |
 |---|---|---|
-| Coach messages / day | 5 (`FREE_COACH_MESSAGES_PER_DAY`) | 50 (`COACH_DAILY_MESSAGES`) |
-| Calorie estimates / day | 3 (`FREE_MEAL_ESTIMATES_PER_DAY`) | 30 (`MEAL_ESTIMATES_PER_DAY`) |
+| Coach messages / day | 3 (`FREE_COACH_MESSAGES_PER_DAY`) | 50 (`COACH_DAILY_MESSAGES`) |
+| Calorie estimates / day | 1 (`FREE_MEAL_ESTIMATES_PER_DAY`) | 30 (`MEAL_ESTIMATES_PER_DAY`) |
 | Daily AI spend cap | $0.30 (`FREE_DAILY_COST_MICROS`) | $1.50 (`COACH_DAILY_COST_MICROS`) |
 | Coach model | `claude-haiku-5-5` (`FREE_COACH_MODEL`) | `claude-sonnet-5-5` (`COACH_MODEL`) |
 | Calorie-estimate model | `claude-haiku-5-5` (`FREE_MEAL_ESTIMATE_MODEL`) | `claude-sonnet-5-5` (`MEAL_ESTIMATE_MODEL`) |

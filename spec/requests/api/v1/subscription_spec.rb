@@ -15,7 +15,7 @@ RSpec.describe "Subscription and plan limits", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json).to include("plan" => "free", "premium" => false, "expires_at" => nil, "upgrade_available" => true)
-      expect(json["limits"]).to eq("coach_messages_per_day" => 5, "estimates_per_day" => 3)
+      expect(json["limits"]).to eq("coach_messages_per_day" => 3, "estimates_per_day" => 1)
       expect(json["usage"]).to eq("coach_messages_today" => 2, "estimates_today" => 1)
       expect(json["features"]).to eq("ai_checkins" => false)
       expect(json["premium_limits"]).to eq("coach_messages_per_day" => 50, "estimates_per_day" => 30, "ai_checkins" => true, "ads" => false)

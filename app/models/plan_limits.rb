@@ -22,8 +22,8 @@ class PlanLimits
       Limits.new(plan: "free", ai_checkins: false, ads: true,
                  coach_model: ENV.fetch("FREE_COACH_MODEL", "claude-haiku-5-5"),
                  estimate_model: ENV.fetch("FREE_MEAL_ESTIMATE_MODEL", "claude-haiku-5-5"),
-                 coach_messages_per_day: int("FREE_COACH_MESSAGES_PER_DAY", 5),
-                 estimates_per_day: int("FREE_MEAL_ESTIMATES_PER_DAY", 3),
+                 coach_messages_per_day: int("FREE_COACH_MESSAGES_PER_DAY", 3),
+                 estimates_per_day: int("FREE_MEAL_ESTIMATES_PER_DAY", 1),
                  daily_cost_micros: int("FREE_DAILY_COST_MICROS", 300_000)) # $0.30
     end
   end
