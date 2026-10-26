@@ -1,0 +1,74 @@
+{
+  "activity": {
+    "sedentary": {
+      "title": "Soprattutto seduto",
+      "description": "Lavoro d'ufficio, poco o nessun esercizio"
+    },
+    "light": {
+      "title": "Poco attivo",
+      "description": "Esercizio leggero o camminate 1–3 giorni a settimana"
+    },
+    "moderate": {
+      "title": "Moderatamente attivo",
+      "description": "Esercizio 3–5 giorni a settimana, o un lavoro in piedi"
+    },
+    "active": {
+      "title": "Molto attivo",
+      "description": "Esercizio intenso 6–7 giorni a settimana"
+    },
+    "very_active": {
+      "title": "Estremamente attivo",
+      "description": "Lavoro fisico e allenamento quotidiano"
+    }
+  },
+  "goalOption": {
+    "lose": {
+      "title": "Perdere peso",
+      "description": "Mangiare un po' meno di quanto consumi, a un ritmo sicuro"
+    },
+    "maintain": {
+      "title": "Mantenere il peso",
+      "description": "Mangiare quanto consumi, per restare dove sei"
+    },
+    "gain": {
+      "title": "Aumentare di peso",
+      "description": "Mangiare un po' più di quanto consumi, lentamente"
+    }
+  },
+  "verb": {
+    "lose": "Perdere",
+    "gain": "Aumentare",
+    "maintain": "Mantenere"
+  },
+  "maintainFrom": "Mantenere {{from}}",
+  "describeGoal": "{{verb}} {{from}} → {{to}}",
+  "weeks_one": "{{count}} settimana",
+  "weeks_other": "{{count}} settimane",
+  "aboutMonths_one": "circa {{count}} mese",
+  "aboutMonths_other": "circa {{count}} mesi",
+  "errors": {
+    "chooseOne": "Scegline una",
+    "ageMin": "Devi avere almeno 18 anni per usare questo piano",
+    "birthCheck": "Controlla la tua data di nascita",
+    "height": "Inserisci un'altezza realistica",
+    "weight": "Inserisci un peso realistico"
+  },
+  "perWeek": "{{weight}} a settimana",
+  "left": "Oggi ne restano {{left}} su {{limit}}",
+  "limitReached": "Limite giornaliero raggiunto",
+  "features": {
+    "basics": "Registro, piano, acqua, peso, promemoria",
+    "coach": "Messaggi al coach IA",
+    "estimates": "Stima delle calorie da foto e testo",
+    "checkins": "Check-in personalizzati del coach",
+    "ads": "Pubblicità",
+    "safety": "Supporto alla sicurezza (aiuto in crisi, limiti calorici sicuri)"
+  },
+  "included": "Incluso",
+  "upTo": "Fino a {{n}} al giorno",
+  "perDay": "{{n}} al giorno",
+  "simpleReminders": "Promemoria semplici",
+  "writtenForYou": "Scritti per te",
+  "someAds": "Qualche pubblicità",
+  "noAds": "Nessuna pubblicità"
+}

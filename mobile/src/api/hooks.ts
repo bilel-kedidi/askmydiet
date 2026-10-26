@@ -43,7 +43,7 @@ export const useUpdateProfile = () =>
   useInvalidating((profile: Partial<Profile>) => api.patch<Profile>("/profile", { profile }), keys.profile);
 
 export const useUpdateAccount = () =>
-  useInvalidating((user: Partial<Pick<User, "name" | "time_zone" | "unit_system" | "coach_checkins_enabled">>) => api.patch<User>("/account", { user }));
+  useInvalidating((user: Partial<Pick<User, "name" | "time_zone" | "unit_system" | "locale" | "coach_checkins_enabled">>) => api.patch<User>("/account", { user }));
 
 export const useCalorieSuggestion = () =>
   useMutation({

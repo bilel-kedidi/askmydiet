@@ -1,3 +1,4 @@
+import { t as tr } from "@/i18n";
 import { View } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 
@@ -20,7 +21,7 @@ export function LineChart({ points, target, width = 320, height = 160 }: { point
   const py = (y: number) => pad.t + (1 - (y - lo) / (hi - lo)) * (height - pad.t - pad.b);
 
   return (
-    <View accessibilityLabel="Weight chart" accessible>
+    <View accessibilityLabel={tr("common.weightChart")} accessible>
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
         {[lo, (lo + hi) / 2, hi].map((v) => (
           <SvgText key={v} x={0} y={py(v) + 4} fontSize={10} fill={t.muted}>{Math.round(v)}</SvgText>

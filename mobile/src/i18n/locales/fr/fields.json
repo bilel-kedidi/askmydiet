@@ -1,0 +1,10 @@
+{
+  "email": "L'e-mail",
+  "password": "Le mot de passe",
+  "name": "Le nom",
+  "height": "La taille",
+  "weight": "Le poids",
+  "birth_date": "La date de naissance",
+  "calories": "Les calories",
+  "title": "Le titre"
+}

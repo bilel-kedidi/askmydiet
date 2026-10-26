@@ -1,14 +1,15 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useCreateWorkout } from "@/api/hooks";
 import type { WorkoutStatus } from "@/api/types";
 import { errorMessage, fieldErrors, parseNumber } from "@/lib/forms";
 import { Button, ErrorText, Screen, Segmented, TextField } from "@/ui";
 
-const QUICK = ["Run", "Walk", "Strength", "Cycling", "Yoga"].map((v) => ({ value: v, label: v }));
-
 export default function AddWorkout() {
+  const { t: tr } = useTranslation();
+  const QUICK = ["run", "walk", "strength", "cycling", "yoga"].map((k) => ({ value: tr(`forms.addWorkout.${k}`), label: tr(`forms.addWorkout.${k}`) }));
   const router = useRouter();
   const create = useCreateWorkout();
   const [type, setType] = useState("");
@@ -25,11 +26,11 @@ export default function AddWorkout() {
   return (
     <Screen>
       <Segmented value={QUICK.some((q) => q.value === type) ? type : null} onChange={setType} options={QUICK} />
-      <TextField label="Workout" value={type} onChangeText={setType} autoCapitalize="sentences" error={fe.workout_type} />
-      <TextField label="Duration (min)" value={duration} onChangeText={setDuration} keyboardType="number-pad" error={fe.duration_min} />
-      <Segmented<WorkoutStatus> value={status} onChange={setStatus} options={[{ value: "done", label: "Done" }, { value: "skipped", label: "Skipped" }]} />
+      <TextField label={tr("forms.addWorkout.workout")} value={type} onChangeText={setType} autoCapitalize="sentences" error={fe.workout_type} />
+      <TextField label={tr("forms.addWorkout.duration")} value={duration} onChangeText={setDuration} keyboardType="number-pad" error={fe.duration_min} />
+      <Segmented<WorkoutStatus> value={status} onChange={setStatus} options={[{ value: "done", label: tr("screens.workouts.done") }, { value: "skipped", label: tr("screens.workouts.skipped") }]} />
       {create.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(create.error)}</ErrorText> : null}
-      <Button title="Save workout" onPress={submit} loading={create.isPending} disabled={!type.trim()} />
+      <Button title={tr("forms.addWorkout.save")} onPress={submit} loading={create.isPending} disabled={!type.trim()} />
     </Screen>
   );
 }

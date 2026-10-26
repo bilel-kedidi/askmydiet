@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/client";
 import { errorMessage } from "@/lib/forms";
 import { Button, ErrorText, Screen, Text, TextField } from "@/ui";
 
 export default function ForgotPassword() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -26,13 +28,13 @@ export default function ForgotPassword() {
   return (
     <Screen>
       {sent ? (
-        <Text>If that email has an account, a reset link is on its way. Open it on this phone.</Text>
+        <Text>{t("auth.resetSent")}</Text>
       ) : (
         <>
-          <Text muted>We'll email you a link to choose a new password.</Text>
-          <TextField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" />
+          <Text muted>{t("auth.resetIntro")}</Text>
+          <TextField label={t("auth.email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" />
           <ErrorText>{error}</ErrorText>
-          <Button title="Send reset link" onPress={submit} loading={busy} disabled={!email} />
+          <Button title={t("auth.sendReset")} onPress={submit} loading={busy} disabled={!email} />
         </>
       )}
     </Screen>

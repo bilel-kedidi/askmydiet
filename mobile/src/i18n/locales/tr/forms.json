@@ -1,0 +1,90 @@
+{
+  "save": "Kaydet",
+  "delete": "Sil",
+  "edit": "Düzenle",
+  "loading": "Yükleniyor…",
+  "tryAgain": "Tekrar dene",
+  "coach": {
+    "couldntAnswer": "Koç cevap veremedi. Lütfen tekrar göndermeyi dene.",
+    "dailyLimit": "Bugünkü koç mesaj sınırına ulaştın.",
+    "gentle": "Şimdilik nazik davranıyorum: sayı ya da plan yok. Zorlanıyorsan bir doktorla veya yeme bozuklukları destek hizmetiyle konuşmak gerçekten yardımcı olabilir.",
+    "seePremium": "Daha fazla mesaj için Premium'a bak",
+    "empty": "Merhaba de! Ne yediğini, antrenmanın nasıl geçtiğini anlat ya da planını ayarlamak için yardım iste.",
+    "failedItem": "Koç buna cevap veremedi. Tekrar göndermeyi dene.",
+    "message": "Mesaj",
+    "placeholder": "Koçuna yaz",
+    "send": "Gönder"
+  },
+  "addMeal": {
+    "photo": "Fotoğraf",
+    "describe": "Anlat",
+    "manual": "Elle",
+    "photoFail": "Fotoğraf açılamadı. Lütfen tekrar dene.",
+    "estimateLimit": "Bugünkü tahmin sınırına ulaştın. Kaloriyi kendin girebilirsin.",
+    "mealPhoto": "Yemek fotoğrafı",
+    "takeOrChoose": "Yemeğinin fotoğrafını çek ya da seç. Kaloriyi tahmin ederiz, kaydetmeden önce düzeltebilirsin.",
+    "takePhoto": "Fotoğraf çek",
+    "choosePhoto": "Fotoğraf seç",
+    "anythingToAdd": "Eklemek istediğin bir şey var mı? (isteğe bağlı)",
+    "addPlaceholder": "örn. büyük porsiyon, zeytinyağlı",
+    "whatDidYouEat": "Ne yedin?",
+    "describePlaceholder": "örn. iki yumurta, tereyağlı tost ve sütlü kahve",
+    "estimating": "Kalori tahmin ediliyor…",
+    "estimateCalories": "Kaloriyi tahmin et",
+    "estimateHeader": "Tahmin · {{level}} güven",
+    "confidence": {
+      "low": "düşük",
+      "medium": "orta",
+      "high": "yüksek"
+    },
+    "seePremium": "Daha fazla tahmin için Premium'a bak",
+    "meal": "Öğün",
+    "calories": "Kalori (kcal)",
+    "saveMeal": "Öğünü kaydet",
+    "estimateNote": "Bu bir tahmindir. Daha iyi biliyorsan aşağıdaki sayıları değiştir."
+  },
+  "addWeight": {
+    "weight": "Kilo ({{unit}})",
+    "already": "Bugün zaten bir tartı kaydı girdin. Önce silmek için Kilo sekmesinde üzerine uzun bas.",
+    "save": "Tartıyı kaydet"
+  },
+  "addWorkout": {
+    "run": "Koşu",
+    "walk": "Yürüyüş",
+    "strength": "Güç",
+    "cycling": "Bisiklet",
+    "yoga": "Yoga",
+    "workout": "Antrenman",
+    "duration": "Süre (dk)",
+    "save": "Antrenmanı kaydet"
+  },
+  "plan": {
+    "intro": "Planın her hafta tekrarlanır. Öğeler seçtiğin günlerde Bugün'de görünür.",
+    "addItem": "Öğe ekle",
+    "meal": "Öğün",
+    "workout": "Antrenman",
+    "paused": "duraklatıldı",
+    "min": "{{n}} dk"
+  },
+  "planItem": {
+    "deleteTitle": "Plan öğesi silinsin mi?",
+    "deleteBody": "Geçmiş kayıtlar korunur.",
+    "title": "Başlık",
+    "time": "Saat (SS:DD)",
+    "targetCalories": "Hedef kalori (isteğe bağlı)",
+    "targetDuration": "Hedef süre, dk (isteğe bağlı)",
+    "active": "Etkin",
+    "pausedLabel": "Duraklatıldı"
+  },
+  "reminders": {
+    "intro": "Bu saatlerde (telefonunun saat dilimine göre) gönderilen bildirimler. Gerçek bir cihazda bildirimlere izin verilmesi gerekir.",
+    "add": "Hatırlatıcı ekle",
+    "meal": "Öğün",
+    "workout": "Antrenman",
+    "weigh_in": "Tartı",
+    "water": "Su",
+    "enabled": "{{title}} etkin",
+    "deleteTitle": "Hatırlatıcı silinsin mi?",
+    "message": "Mesaj (isteğe bağlı)"
+  }
+}

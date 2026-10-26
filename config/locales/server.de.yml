@@ -1,0 +1,42 @@
+de:
+  server:
+    goal:
+      warnings:
+        gain_high_bmi: "Dein BMI liegt über dem gesunden Bereich, daher wird eine Gewichtszunahme nicht empfohlen. Wenn du Muskeln aufbauen möchtest, helfen dir ein Trainer oder eine Ärztin, es sicher zu planen."
+        gain_low_bmi: "Dein BMI liegt unter dem gesunden Bereich. Zunehmen kann helfen, und es lohnt sich auch, mit einer Ärztin oder einem Ernährungsberater zu sprechen."
+        lose_low_bmi: "Dein BMI liegt unter dem gesunden Bereich, daher wird Abnehmen nicht empfohlen. Bitte sprich mit einer Ärztin oder einem Ernährungsberater."
+      options:
+        ideal: "Idealgewicht"
+        top_healthy: "Obergrenze des gesunden Bereichs"
+        first_milestone: "Erster Meilenstein"
+        healthy_weight: "Gesundes Gewicht"
+        small_gain: "Kleine Zunahme"
+        moderate_gain: "Mäßige Zunahme"
+        larger_gain: "Größere Zunahme"
+      errors:
+        gain_above: "Dein Ziel muss über deinem aktuellen Gewicht liegen."
+        gain_too_high: "Dieses Ziel liegt über einem gesunden BMI. Wähle %{kg} kg oder weniger."
+        lose_below: "Dein Ziel muss unter deinem aktuellen Gewicht liegen."
+        lose_too_low: "Dieses Ziel liegt unter einem gesunden BMI. Wähle %{kg} kg oder mehr."
+      caution:
+        gain_fast: "Schnell für eine gesunde Zunahme. Ohne Krafttraining kann ein großer Teil Fett sein."
+        floor: "Durch das sichere Kalorienminimum begrenzt, du würdest also langsamer abnehmen."
+        fast: "Schnell. Schwerer durchzuhalten; am besten nur kurze Zeit."
+        large_deficit: "Großes tägliches Defizit. Du könntest hungrig und müde sein."
+    tools:
+      meal: "Eingetragen (%{type}): %{name} (%{kcal} kcal)"
+      workout: "Training eingetragen: %{type}"
+      workout_duration: " (%{min} Min.)"
+      workout_skipped: "%{type} als übersprungen markiert"
+      weight: "Gewicht eingetragen: %{kg} kg"
+      water: "Wasser eingetragen: %{ml} ml"
+    meal_types:
+      breakfast: "Frühstück"
+      lunch: "Mittagessen"
+      dinner: "Abendessen"
+      snack: "Snack"
+    reminders:
+      meal: "Zeit, deine Mahlzeit einzutragen"
+      workout: "Zeit fürs Training"
+      weigh_in: "Zeit, dich zu wiegen"
+      water: "Zeit für ein Glas Wasser"

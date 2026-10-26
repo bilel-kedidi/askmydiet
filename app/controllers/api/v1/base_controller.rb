@@ -6,6 +6,7 @@ module Api
       MAX_PAGE = 200
 
       before_action :authenticate!
+      around_action :use_locale
 
       rescue_from ActiveRecord::RecordNotFound do
         render_error("not_found", "Resource not found", status: :not_found)
@@ -21,6 +22,17 @@ module Api
       end
 
       private
+
+      # Server-written texts (goal advice, tool summaries) follow the signed-in user's language, or the app's
+      # Accept-Language header before sign-in. Anything else is English.
+      def use_locale(&)
+        I18n.with_locale(requested_locale, &)
+      end
+
+      def requested_locale
+        candidate = Current.user&.locale || request.headers["Accept-Language"].to_s.split(",").first.to_s.split(/[-;_]/).first.to_s.downcase
+        User::LOCALES.include?(candidate) ? candidate : "en"
+      end
 
       def current_user = Current.user
 

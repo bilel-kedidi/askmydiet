@@ -1,5 +1,6 @@
 import * as Updates from "expo-updates";
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 
 import { Button, Centered, Text, spacing, useTheme } from "@/ui";
@@ -11,6 +12,7 @@ import { useAppUpdate } from "./useAppUpdate";
  */
 export function UpdateGate({ children }: { children: ReactNode }) {
   const t = useTheme();
+  const { t: tr } = useTranslation();
   const { status, info, dismiss } = useAppUpdate();
   const { isUpdatePending } = Updates.useUpdates();
 
@@ -18,11 +20,11 @@ export function UpdateGate({ children }: { children: ReactNode }) {
     return (
       <Centered>
         <View style={{ gap: spacing.md, padding: spacing.xl, alignItems: "center" }}>
-          <Text variant="title">Please update</Text>
+          <Text variant="title">{tr("update.please")}</Text>
           <Text muted style={{ textAlign: "center" }}>
-            This version of Coach Diet is no longer supported. Update to keep using the app; your data is safe.
+            {tr("update.unsupported")}
           </Text>
-          <Button title="Open the store" onPress={() => void Linking.openURL(info.store_url)} />
+          <Button title={tr("update.openStore")} onPress={() => void Linking.openURL(info.store_url)} />
         </View>
       </Centered>
     );
@@ -31,9 +33,9 @@ export function UpdateGate({ children }: { children: ReactNode }) {
   return (
     <View style={{ flex: 1 }}>
       {status === "optional" && info ? (
-        <Banner message="A new version is available." action="Update" onAction={() => void Linking.openURL(info.store_url)} onClose={dismiss} />
+        <Banner message={tr("update.newVersion")} action={tr("update.update")} onAction={() => void Linking.openURL(info.store_url)} onClose={dismiss} />
       ) : null}
-      {isUpdatePending ? <Banner message="An update is ready." action="Restart" onAction={() => void Updates.reloadAsync()} /> : null}
+      {isUpdatePending ? <Banner message={tr("update.ready")} action={tr("update.restart")} onAction={() => void Updates.reloadAsync()} /> : null}
       {children}
     </View>
   );
@@ -43,7 +45,7 @@ export function UpdateGate({ children }: { children: ReactNode }) {
       <View accessibilityRole="alert" style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.md, paddingTop: spacing.xl, backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border }}>
         <Text style={{ flex: 1 }}>{message}</Text>
         <Button title={action} onPress={onAction} />
-        {onClose ? <Button title="Later" variant="secondary" onPress={onClose} /> : null}
+        {onClose ? <Button title={tr("update.later")} variant="secondary" onPress={onClose} /> : null}
       </View>
     );
   }

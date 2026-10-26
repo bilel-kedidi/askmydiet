@@ -11,7 +11,7 @@ class Reminder < ApplicationRecord
   validate :days_of_week_valid
 
   def default_title
-    { "meal" => "Time to log your meal", "workout" => "Workout time", "weigh_in" => "Time to weigh in", "water" => "Time for a glass of water" }.fetch(kind)
+    I18n.with_locale(user.locale) { I18n.t("server.reminders.#{kind}") }
   end
 
   # Due when today (in the user's time zone) is a selected weekday, local_time has passed

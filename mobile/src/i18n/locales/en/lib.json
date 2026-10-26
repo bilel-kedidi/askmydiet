@@ -1,0 +1,74 @@
+{
+  "activity": {
+    "sedentary": {
+      "title": "Mostly sitting",
+      "description": "Desk job, little or no exercise"
+    },
+    "light": {
+      "title": "Lightly active",
+      "description": "Light exercise or walks 1–3 days a week"
+    },
+    "moderate": {
+      "title": "Moderately active",
+      "description": "Exercise 3–5 days a week, or a job on your feet"
+    },
+    "active": {
+      "title": "Very active",
+      "description": "Hard exercise 6–7 days a week"
+    },
+    "very_active": {
+      "title": "Extremely active",
+      "description": "Physical job plus daily training"
+    }
+  },
+  "goalOption": {
+    "lose": {
+      "title": "Lose weight",
+      "description": "Eat a little less than you burn, at a safe pace"
+    },
+    "maintain": {
+      "title": "Maintain my weight",
+      "description": "Eat what you burn, to stay where you are"
+    },
+    "gain": {
+      "title": "Gain weight",
+      "description": "Eat a little more than you burn, slowly"
+    }
+  },
+  "verb": {
+    "lose": "Lose",
+    "gain": "Gain",
+    "maintain": "Maintain"
+  },
+  "maintainFrom": "Maintain {{from}}",
+  "describeGoal": "{{verb}} {{from}} → {{to}}",
+  "weeks_one": "{{count}} week",
+  "weeks_other": "{{count}} weeks",
+  "aboutMonths_one": "about {{count}} month",
+  "aboutMonths_other": "about {{count}} months",
+  "errors": {
+    "chooseOne": "Choose one",
+    "ageMin": "You need to be 18 or older to use this plan",
+    "birthCheck": "Please check your birth date",
+    "height": "Enter a realistic height",
+    "weight": "Enter a realistic weight"
+  },
+  "perWeek": "{{weight}} per week",
+  "left": "{{left}} of {{limit}} left today",
+  "limitReached": "Daily limit reached",
+  "features": {
+    "basics": "Logging, plan, water, weight, reminders",
+    "coach": "AI coach messages",
+    "estimates": "Photo and text calorie estimates",
+    "checkins": "Personalised coach check-ins",
+    "ads": "Ads",
+    "safety": "Safety support (crisis help, safe calorie limits)"
+  },
+  "included": "Included",
+  "upTo": "Up to {{n}} a day",
+  "perDay": "{{n}} a day",
+  "simpleReminders": "Simple reminders",
+  "writtenForYou": "Written for you",
+  "someAds": "Some ads",
+  "noAds": "No ads"
+}

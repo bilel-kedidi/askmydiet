@@ -1,28 +1,31 @@
 import { useEffect, useState } from "react";
 
 import type { ActivityLevel, GoalType } from "@/api/types";
+import i18n, { t } from "@/i18n";
 
-export const ACTIVITY_OPTIONS: { value: ActivityLevel; title: string; description: string; icon: string }[] = [
-  { value: "sedentary", icon: "laptop-outline", title: "Mostly sitting", description: "Desk job, little or no exercise" },
-  { value: "light", icon: "walk-outline", title: "Lightly active", description: "Light exercise or walks 1–3 days a week" },
-  { value: "moderate", icon: "bicycle-outline", title: "Moderately active", description: "Exercise 3–5 days a week, or a job on your feet" },
-  { value: "active", icon: "barbell-outline", title: "Very active", description: "Hard exercise 6–7 days a week" },
-  { value: "very_active", icon: "flame-outline", title: "Extremely active", description: "Physical job plus daily training" },
-];
+export const ACTIVITY_OPTIONS: { value: ActivityLevel; title: string; description: string; icon: string }[] = (
+  [["sedentary", "laptop-outline"], ["light", "walk-outline"], ["moderate", "bicycle-outline"], ["active", "barbell-outline"], ["very_active", "flame-outline"]] as const
+).map(([value, icon]) => ({
+  value, icon,
+  get title() { return t(`lib.activity.${value}.title`); },
+  get description() { return t(`lib.activity.${value}.description`); },
+}));
 
-export const GOAL_OPTIONS: { value: GoalType; icon: string; title: string; description: string }[] = [
-  { value: "lose", icon: "trending-down-outline", title: "Lose weight", description: "Eat a little less than you burn, at a safe pace" },
-  { value: "maintain", icon: "swap-horizontal-outline", title: "Maintain my weight", description: "Eat what you burn, to stay where you are" },
-  { value: "gain", icon: "trending-up-outline", title: "Gain weight", description: "Eat a little more than you burn, slowly" },
-];
+export const GOAL_OPTIONS: { value: GoalType; icon: string; title: string; description: string }[] = (
+  [["lose", "trending-down-outline"], ["maintain", "swap-horizontal-outline"], ["gain", "trending-up-outline"]] as const
+).map(([value, icon]) => ({
+  value, icon,
+  get title() { return t(`lib.goalOption.${value}.title`); },
+  get description() { return t(`lib.goalOption.${value}.description`); },
+}));
 
 /** "Lose" / "Gain" / "Maintain", for sentences. */
-export const goalVerb = (g: GoalType | null | undefined) => (g === "gain" ? "Gain" : g === "maintain" ? "Maintain" : "Lose");
+export const goalVerb = (g: GoalType | null | undefined) => t(`lib.verb.${g === "gain" ? "gain" : g === "maintain" ? "maintain" : "lose"}`);
 
 /** "Lose 85 kg → 75 kg" style label, for settings. */
 export function describeGoal(g: GoalType | null | undefined, from: string, to: string): string {
-  if (g === "maintain") return `Maintain ${from}`;
-  return `${goalVerb(g)} ${from} → ${to}`;
+  if (g === "maintain") return t("lib.maintainFrom", { from });
+  return t("lib.describeGoal", { verb: goalVerb(g), from, to });
 }
 
 export function ageOn(birthISO: string, today: Date = new Date()): number {
@@ -35,26 +38,26 @@ export function ageOn(birthISO: string, today: Date = new Date()): number {
 export function formatLongDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return new Date(y, m - 1, d).toLocaleDateString(i18n.language, { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function formatWeeks(weeks: number | null): string {
   if (weeks == null) return "";
-  if (weeks < 9) return `${weeks} weeks`;
+  if (weeks < 9) return t("lib.weeks", { count: weeks });
   const months = Math.round(weeks / 4.345);
-  return `about ${months} months`;
+  return t("lib.aboutMonths", { count: months });
 }
 
 
 /** Validation for step 1 (values already converted to cm / kg); returns a message per invalid field. */
 export function validateAboutYou(v: { sex: string | null; birthDate: string; heightCm: number | undefined; weightKg: number | undefined }) {
   const errors: Record<string, string> = {};
-  if (!v.sex) errors.sex = "Choose one";
+  if (!v.sex) errors.sex = t("lib.errors.chooseOne");
   const age = v.birthDate ? ageOn(v.birthDate) : NaN;
-  if (!(age >= 18)) errors.birthDate = "You need to be 18 or older to use this plan";
-  if (age > 110) errors.birthDate = "Please check your birth date";
-  if (v.heightCm === undefined || Number.isNaN(v.heightCm) || v.heightCm < 100 || v.heightCm > 250) errors.height = "Enter a realistic height";
-  if (v.weightKg === undefined || Number.isNaN(v.weightKg) || v.weightKg < 30 || v.weightKg > 400) errors.weight = "Enter a realistic weight";
+  if (!(age >= 18)) errors.birthDate = t("lib.errors.ageMin");
+  if (age > 110) errors.birthDate = t("lib.errors.birthCheck");
+  if (v.heightCm === undefined || Number.isNaN(v.heightCm) || v.heightCm < 100 || v.heightCm > 250) errors.height = t("lib.errors.height");
+  if (v.weightKg === undefined || Number.isNaN(v.weightKg) || v.weightKg < 30 || v.weightKg > 400) errors.weight = t("lib.errors.weight");
   return errors;
 }
 

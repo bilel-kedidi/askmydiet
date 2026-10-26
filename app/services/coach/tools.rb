@@ -99,7 +99,10 @@ module Coach
       @user = user
     end
 
-    def execute(name, input)
+    # Summaries the app shows ("Logged water: 250 ml") are worded in the user's language.
+    def execute(name, input) = I18n.with_locale(@user.locale) { run(name, input) }
+
+    def run(name, input)
       input = input.to_h.deep_stringify_keys
       case name
       when "log_meal" then log_meal(input)
@@ -117,28 +120,29 @@ module Coach
     rescue Date::Error
       error("Invalid date; use YYYY-MM-DD")
     end
+    private :run
 
     private
 
     def log_meal(input)
       meal = @user.meal_logs.create!(name: input["name"], calories: input["calories"], meal_type: input["meal_type"], eaten_on: date(input))
-      ok({ logged: "meal", id: meal.id, date: meal.eaten_on }, "Logged #{meal.meal_type}: #{meal.name} (#{meal.calories} kcal)")
+      ok({ logged: "meal", id: meal.id, date: meal.eaten_on }, I18n.t("server.tools.meal", type: I18n.t("server.meal_types.#{meal.meal_type}", default: meal.meal_type), name: meal.name, kcal: meal.calories))
     end
 
     def log_workout(input)
       w = @user.workout_logs.create!(workout_type: input["workout_type"], duration_min: input["duration_min"],
                                      status: input["status"] || "done", performed_on: date(input))
-      ok({ logged: "workout", id: w.id }, w.status == "skipped" ? "Marked #{w.workout_type} as skipped" : "Logged workout: #{w.workout_type}#{" (#{w.duration_min} min)" if w.duration_min}")
+      ok({ logged: "workout", id: w.id }, w.status == "skipped" ? I18n.t("server.tools.workout_skipped", type: w.workout_type) : "#{I18n.t("server.tools.workout", type: w.workout_type)}#{I18n.t("server.tools.workout_duration", min: w.duration_min) if w.duration_min}")
     end
 
     def log_weight(input)
       w = @user.weigh_ins.create!(weight_kg: input["weight_kg"], measured_on: date(input))
-      ok({ logged: "weigh_in", id: w.id }, "Logged weight: #{w.weight_kg.to_f} kg")
+      ok({ logged: "weigh_in", id: w.id }, I18n.t("server.tools.weight", kg: w.weight_kg.to_f))
     end
 
     def log_water(input)
       w = @user.water_logs.create!(amount_ml: input["amount_ml"], logged_on: date(input))
-      ok({ logged: "water", id: w.id }, "Logged water: #{w.amount_ml} ml")
+      ok({ logged: "water", id: w.id }, I18n.t("server.tools.water", ml: w.amount_ml))
     end
 
     def today_summary

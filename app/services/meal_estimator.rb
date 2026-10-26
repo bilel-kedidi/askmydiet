@@ -60,7 +60,8 @@ class MealEstimator
   def content(description, image)
     blocks = []
     blocks << { type: "image", source: { type: "base64", media_type: image[:media_type], data: Base64.strict_encode64(image[:data]) } } if image
-    blocks << { type: "text", text: description.present? ? "Description from the user:\n<description>\n#{description}\n</description>" : "Estimate the meal in the photo." }
+    text = description.present? ? "Description from the user:\n<description>\n#{description}\n</description>" : "Estimate the meal in the photo."
+    blocks << { type: "text", text: "#{text}\n\nWrite the meal name, item names, portions and notes in #{Coach::Texts.language_name(@user.locale)}, or in the language of the description if it is a different one." }
     blocks
   end
 

@@ -1,0 +1,74 @@
+{
+  "activity": {
+    "sedentary": {
+      "title": "Casi siempre sentado",
+      "description": "Trabajo de oficina, poco o nada de ejercicio"
+    },
+    "light": {
+      "title": "Poco activo",
+      "description": "Ejercicio ligero o paseos 1–3 días a la semana"
+    },
+    "moderate": {
+      "title": "Moderadamente activo",
+      "description": "Ejercicio 3–5 días a la semana, o un trabajo de pie"
+    },
+    "active": {
+      "title": "Muy activo",
+      "description": "Ejercicio intenso 6–7 días a la semana"
+    },
+    "very_active": {
+      "title": "Extremadamente activo",
+      "description": "Trabajo físico y entrenamiento diario"
+    }
+  },
+  "goalOption": {
+    "lose": {
+      "title": "Perder peso",
+      "description": "Comer un poco menos de lo que gastas, a un ritmo seguro"
+    },
+    "maintain": {
+      "title": "Mantener mi peso",
+      "description": "Comer lo que gastas, para seguir como estás"
+    },
+    "gain": {
+      "title": "Ganar peso",
+      "description": "Comer un poco más de lo que gastas, poco a poco"
+    }
+  },
+  "verb": {
+    "lose": "Perder",
+    "gain": "Ganar",
+    "maintain": "Mantener"
+  },
+  "maintainFrom": "Mantener {{from}}",
+  "describeGoal": "{{verb}} {{from}} → {{to}}",
+  "weeks_one": "{{count}} semana",
+  "weeks_other": "{{count}} semanas",
+  "aboutMonths_one": "unos {{count}} mes",
+  "aboutMonths_other": "unos {{count}} meses",
+  "errors": {
+    "chooseOne": "Elige una opción",
+    "ageMin": "Necesitas tener 18 años o más para usar este plan",
+    "birthCheck": "Revisa tu fecha de nacimiento",
+    "height": "Introduce una altura realista",
+    "weight": "Introduce un peso realista"
+  },
+  "perWeek": "{{weight}} por semana",
+  "left": "Quedan {{left}} de {{limit}} hoy",
+  "limitReached": "Límite diario alcanzado",
+  "features": {
+    "basics": "Registro, plan, agua, peso, recordatorios",
+    "coach": "Mensajes con el coach de IA",
+    "estimates": "Estimación de calorías con foto y texto",
+    "checkins": "Seguimientos personalizados del coach",
+    "ads": "Anuncios",
+    "safety": "Apoyo de seguridad (ayuda en crisis, límites de calorías seguros)"
+  },
+  "included": "Incluido",
+  "upTo": "Hasta {{n}} al día",
+  "perDay": "{{n}} al día",
+  "simpleReminders": "Recordatorios simples",
+  "writtenForYou": "Escritos para ti",
+  "someAds": "Algunos anuncios",
+  "noAds": "Sin anuncios"
+}

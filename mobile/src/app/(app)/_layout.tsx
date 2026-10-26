@@ -7,6 +7,7 @@ import { useProfile } from "@/api/hooks";
 import { isProfileComplete } from "@/lib/profile";
 import { useHealthSyncOnForeground } from "@/health/useHealthSync";
 import { registerForPush } from "@/lib/push";
+import { LocaleSync } from "@/i18n/LocaleSync";
 import { PurchasesBridge } from "@/purchases/PurchasesBridge";
 import { Centered, QueryState, useTheme } from "@/ui";
 
@@ -38,6 +39,7 @@ export default function AppLayout() {
   return (
     <>
     <PurchasesBridge />
+    <LocaleSync />
     <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ title: "Your goal", gestureEnabled: isProfileComplete(profile) }} />

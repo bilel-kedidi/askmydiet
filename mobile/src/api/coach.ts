@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { api, ApiError } from "./client";
 import type { CoachMessage } from "./types";
 
@@ -25,7 +26,7 @@ export async function pollCoachReply(id: string, { onUpdate, signal, intervalMs 
   let errors = 0;
 
   for (;;) {
-    if (signal?.aborted) throw new ApiError(0, "aborted", "Cancelled");
+    if (signal?.aborted) throw new ApiError(0, "aborted", t("common.cancelled"));
     try {
       const message = await api.get<CoachMessage>(`/coach/messages/${id}`);
       errors = 0;
@@ -36,7 +37,7 @@ export async function pollCoachReply(id: string, { onUpdate, signal, intervalMs 
       if (!transient || ++errors >= MAX_CONSECUTIVE_ERRORS) throw e;
     }
 
-    if (Date.now() - started > timeoutMs) throw new ApiError(0, "timeout", "The coach is taking too long. Please try again.");
+    if (Date.now() - started > timeoutMs) throw new ApiError(0, "timeout", t("common.coachTimeout"));
     await sleep(intervalMs);
   }
 }

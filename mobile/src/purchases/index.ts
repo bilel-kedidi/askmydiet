@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { t } from "@/i18n";
 import Purchases, { type PurchasesPackage } from "react-native-purchases";
 
 export type Plan = { id: string; title: string; price: string; period: string; trial: string | null; pkg: PurchasesPackage };
@@ -33,7 +34,7 @@ export async function forget(): Promise<void> {
   }
 }
 
-const PERIODS: Record<string, string> = { P1M: "month", P1Y: "year", P1W: "week", P3M: "3 months", P6M: "6 months" };
+const PERIODS: Record<string, string> = { P1M: "month", P1Y: "year", P1W: "week", P3M: "threeMonths", P6M: "sixMonths" };
 
 /** The packages of the current offering, with prices already formatted for the user's store and currency. */
 export async function loadPlans(): Promise<Plan[]> {
@@ -41,8 +42,9 @@ export async function loadPlans(): Promise<Plan[]> {
   const offerings = await Purchases.getOfferings();
   return (offerings.current?.availablePackages ?? []).map((pkg) => {
     const p = pkg.product;
-    const trial = p.introPrice && p.introPrice.price === 0 ? `${p.introPrice.periodNumberOfUnits} ${p.introPrice.periodUnit.toLowerCase()}${p.introPrice.periodNumberOfUnits > 1 ? "s" : ""} free` : null;
-    return { id: pkg.identifier, title: p.title.replace(/\s*\(.*\)$/, ""), price: p.priceString, period: PERIODS[p.subscriptionPeriod ?? ""] ?? "", trial, pkg };
+    const intro = p.introPrice && p.introPrice.price === 0 ? p.introPrice : null;
+    const trial = intro ? t(`paywall.trial.${intro.periodUnit.toLowerCase()}`, { count: intro.periodNumberOfUnits }) : null;
+    return { id: pkg.identifier, title: p.title.replace(/\s*\(.*\)$/, ""), price: p.priceString, period: PERIODS[p.subscriptionPeriod ?? ""] ? t(`paywall.period.${PERIODS[p.subscriptionPeriod ?? ""]}`) : "", trial, pkg };
   });
 }
 

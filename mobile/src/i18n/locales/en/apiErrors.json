@@ -1,0 +1,16 @@
+{
+  "network_error": "Can't reach the server. Check your connection.",
+  "unauthorized": "Your session has expired. Please log in again.",
+  "invalid_credentials": "Invalid email or password.",
+  "rate_limited": "Too many attempts. Please try again later.",
+  "not_found": "We couldn't find that.",
+  "validation_failed": "Please check the highlighted fields.",
+  "estimate_unavailable": "Estimates are unavailable right now. Please enter the calories yourself.",
+  "incomplete_profile": "Please finish your profile first.",
+  "invalid_photo": "That photo can't be used. Try another one.",
+  "invalid_token": "This link is no longer valid. Please request a new one.",
+  "not_food": "That doesn't look like food. Try again with a meal.",
+  "reply_in_progress": "The coach is still answering your last message.",
+  "too_large": "That's too much data at once.",
+  "unknown": "Something went wrong"
+}

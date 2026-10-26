@@ -1,0 +1,40 @@
+{
+  "retry": "Erneut versuchen",
+  "couldntLoad": "Daten konnten nicht geladen werden.",
+  "somethingWrong": "Etwas ist schiefgelaufen",
+  "cancelled": "Abgebrochen",
+  "accept": "Annehmen",
+  "notNow": "Jetzt nicht",
+  "maybeLater": "Vielleicht später",
+  "done": "Fertig",
+  "today": "Heute",
+  "yesterday": "Gestern",
+  "stepOf": "Schritt {{step}} von {{total}}",
+  "days": "Tage",
+  "everyDay": "Täglich",
+  "weekdays": "Werktage",
+  "weekends": "Wochenende",
+  "adSpace": "Werbefläche (Platzhalter für die Entwicklung)",
+  "removeAds": "Werbung mit Premium entfernen",
+  "advertisement": "Werbung ({{placement}})",
+  "proposal": {
+    "suggested": "Vorgeschlagene Änderung",
+    "applied": "✓ In deinen Plan übernommen",
+    "dismissed": "Verworfen",
+    "add": "Hinzufügen: {{what}}",
+    "change": "Ändern: {{what}}",
+    "planItem": "Planeintrag",
+    "removeItem": "Einen Planeintrag entfernen",
+    "calorieTarget": "Tägliches Kalorienziel → {{calories}} kcal",
+    "at": "um {{time}}",
+    "everyDay": "täglich",
+    "paused": "pausiert"
+  },
+  "coachTimeout": "Der Coach braucht zu lange. Bitte versuch es erneut.",
+  "photo": {
+    "camera": "Erlaube in den Einstellungen den Kamerazugriff, um eine Mahlzeit zu fotografieren.",
+    "library": "Erlaube in den Einstellungen den Zugriff auf Fotos, um ein Mahlzeitenfoto auszuwählen."
+  },
+  "channelReminders": "Erinnerungen",
+  "weightChart": "Gewichtsdiagramm"
+}

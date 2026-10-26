@@ -1,0 +1,90 @@
+{
+  "save": "Speichern",
+  "delete": "Löschen",
+  "edit": "Bearbeiten",
+  "loading": "Lädt…",
+  "tryAgain": "Erneut versuchen",
+  "coach": {
+    "couldntAnswer": "Der Coach konnte nicht antworten. Bitte sende die Nachricht noch einmal.",
+    "dailyLimit": "Du hast das heutige Limit für Coach-Nachrichten erreicht.",
+    "gentle": "Ich halte es vorerst behutsam: keine Zahlen oder Pläne. Wenn es dir schwerfällt, kann ein Gespräch mit einer Ärztin, einem Arzt oder einer Beratungsstelle für Essstörungen wirklich helfen.",
+    "seePremium": "Premium für mehr Nachrichten ansehen",
+    "empty": "Sag Hallo! Erzähl mir, was du gegessen hast, wie das Training lief, oder bitte um Hilfe, deinen Plan anzupassen.",
+    "failedItem": "Der Coach konnte darauf nicht antworten. Sende es noch einmal.",
+    "message": "Nachricht",
+    "placeholder": "Schreib deinem Coach",
+    "send": "Senden"
+  },
+  "addMeal": {
+    "photo": "Foto",
+    "describe": "Beschreiben",
+    "manual": "Manuell",
+    "photoFail": "Das Foto konnte nicht geöffnet werden. Bitte versuch es erneut.",
+    "estimateLimit": "Du hast das heutige Schätzlimit erreicht. Du kannst die Kalorien selbst eingeben.",
+    "mealPhoto": "Mahlzeitenfoto",
+    "takeOrChoose": "Mach ein Foto deiner Mahlzeit oder wähle eines aus. Wir schätzen die Kalorien, und du kannst sie vor dem Speichern anpassen.",
+    "takePhoto": "Foto aufnehmen",
+    "choosePhoto": "Foto auswählen",
+    "anythingToAdd": "Noch etwas hinzuzufügen? (optional)",
+    "addPlaceholder": "z. B. große Portion, mit Olivenöl",
+    "whatDidYouEat": "Was hast du gegessen?",
+    "describePlaceholder": "z. B. zwei Eier, Toast mit Butter und ein Kaffee mit Milch",
+    "estimating": "Kalorien werden geschätzt…",
+    "estimateCalories": "Kalorien schätzen",
+    "estimateHeader": "Schätzung · {{level}} Zuverlässigkeit",
+    "confidence": {
+      "low": "geringe",
+      "medium": "mittlere",
+      "high": "hohe"
+    },
+    "seePremium": "Premium für mehr Schätzungen ansehen",
+    "meal": "Mahlzeit",
+    "calories": "Kalorien (kcal)",
+    "saveMeal": "Mahlzeit speichern",
+    "estimateNote": "Das ist eine Schätzung. Ändere die Zahlen unten, wenn du es besser weißt."
+  },
+  "addWeight": {
+    "weight": "Gewicht ({{unit}})",
+    "already": "Du hast heute schon eine Wiegung eingetragen. Drücke sie im Tab „Gewicht“ lange, um sie zuerst zu löschen.",
+    "save": "Wiegung speichern"
+  },
+  "addWorkout": {
+    "run": "Laufen",
+    "walk": "Spazieren",
+    "strength": "Krafttraining",
+    "cycling": "Radfahren",
+    "yoga": "Yoga",
+    "workout": "Training",
+    "duration": "Dauer (Min.)",
+    "save": "Training speichern"
+  },
+  "plan": {
+    "intro": "Dein Plan wiederholt sich wöchentlich. Einträge erscheinen unter „Heute“ an den gewählten Tagen.",
+    "addItem": "Eintrag hinzufügen",
+    "meal": "Mahlzeit",
+    "workout": "Training",
+    "paused": "pausiert",
+    "min": "{{n}} Min."
+  },
+  "planItem": {
+    "deleteTitle": "Planeintrag löschen?",
+    "deleteBody": "Frühere Einträge bleiben erhalten.",
+    "title": "Titel",
+    "time": "Uhrzeit (HH:MM)",
+    "targetCalories": "Zielkalorien (optional)",
+    "targetDuration": "Zieldauer, Min. (optional)",
+    "active": "Aktiv",
+    "pausedLabel": "Pausiert"
+  },
+  "reminders": {
+    "intro": "Push-Benachrichtigungen zu diesen Zeiten (Zeitzone deines Handys). Benachrichtigungen müssen auf einem echten Gerät erlaubt sein.",
+    "add": "Erinnerung hinzufügen",
+    "meal": "Mahlzeit",
+    "workout": "Training",
+    "weigh_in": "Wiegen",
+    "water": "Wasser",
+    "enabled": "{{title}} aktiviert",
+    "deleteTitle": "Erinnerung löschen?",
+    "message": "Nachricht (optional)"
+  }
+}

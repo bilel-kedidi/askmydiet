@@ -1,3 +1,4 @@
+import i18n, { t } from "@/i18n";
 import { API_URL } from "@/lib/config";
 
 export type FieldErrors = Record<string, string[]>;
@@ -20,7 +21,7 @@ export class ApiError extends Error {
   /** "Calories must be ≥ 0" style message for a field, if the API reported one. */
   fieldError(field: string): string | undefined {
     const messages = this.details?.[field];
-    return messages?.length ? `${humanize(field)} ${messages[0]}` : undefined;
+    return messages?.length ? `${t(`fields.${field}`, { defaultValue: humanize(field) })} ${messages[0]}` : undefined;
   }
 }
 
@@ -56,6 +57,7 @@ export async function request<T>(method: string, path: string, { body, form, que
       method,
       headers: {
         Accept: "application/json",
+        "Accept-Language": i18n.language,
         // For multipart, fetch must set the Content-Type itself (with the boundary).
         ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}),
         ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
@@ -64,7 +66,7 @@ export async function request<T>(method: string, path: string, { body, form, que
     });
   } catch (e) {
     if (__DEV__) console.warn(`Network error on ${method} ${path}:`, e);
-    throw new ApiError(0, "network_error", "Can't reach the server. Check your connection.");
+    throw new ApiError(0, "network_error", t("apiErrors.network_error"));
   }
 
   if (res.status === 204) return undefined as T;
@@ -75,7 +77,8 @@ export async function request<T>(method: string, path: string, { body, form, que
   if (!res.ok) {
     if (res.status === 401 && auth && token) onUnauthorized?.();
     const err = json?.error;
-    throw new ApiError(res.status, err?.code ?? "unknown", err?.message ?? "Something went wrong", err?.details ?? null);
+    const code = err?.code ?? "unknown";
+    throw new ApiError(res.status, code, t(`apiErrors.${code}`, { defaultValue: err?.message ?? t("apiErrors.unknown") }), err?.details ?? null);
   }
   return json as T;
 }

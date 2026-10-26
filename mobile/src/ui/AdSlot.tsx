@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { useSubscription } from "@/api/hooks";
+import { t as tr } from "@/i18n";
 import type { AdPlacement } from "@/lib/ads";
 import { Text, spacing, useTheme } from "@/ui";
 
@@ -21,10 +22,10 @@ export function AdSlot({ placement }: { placement: AdPlacement }) {
   if (!__DEV__) return null; // TODO: render the real banner for `placement` once the SDK is connected
 
   return (
-    <View accessibilityLabel={`Advertisement (${placement})`} style={{ borderWidth: 1, borderStyle: "dashed", borderColor: t.border, borderRadius: 12, padding: spacing.md, gap: spacing.xs, alignItems: "center" }}>
-      <Text variant="caption">Ad space (development placeholder)</Text>
+    <View accessibilityLabel={tr("common.advertisement", { placement })} style={{ borderWidth: 1, borderStyle: "dashed", borderColor: t.border, borderRadius: 12, padding: spacing.md, gap: spacing.xs, alignItems: "center" }}>
+      <Text variant="caption">{tr("common.adSpace")}</Text>
       <Pressable accessibilityRole="button" onPress={() => router.push("/paywall")}>
-        <Text variant="caption" style={{ color: t.primary, fontWeight: "600" }}>Remove ads with Premium</Text>
+        <Text variant="caption" style={{ color: t.primary, fontWeight: "600" }}>{tr("common.removeAds")}</Text>
       </Pressable>
     </View>
   );

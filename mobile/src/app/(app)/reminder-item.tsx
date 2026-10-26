@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 
 import { useCreateReminder, useDeleteReminder, useReminders, useUpdateReminder } from "@/api/hooks";
@@ -8,10 +9,9 @@ import { errorMessage, fieldErrors } from "@/lib/forms";
 import { Button, ErrorText, Screen, Segmented, Text, TextField } from "@/ui";
 import { DayPicker } from "@/ui/DayPicker";
 
-import { DAY_LABELS } from "./plan";
-import { KIND_LABELS } from "./reminders";
 
 export default function ReminderItem() {
+  const { t: tr } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const reminders = useReminders();
@@ -28,7 +28,7 @@ export default function ReminderItem() {
   const mutation = id ? update : create;
   const fe = fieldErrors(mutation.error);
 
-  if (id && reminders.isPending) return <Screen><Text muted>Loading…</Text></Screen>;
+  if (id && reminders.isPending) return <Screen><Text muted>{tr("forms.loading")}</Text></Screen>;
 
   const submit = () => {
     const fields = { kind, local_time: time, title: title.trim() || null, days_of_week: days };
@@ -38,20 +38,20 @@ export default function ReminderItem() {
   };
 
   const confirmDelete = () =>
-    Alert.alert("Delete reminder?", undefined, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => del.mutate(id!, { onSuccess: () => router.back() }) },
+    Alert.alert(tr("forms.reminders.deleteTitle"), undefined, [
+      { text: tr("screens.cancel"), style: "cancel" },
+      { text: tr("screens.delete"), style: "destructive", onPress: () => del.mutate(id!, { onSuccess: () => router.back() }) },
     ]);
 
   return (
     <Screen>
-      <Segmented<ReminderKind> value={kind} onChange={setKind} options={(Object.keys(KIND_LABELS) as ReminderKind[]).map((k) => ({ value: k, label: KIND_LABELS[k] }))} />
-      <TextField label="Time (HH:MM)" value={time} onChangeText={setTime} placeholder="12:30" keyboardType="numbers-and-punctuation" error={fe.local_time} />
-      <TextField label="Message (optional)" value={title} onChangeText={setTitle} autoCapitalize="sentences" />
+      <Segmented<ReminderKind> value={kind} onChange={setKind} options={(["meal", "workout", "weigh_in", "water"] as ReminderKind[]).map((k) => ({ value: k, label: tr(`forms.reminders.${k}`) }))} />
+      <TextField label={tr("forms.planItem.time")} value={time} onChangeText={setTime} placeholder="12:30" keyboardType="numbers-and-punctuation" error={fe.local_time} />
+      <TextField label={tr("forms.reminders.message")} value={title} onChangeText={setTitle} autoCapitalize="sentences" />
       <DayPicker value={days} onChange={setDays} error={fe.days_of_week} />
       {mutation.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(mutation.error)}</ErrorText> : null}
-      <Button title="Save" onPress={submit} loading={mutation.isPending} disabled={!/^\d{1,2}:\d{2}$/.test(time) || days.length === 0} />
-      {id ? <Button title="Delete" variant="danger" onPress={confirmDelete} /> : null}
+      <Button title={tr("forms.save")} onPress={submit} loading={mutation.isPending} disabled={!/^\d{1,2}:\d{2}$/.test(time) || days.length === 0} />
+      {id ? <Button title={tr("forms.delete")} variant="danger" onPress={confirmDelete} /> : null}
     </Screen>
   );
 }

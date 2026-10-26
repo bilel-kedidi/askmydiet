@@ -1,0 +1,40 @@
+{
+  "retry": "Réessayer",
+  "couldntLoad": "Impossible de charger les données.",
+  "somethingWrong": "Une erreur est survenue",
+  "cancelled": "Annulé",
+  "accept": "Accepter",
+  "notNow": "Pas maintenant",
+  "maybeLater": "Peut-être plus tard",
+  "done": "Terminé",
+  "today": "Aujourd'hui",
+  "yesterday": "Hier",
+  "stepOf": "Étape {{step}} sur {{total}}",
+  "days": "Jours",
+  "everyDay": "Tous les jours",
+  "weekdays": "En semaine",
+  "weekends": "Le week-end",
+  "adSpace": "Espace publicitaire (aperçu de développement)",
+  "removeAds": "Supprimer les pubs avec Premium",
+  "advertisement": "Publicité ({{placement}})",
+  "proposal": {
+    "suggested": "Modification suggérée",
+    "applied": "✓ Appliquée à ton plan",
+    "dismissed": "Ignorée",
+    "add": "Ajouter : {{what}}",
+    "change": "Modifier : {{what}}",
+    "planItem": "élément du plan",
+    "removeItem": "Supprimer un élément du plan",
+    "calorieTarget": "Objectif calorique quotidien → {{calories}} kcal",
+    "at": "à {{time}}",
+    "everyDay": "tous les jours",
+    "paused": "en pause"
+  },
+  "coachTimeout": "Le coach met trop de temps. Réessaie, s'il te plaît.",
+  "photo": {
+    "camera": "Autorise l'accès à l'appareil photo dans les Réglages pour photographier un repas.",
+    "library": "Autorise l'accès aux photos dans les Réglages pour choisir la photo d'un repas."
+  },
+  "channelReminders": "Rappels",
+  "weightChart": "Graphique du poids"
+}

@@ -1,0 +1,16 @@
+{
+  "network_error": "Server nicht erreichbar. Prüfe deine Verbindung.",
+  "unauthorized": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+  "invalid_credentials": "E-Mail oder Passwort falsch.",
+  "rate_limited": "Zu viele Versuche. Bitte versuche es später erneut.",
+  "not_found": "Das konnten wir nicht finden.",
+  "validation_failed": "Bitte prüfe die markierten Felder.",
+  "estimate_unavailable": "Schätzungen sind gerade nicht verfügbar. Gib die Kalorien bitte selbst ein.",
+  "incomplete_profile": "Bitte vervollständige zuerst dein Profil.",
+  "invalid_photo": "Dieses Foto kann nicht verwendet werden. Versuch ein anderes.",
+  "invalid_token": "Dieser Link ist nicht mehr gültig. Bitte fordere einen neuen an.",
+  "not_food": "Das sieht nicht nach Essen aus. Versuch es mit einer Mahlzeit.",
+  "reply_in_progress": "Der Coach beantwortet noch deine letzte Nachricht.",
+  "too_large": "Das sind zu viele Daten auf einmal.",
+  "unknown": "Etwas ist schiefgelaufen"
+}

@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import { api, ApiError, configureClient } from "@/api/client";
 import type { AuthResponse, User } from "@/api/types";
+import { deviceLanguage } from "@/i18n";
 import { deviceTimeZone } from "@/lib/dates";
 import { tokenStorage } from "@/lib/tokenStorage";
 
@@ -57,7 +58,7 @@ export const useAuth = create<AuthState>((set) => {
     },
 
     async signup({ email, password, name }) {
-      const body = { user: { email, password, name: name || undefined, time_zone: deviceTimeZone() } };
+      const body = { user: { email, password, name: name || undefined, time_zone: deviceTimeZone(), locale: deviceLanguage() } };
       await startSession(await api.post<AuthResponse>("/auth/signup", body, false));
     },
 

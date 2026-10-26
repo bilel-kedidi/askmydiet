@@ -1,0 +1,74 @@
+{
+  "activity": {
+    "sedentary": {
+      "title": "Çoğunlukla oturuyorum",
+      "description": "Masa başı iş, çok az egzersiz ya da hiç yok"
+    },
+    "light": {
+      "title": "Hafif aktif",
+      "description": "Haftada 1–3 gün hafif egzersiz veya yürüyüş"
+    },
+    "moderate": {
+      "title": "Orta derecede aktif",
+      "description": "Haftada 3–5 gün egzersiz ya da ayakta geçen bir iş"
+    },
+    "active": {
+      "title": "Çok aktif",
+      "description": "Haftada 6–7 gün yoğun egzersiz"
+    },
+    "very_active": {
+      "title": "Aşırı aktif",
+      "description": "Fiziksel bir iş ve her gün antrenman"
+    }
+  },
+  "goalOption": {
+    "lose": {
+      "title": "Kilo vermek",
+      "description": "Yaktığından biraz az ye, güvenli bir hızda"
+    },
+    "maintain": {
+      "title": "Kilomu korumak",
+      "description": "Yaktığın kadar ye, olduğun yerde kal"
+    },
+    "gain": {
+      "title": "Kilo almak",
+      "description": "Yaktığından biraz fazla ye, yavaş yavaş"
+    }
+  },
+  "verb": {
+    "lose": "ver",
+    "gain": "al",
+    "maintain": "koru"
+  },
+  "maintainFrom": "{{from}} koru",
+  "describeGoal": "{{from}} → {{to}}: {{verb}}",
+  "weeks_one": "{{count}} hafta",
+  "weeks_other": "{{count}} hafta",
+  "aboutMonths_one": "yaklaşık {{count}} ay",
+  "aboutMonths_other": "yaklaşık {{count}} ay",
+  "errors": {
+    "chooseOne": "Birini seç",
+    "ageMin": "Bu planı kullanmak için 18 yaşında veya daha büyük olmalısın",
+    "birthCheck": "Lütfen doğum tarihini kontrol et",
+    "height": "Gerçekçi bir boy gir",
+    "weight": "Gerçekçi bir kilo gir"
+  },
+  "perWeek": "haftada {{weight}}",
+  "left": "Bugün {{limit}} hakkından {{left}} kaldı",
+  "limitReached": "Günlük sınıra ulaşıldı",
+  "features": {
+    "basics": "Kayıt, plan, su, kilo, hatırlatıcılar",
+    "coach": "Yapay zeka koçu mesajları",
+    "estimates": "Fotoğraf ve metinle kalori tahmini",
+    "checkins": "Kişisel koç mesajları",
+    "ads": "Reklamlar",
+    "safety": "Güvenlik desteği (kriz yardımı, güvenli kalori sınırları)"
+  },
+  "included": "Dahil",
+  "upTo": "Günde {{n}} adede kadar",
+  "perDay": "Günde {{n}}",
+  "simpleReminders": "Basit hatırlatıcılar",
+  "writtenForYou": "Senin için yazılır",
+  "someAds": "Biraz reklam",
+  "noAds": "Reklam yok"
+}

@@ -1,0 +1,42 @@
+en:
+  server:
+    goal:
+      warnings:
+        gain_high_bmi: "Your BMI is above the healthy range, so gaining weight isn't recommended. If you want to build muscle, a trainer or doctor can help you plan it safely."
+        gain_low_bmi: "Your BMI is below the healthy range. Gaining weight can help, and it's worth checking in with a doctor or dietitian too."
+        lose_low_bmi: "Your BMI is below the healthy range, so losing weight isn't recommended. Please talk to a doctor or dietitian."
+      options:
+        ideal: "Ideal weight"
+        top_healthy: "Top of healthy range"
+        first_milestone: "First milestone"
+        healthy_weight: "Healthy weight"
+        small_gain: "Small gain"
+        moderate_gain: "Moderate gain"
+        larger_gain: "Larger gain"
+      errors:
+        gain_above: "Your target must be above your current weight."
+        gain_too_high: "That target is above a healthy BMI. Choose %{kg} kg or less."
+        lose_below: "Your target must be below your current weight."
+        lose_too_low: "That target is below a healthy BMI. Choose %{kg} kg or more."
+      caution:
+        gain_fast: "Fast for healthy gain. Without strength training much of it may be fat."
+        floor: "Limited by the minimum safe calories, so you'd lose more slowly than this."
+        fast: "Fast. Harder to stick to; best kept for a short time."
+        large_deficit: "Large daily deficit. You may feel hungry and tired."
+    tools:
+      meal: "Logged %{type}: %{name} (%{kcal} kcal)"
+      workout: "Logged workout: %{type}"
+      workout_duration: " (%{min} min)"
+      workout_skipped: "Marked %{type} as skipped"
+      weight: "Logged weight: %{kg} kg"
+      water: "Logged water: %{ml} ml"
+    meal_types:
+      breakfast: "breakfast"
+      lunch: "lunch"
+      dinner: "dinner"
+      snack: "snack"
+    reminders:
+      meal: "Time to log your meal"
+      workout: "Workout time"
+      weigh_in: "Time to weigh in"
+      water: "Time for a glass of water"

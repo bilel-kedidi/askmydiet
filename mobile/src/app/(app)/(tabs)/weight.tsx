@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 
 import { useDeleteWeighIn, useProfile, useWeighIns } from "@/api/hooks";
@@ -13,6 +14,7 @@ import { LineChart } from "@/ui/LineChart";
 const dayNumber = (iso: string) => Math.round(new Date(`${iso}T00:00:00Z`).getTime() / 86_400_000);
 
 export default function Weight() {
+  const { t: tr } = useTranslation();
   const router = useRouter();
   const weighIns = useWeighIns();
   const profile = useProfile();
@@ -24,21 +26,21 @@ export default function Weight() {
   const points = [...list].reverse().map((w) => ({ x: dayNumber(w.measured_on), y: show(w.weight_kg) }));
 
   const confirmDelete = (w: WeighIn) =>
-    Alert.alert("Delete weigh-in?", `${formatWeight(w.weight_kg, units)} · ${formatDay(w.measured_on)}`, [
-      { text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => del.mutate(w.id) },
+    Alert.alert(tr("screens.weight.deleteTitle"), `${formatWeight(w.weight_kg, units)} · ${formatDay(w.measured_on)}`, [
+      { text: tr("screens.cancel"), style: "cancel" }, { text: tr("screens.delete"), style: "destructive", onPress: () => del.mutate(w.id) },
     ]);
 
   return (
     <Screen>
-      <Button title="Log weight" onPress={() => router.push("/add-weight")} />
+      <Button title={tr("screens.weight.logWeight")} onPress={() => router.push("/add-weight")} />
       <QueryState loading={weighIns.isPending} error={weighIns.error} onRetry={weighIns.refetch} />
       {points.length > 0 ? (
         <Card>
           <LineChart points={points} target={profile.data?.target_weight_kg != null ? show(profile.data.target_weight_kg) : null} />
-          {profile.data?.target_weight_kg ? <Text variant="caption">Dashed line: target {formatWeight(profile.data.target_weight_kg, units)}</Text> : null}
+          {profile.data?.target_weight_kg ? <Text variant="caption">{tr("screens.weight.target", { weight: formatWeight(profile.data.target_weight_kg, units) })}</Text> : null}
         </Card>
       ) : null}
-      {weighIns.data && list.length === 0 ? <Text muted>No weigh-ins yet.</Text> : null}
+      {weighIns.data && list.length === 0 ? <Text muted>{tr("screens.weight.none")}</Text> : null}
       {list.map((w) => (
         <Row key={w.id}>
           <Text onLongPress={() => confirmDelete(w)}>{formatDay(w.measured_on)}</Text>

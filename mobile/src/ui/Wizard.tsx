@@ -3,18 +3,19 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { useState, type ReactNode } from "react";
 import { Image, Platform, Pressable, View, type ImageSourcePropType } from "react-native";
 
+import { t as tr } from "@/i18n";
 import { Card, Text, spacing, useTheme } from "@/ui";
 
 export function StepHeader({ step, total, title, subtitle }: { step: number; total: number; title: string; subtitle?: string }) {
   const t = useTheme();
   return (
     <View style={{ gap: spacing.sm }}>
-      <View style={{ flexDirection: "row", gap: 6 }} accessibilityLabel={`Step ${step} of ${total}`}>
+      <View style={{ flexDirection: "row", gap: 6 }} accessibilityLabel={tr("common.stepOf", { step, total })}>
         {Array.from({ length: total }, (_, i) => (
           <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < step ? t.primary : t.track }} />
         ))}
       </View>
-      <Text variant="caption">Step {step} of {total}</Text>
+      <Text variant="caption">{tr("common.stepOf", { step, total })}</Text>
       <Text variant="title">{title}</Text>
       {subtitle ? <Text muted>{subtitle}</Text> : null}
     </View>

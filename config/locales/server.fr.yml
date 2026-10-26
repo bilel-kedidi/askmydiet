@@ -1,0 +1,42 @@
+fr:
+  server:
+    goal:
+      warnings:
+        gain_high_bmi: "Ton IMC est au-dessus de la plage saine, prendre du poids n'est donc pas recommandé. Si tu veux prendre du muscle, un coach sportif ou un médecin peut t'aider à le faire en sécurité."
+        gain_low_bmi: "Ton IMC est en dessous de la plage saine. Prendre du poids peut aider, et il vaut aussi la peine d'en parler à un médecin ou à un diététicien."
+        lose_low_bmi: "Ton IMC est en dessous de la plage saine, perdre du poids n'est donc pas recommandé. Parles-en à un médecin ou à un diététicien."
+      options:
+        ideal: "Poids idéal"
+        top_healthy: "Haut de la plage saine"
+        first_milestone: "Premier jalon"
+        healthy_weight: "Poids sain"
+        small_gain: "Petite prise"
+        moderate_gain: "Prise modérée"
+        larger_gain: "Prise plus importante"
+      errors:
+        gain_above: "Ton objectif doit être supérieur à ton poids actuel."
+        gain_too_high: "Cet objectif dépasse un IMC sain. Choisis %{kg} kg ou moins."
+        lose_below: "Ton objectif doit être inférieur à ton poids actuel."
+        lose_too_low: "Cet objectif est sous un IMC sain. Choisis %{kg} kg ou plus."
+      caution:
+        gain_fast: "Rapide pour une prise saine. Sans musculation, une grande partie peut être de la graisse."
+        floor: "Limité par le minimum de calories sûr : tu perdrais donc plus lentement que cela."
+        fast: "Rapide. Plus difficile à tenir ; à réserver à une courte période."
+        large_deficit: "Gros déficit quotidien. Tu risques d'avoir faim et d'être fatigué."
+    tools:
+      meal: "Enregistré (%{type}) : %{name} (%{kcal} kcal)"
+      workout: "Séance enregistrée : %{type}"
+      workout_duration: " (%{min} min)"
+      workout_skipped: "%{type} marqué comme ignoré"
+      weight: "Poids enregistré : %{kg} kg"
+      water: "Eau enregistrée : %{ml} ml"
+    meal_types:
+      breakfast: "petit-déjeuner"
+      lunch: "déjeuner"
+      dinner: "dîner"
+      snack: "collation"
+    reminders:
+      meal: "C'est l'heure de noter ton repas"
+      workout: "C'est l'heure de ta séance"
+      weigh_in: "C'est l'heure de te peser"
+      water: "C'est l'heure d'un verre d'eau"

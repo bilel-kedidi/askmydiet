@@ -1,0 +1,40 @@
+{
+  "retry": "Riprova",
+  "couldntLoad": "Impossibile caricare i dati.",
+  "somethingWrong": "Qualcosa è andato storto",
+  "cancelled": "Annullato",
+  "accept": "Accetta",
+  "notNow": "Non ora",
+  "maybeLater": "Forse più tardi",
+  "done": "Fatto",
+  "today": "Oggi",
+  "yesterday": "Ieri",
+  "stepOf": "Passo {{step}} di {{total}}",
+  "days": "Giorni",
+  "everyDay": "Ogni giorno",
+  "weekdays": "Giorni feriali",
+  "weekends": "Fine settimana",
+  "adSpace": "Spazio pubblicitario (segnaposto di sviluppo)",
+  "removeAds": "Rimuovi le pubblicità con Premium",
+  "advertisement": "Pubblicità ({{placement}})",
+  "proposal": {
+    "suggested": "Modifica suggerita",
+    "applied": "✓ Applicata al tuo piano",
+    "dismissed": "Ignorata",
+    "add": "Aggiungi: {{what}}",
+    "change": "Modifica: {{what}}",
+    "planItem": "voce del piano",
+    "removeItem": "Rimuovi una voce del piano",
+    "calorieTarget": "Obiettivo calorico giornaliero → {{calories}} kcal",
+    "at": "alle {{time}}",
+    "everyDay": "ogni giorno",
+    "paused": "in pausa"
+  },
+  "coachTimeout": "Il coach ci sta mettendo troppo. Riprova.",
+  "photo": {
+    "camera": "Consenti l'accesso alla fotocamera nelle Impostazioni per fotografare un pasto.",
+    "library": "Consenti l'accesso alle foto nelle Impostazioni per scegliere la foto di un pasto."
+  },
+  "channelReminders": "Promemoria",
+  "weightChart": "Grafico del peso"
+}

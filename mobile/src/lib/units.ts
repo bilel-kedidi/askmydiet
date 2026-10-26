@@ -1,4 +1,5 @@
 import type { UnitSystem } from "@/api/types";
+import { t } from "@/i18n";
 import { parseNumber } from "@/lib/forms";
 
 // The API stores metric (kg, cm, ml); the app converts for display and input.
@@ -67,4 +68,4 @@ export function waterPresets(u: UnitSystem): { label: string; ml: number }[] {
     : [{ label: "+ 250 ml", ml: 250 }, { label: "+ 500 ml", ml: 500 }];
 }
 
-export const weeklyPaceLabel = (kgPerWeek: number, u: UnitSystem) => `${formatWeight(kgPerWeek, u)} per week`;
+export const weeklyPaceLabel = (kgPerWeek: number, u: UnitSystem) => t("lib.perWeek", { weight: formatWeight(kgPerWeek, u) });

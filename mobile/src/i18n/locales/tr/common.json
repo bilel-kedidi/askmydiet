@@ -1,0 +1,40 @@
+{
+  "retry": "Tekrar dene",
+  "couldntLoad": "Veriler yüklenemedi.",
+  "somethingWrong": "Bir şeyler ters gitti",
+  "cancelled": "İptal edildi",
+  "accept": "Kabul et",
+  "notNow": "Şimdi değil",
+  "maybeLater": "Belki sonra",
+  "done": "Bitti",
+  "today": "Bugün",
+  "yesterday": "Dün",
+  "stepOf": "Adım {{step}} / {{total}}",
+  "days": "Günler",
+  "everyDay": "Her gün",
+  "weekdays": "Hafta içi",
+  "weekends": "Hafta sonu",
+  "adSpace": "Reklam alanı (geliştirme yer tutucusu)",
+  "removeAds": "Premium ile reklamları kaldır",
+  "advertisement": "Reklam ({{placement}})",
+  "proposal": {
+    "suggested": "Önerilen değişiklik",
+    "applied": "✓ Planına uygulandı",
+    "dismissed": "Reddedildi",
+    "add": "Ekle: {{what}}",
+    "change": "Değiştir: {{what}}",
+    "planItem": "plan öğesi",
+    "removeItem": "Bir plan öğesini kaldır",
+    "calorieTarget": "Günlük kalori hedefi → {{calories}} kcal",
+    "at": "saat {{time}}",
+    "everyDay": "her gün",
+    "paused": "duraklatıldı"
+  },
+  "coachTimeout": "Koç çok uzun sürüyor. Lütfen tekrar dene.",
+  "photo": {
+    "camera": "Yemek fotoğrafı çekmek için Ayarlar'dan kamera erişimine izin ver.",
+    "library": "Yemek fotoğrafı seçmek için Ayarlar'dan fotoğraf erişimine izin ver."
+  },
+  "channelReminders": "Hatırlatıcılar",
+  "weightChart": "Kilo grafiği"
+}

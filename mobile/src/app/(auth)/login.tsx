@@ -1,11 +1,13 @@
 import { Link } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { errorMessage } from "@/lib/forms";
 import { useAuth } from "@/stores/auth";
 import { Button, ErrorText, LinkText, Screen, Text, TextField } from "@/ui";
 
 export default function Login() {
+  const { t } = useTranslation();
   const login = useAuth((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,14 +28,14 @@ export default function Login() {
 
   return (
     <Screen>
-      <Text variant="title" style={{ marginTop: 48 }}>Welcome back</Text>
-      <Text muted>Log in to continue your plan.</Text>
-      <TextField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
-      <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" />
+      <Text variant="title" style={{ marginTop: 48 }}>{t("auth.welcomeBack")}</Text>
+      <Text muted>{t("auth.loginIntro")}</Text>
+      <TextField label={t("auth.email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
+      <TextField label={t("auth.password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" />
       <ErrorText>{error}</ErrorText>
-      <Button title="Log in" onPress={submit} loading={busy} disabled={!email || !password} />
-      <Link href="/forgot-password"><LinkText>Forgot password?</LinkText></Link>
-      <Link href="/signup"><LinkText>New here? Create an account</LinkText></Link>
+      <Button title={t("auth.logIn")} onPress={submit} loading={busy} disabled={!email || !password} />
+      <Link href="/forgot-password"><LinkText>{t("auth.forgot")}</LinkText></Link>
+      <Link href="/signup"><LinkText>{t("auth.newHere")}</LinkText></Link>
     </Screen>
   );
 }

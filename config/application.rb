@@ -41,6 +41,11 @@ module CoachDietApi
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Languages the coach, check-ins and server-written texts support (keep in step with User::LOCALES and the app).
+    config.i18n.available_locales = %i[en fr uk de es it tr]
+    config.i18n.default_locale = :en
+    config.i18n.fallbacks = [ :en ]
+
     # Photos are only served through authenticated API endpoints, never through Active Storage's public signed URLs.
     config.active_storage.draw_routes = false
 

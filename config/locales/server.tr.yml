@@ -1,0 +1,42 @@
+tr:
+  server:
+    goal:
+      warnings:
+        gain_high_bmi: "VKİ'n sağlıklı aralığın üstünde, bu yüzden kilo almak önerilmez. Kas yapmak istiyorsan bir antrenör veya doktor bunu güvenle planlamana yardım edebilir."
+        gain_low_bmi: "VKİ'n sağlıklı aralığın altında. Kilo almak yardımcı olabilir, ayrıca bir doktor veya diyetisyenle görüşmekte fayda var."
+        lose_low_bmi: "VKİ'n sağlıklı aralığın altında, bu yüzden kilo vermek önerilmez. Lütfen bir doktor veya diyetisyenle konuş."
+      options:
+        ideal: "İdeal kilo"
+        top_healthy: "Sağlıklı aralığın üst sınırı"
+        first_milestone: "İlk hedef"
+        healthy_weight: "Sağlıklı kilo"
+        small_gain: "Küçük artış"
+        moderate_gain: "Orta artış"
+        larger_gain: "Daha büyük artış"
+      errors:
+        gain_above: "Hedefin şu anki kilonun üzerinde olmalı."
+        gain_too_high: "Bu hedef sağlıklı VKİ'nin üzerinde. %{kg} kg veya daha azını seç."
+        lose_below: "Hedefin şu anki kilonun altında olmalı."
+        lose_too_low: "Bu hedef sağlıklı VKİ'nin altında. %{kg} kg veya daha fazlasını seç."
+      caution:
+        gain_fast: "Sağlıklı kilo alımı için hızlı. Güç antrenmanı olmadan büyük kısmı yağ olabilir."
+        floor: "Güvenli minimum kaloriyle sınırlı, bu yüzden bundan daha yavaş verirsin."
+        fast: "Hızlı. Sürdürmesi daha zor; kısa süre için uygun."
+        large_deficit: "Büyük günlük açık. Aç ve yorgun hissedebilirsin."
+    tools:
+      meal: "Kaydedildi (%{type}): %{name} (%{kcal} kcal)"
+      workout: "Antrenman kaydedildi: %{type}"
+      workout_duration: " (%{min} dk)"
+      workout_skipped: "%{type} atlandı olarak işaretlendi"
+      weight: "Kilo kaydedildi: %{kg} kg"
+      water: "Su kaydedildi: %{ml} ml"
+    meal_types:
+      breakfast: "kahvaltı"
+      lunch: "öğle yemeği"
+      dinner: "akşam yemeği"
+      snack: "ara öğün"
+    reminders:
+      meal: "Öğününü kaydetme zamanı"
+      workout: "Antrenman zamanı"
+      weigh_in: "Tartılma zamanı"
+      water: "Bir bardak su zamanı"

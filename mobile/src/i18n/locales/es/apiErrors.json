@@ -1,0 +1,16 @@
+{
+  "network_error": "No se puede conectar con el servidor. Revisa tu conexión.",
+  "unauthorized": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+  "invalid_credentials": "Correo o contraseña incorrectos.",
+  "rate_limited": "Demasiados intentos. Inténtalo más tarde.",
+  "not_found": "No hemos encontrado eso.",
+  "validation_failed": "Revisa los campos marcados.",
+  "estimate_unavailable": "Las estimaciones no están disponibles ahora. Introduce las calorías tú mismo.",
+  "incomplete_profile": "Primero completa tu perfil.",
+  "invalid_photo": "No se puede usar esa foto. Prueba con otra.",
+  "invalid_token": "Este enlace ya no es válido. Pide uno nuevo.",
+  "not_food": "Eso no parece comida. Inténtalo con una comida.",
+  "reply_in_progress": "El coach todavía está respondiendo a tu último mensaje.",
+  "too_large": "Son demasiados datos de golpe.",
+  "unknown": "Algo salió mal"
+}

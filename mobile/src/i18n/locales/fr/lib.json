@@ -1,0 +1,74 @@
+{
+  "activity": {
+    "sedentary": {
+      "title": "Plutôt assis",
+      "description": "Travail de bureau, peu ou pas d'exercice"
+    },
+    "light": {
+      "title": "Peu actif",
+      "description": "Exercice léger ou marche 1 à 3 jours par semaine"
+    },
+    "moderate": {
+      "title": "Modérément actif",
+      "description": "Exercice 3 à 5 jours par semaine, ou un travail debout"
+    },
+    "active": {
+      "title": "Très actif",
+      "description": "Exercice intense 6 à 7 jours par semaine"
+    },
+    "very_active": {
+      "title": "Extrêmement actif",
+      "description": "Travail physique et entraînement quotidien"
+    }
+  },
+  "goalOption": {
+    "lose": {
+      "title": "Perdre du poids",
+      "description": "Manger un peu moins que ce que tu dépenses, à un rythme sûr"
+    },
+    "maintain": {
+      "title": "Maintenir mon poids",
+      "description": "Manger ce que tu dépenses, pour rester où tu en es"
+    },
+    "gain": {
+      "title": "Prendre du poids",
+      "description": "Manger un peu plus que ce que tu dépenses, lentement"
+    }
+  },
+  "verb": {
+    "lose": "Perdre",
+    "gain": "Prendre",
+    "maintain": "Maintenir"
+  },
+  "maintainFrom": "Maintenir {{from}}",
+  "describeGoal": "{{verb}} {{from}} → {{to}}",
+  "weeks_one": "{{count}} semaine",
+  "weeks_other": "{{count}} semaines",
+  "aboutMonths_one": "environ {{count}} mois",
+  "aboutMonths_other": "environ {{count}} mois",
+  "errors": {
+    "chooseOne": "Choisis une option",
+    "ageMin": "Tu dois avoir 18 ans ou plus pour utiliser ce plan",
+    "birthCheck": "Vérifie ta date de naissance",
+    "height": "Saisis une taille réaliste",
+    "weight": "Saisis un poids réaliste"
+  },
+  "perWeek": "{{weight}} par semaine",
+  "left": "{{left}} sur {{limit}} restants aujourd'hui",
+  "limitReached": "Limite quotidienne atteinte",
+  "features": {
+    "basics": "Suivi, plan, eau, poids, rappels",
+    "coach": "Messages avec le coach IA",
+    "estimates": "Estimations de calories par photo ou texte",
+    "checkins": "Messages de suivi personnalisés du coach",
+    "ads": "Publicités",
+    "safety": "Aide à la sécurité (aide en cas de crise, limites caloriques sûres)"
+  },
+  "included": "Inclus",
+  "upTo": "Jusqu'à {{n}} par jour",
+  "perDay": "{{n}} par jour",
+  "simpleReminders": "Rappels simples",
+  "writtenForYou": "Écrits pour toi",
+  "someAds": "Quelques pubs",
+  "noAds": "Sans pub"
+}

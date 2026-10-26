@@ -94,10 +94,10 @@ class GoalPlanner
 
   def warnings
     if @goal_type == "gain"
-      return [ "Your BMI is above the healthy range, so gaining weight isn't recommended. If you want to build muscle, a trainer or doctor can help you plan it safely." ] if bmi >= 25
-      return [ "Your BMI is below the healthy range. Gaining weight can help, and it's worth checking in with a doctor or dietitian too." ] if bmi < HEALTHY_RANGE.min
+      return [ I18n.t("server.goal.warnings.gain_high_bmi") ] if bmi >= 25
+      return [ I18n.t("server.goal.warnings.gain_low_bmi") ] if bmi < HEALTHY_RANGE.min
     elsif bmi < HEALTHY_RANGE.min
-      return [ "Your BMI is below the healthy range, so losing weight isn't recommended. Please talk to a doctor or dietitian." ]
+      return [ I18n.t("server.goal.warnings.lose_low_bmi") ]
     end
     []
   end
@@ -136,14 +136,14 @@ class GoalPlanner
   def loss_candidates(suggested)
     return [] if bmi < HEALTHY_RANGE.min
 
-    [ [ "Ideal weight", half_kg(weight_for_bmi(HEALTHY_BMI)) ], [ "Top of healthy range", top_healthy_kg ], [ "First milestone", suggested ] ]
+    [ [ I18n.t("server.goal.options.ideal"), half_kg(weight_for_bmi(HEALTHY_BMI)) ], [ I18n.t("server.goal.options.top_healthy"), top_healthy_kg ], [ I18n.t("server.goal.options.first_milestone"), suggested ] ]
   end
 
   def gain_candidates
     return [] if bmi >= 25
 
-    healthy = bmi < HEALTHY_RANGE.min ? [ [ "Healthy weight", half_kg(weight_for_bmi(20.0)) ] ] : []
-    healthy + [ [ "Small gain", half_kg(@weight_kg + 2) ], [ "Moderate gain", half_kg(@weight_kg * 1.05) ], [ "Larger gain", half_kg(@weight_kg * 1.10) ] ]
+    healthy = bmi < HEALTHY_RANGE.min ? [ [ I18n.t("server.goal.options.healthy_weight"), half_kg(weight_for_bmi(20.0)) ] ] : []
+    healthy + [ [ I18n.t("server.goal.options.small_gain"), half_kg(@weight_kg + 2) ], [ I18n.t("server.goal.options.moderate_gain"), half_kg(@weight_kg * 1.05) ], [ I18n.t("server.goal.options.larger_gain"), half_kg(@weight_kg * 1.10) ] ]
   end
 
   def valid_option?(kg)
@@ -152,13 +152,13 @@ class GoalPlanner
 
   def target_error_for(target)
     if @goal_type == "gain"
-      return "Your target must be above your current weight." unless target > @weight_kg
-      return "That target is above a healthy BMI. Choose #{top_healthy_kg} kg or less." if target / (height_m**2) > Profile::MAX_TARGET_BMI
+      return I18n.t("server.goal.errors.gain_above") unless target > @weight_kg
+      return I18n.t("server.goal.errors.gain_too_high", kg: top_healthy_kg) if target / (height_m**2) > Profile::MAX_TARGET_BMI
 
       nil
     else
-      return "Your target must be below your current weight." unless target < @weight_kg
-      return "That target is below a healthy BMI. Choose #{min_healthy_kg} kg or more." if target / (height_m**2) < HEALTHY_RANGE.min
+      return I18n.t("server.goal.errors.lose_below") unless target < @weight_kg
+      return I18n.t("server.goal.errors.lose_too_low", kg: min_healthy_kg) if target / (height_m**2) < HEALTHY_RANGE.min
 
       nil
     end
@@ -195,11 +195,11 @@ class GoalPlanner
   def caution_for(pace, result)
     case @goal_type
     when "gain"
-      "Fast for healthy gain. Without strength training much of it may be fat." if pace >= 0.5
+      I18n.t("server.goal.caution.gain_fast") if pace >= 0.5
     when "lose"
-      if result.floor_applied then "Limited by the minimum safe calories, so you'd lose more slowly than this."
-      elsif pace >= 1.0 then "Fast. Harder to stick to; best kept for a short time."
-      elsif result.daily_deficit > result.tdee * LARGE_DEFICIT_SHARE then "Large daily deficit. You may feel hungry and tired."
+      if result.floor_applied then I18n.t("server.goal.caution.floor")
+      elsif pace >= 1.0 then I18n.t("server.goal.caution.fast")
+      elsif result.daily_deficit > result.tdee * LARGE_DEFICIT_SHARE then I18n.t("server.goal.caution.large_deficit")
       end
     end
   end

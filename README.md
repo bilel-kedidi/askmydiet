@@ -225,6 +225,26 @@ the premium margin per subscriber and how many free users one subscriber can car
 and have not been quality-tested with real calls: compare a few conversations and photos before launch, and flip
 `FREE_COACH_MODEL` / `FREE_MEAL_ESTIMATE_MODEL` to Sonnet if Haiku isn't good enough.
 
+## Languages
+
+English, French, Ukrainian, German, Spanish, Italian and Turkish (`User::LOCALES`), detected automatically.
+
+- **App:** the UI language is the phone's (`mobile/src/i18n`, one folder per language under `locales/`; `en` is the source and a
+  test fails if another language lacks a key or changes a `{{placeholder}}`). Add a language by copying `en/`, adding it to
+  `LANGUAGES` in `src/i18n/index.ts` and to `User::LOCALES`. At signup (and whenever it changes) the app sends the device
+  language, stored as `users.locale`; the API client also sends `Accept-Language`.
+- **Coach:** replies in the language of the user's latest message; the preferred language (`users.locale`) is in the context for
+  when it can't tell. The crisis reply, fallback reply and check-in fallbacks are translated (`Coach::Texts`).
+- **Safety:** `Coach::SafetyScreen` has crisis and disordered-eating patterns for every supported language (`match` also returns
+  the language, so the crisis reply comes in the right one). The model's `flag_wellbeing_concern` tool covers other languages
+  and subtler cases. **Have a native speaker review the patterns and the crisis texts before launch**: they are the most
+  important strings in the app, and the helplines named (France 3114, Germany Telefonseelsorge, Spain 024) should be checked
+  against current listings.
+- **Server texts** (goal advice, coach tool summaries, reminder notifications) are in `config/locales/server.<lang>.yml` and follow
+  the signed-in user's language; validation messages come from `rails-i18n`. Error codes from the API are translated in the app
+  (`apiErrors`), so server error messages themselves stay English.
+- **Estimates:** the meal estimator is asked to name items in the user's language.
+
 ## Production exposure
 
 Serving at `https://coach.rendevum.com` (TLS terminated by the reverse proxy; `force_ssl` and `assume_ssl` are on).

@@ -1,4 +1,5 @@
 import type { Subscription } from "@/api/types";
+import { t } from "@/i18n";
 
 export type Meter = { used: number; limit: number; left: number; reached: boolean };
 
@@ -15,13 +16,17 @@ export function estimateMeter(s: Subscription): Meter {
 }
 
 /** "3 of 5 left today" style text. */
-export const leftToday = (m: Meter) => (m.reached ? "Daily limit reached" : `${m.left} of ${m.limit} left today`);
+export const leftToday = (m: Meter) => (m.reached ? t("lib.limitReached") : t("lib.left", { left: m.left, limit: m.limit }));
 
-export const FEATURES: { title: string; free: string; premium: (s: Subscription["premium_limits"]) => string }[] = [
-  { title: "Logging, plan, water, weight, reminders", free: "Included", premium: () => "Included" },
-  { title: "AI coach messages", free: "", premium: (l) => `Up to ${l.coach_messages_per_day} a day` },
-  { title: "Photo and text calorie estimates", free: "", premium: (l) => `Up to ${l.estimates_per_day} a day` },
-  { title: "Personalised coach check-ins", free: "Simple reminders", premium: (l) => (l.ai_checkins ? "Written for you" : "Simple reminders") },
-  { title: "Ads", free: "Some ads", premium: () => "No ads" },
-  { title: "Safety support (crisis help, safe calorie limits)", free: "Included", premium: () => "Included" },
-];
+/** One row per feature of the paywall comparison, already worded for the current language. */
+export function featureRows(s: Subscription): { title: string; free: string; premium: string }[] {
+  const l = s.premium_limits;
+  return [
+    { title: t("lib.features.basics"), free: t("lib.included"), premium: t("lib.included") },
+    { title: t("lib.features.coach"), free: t("lib.perDay", { n: s.limits.coach_messages_per_day }), premium: t("lib.upTo", { n: l.coach_messages_per_day }) },
+    { title: t("lib.features.estimates"), free: t("lib.perDay", { n: s.limits.estimates_per_day }), premium: t("lib.upTo", { n: l.estimates_per_day }) },
+    { title: t("lib.features.checkins"), free: t("lib.simpleReminders"), premium: l.ai_checkins ? t("lib.writtenForYou") : t("lib.simpleReminders") },
+    { title: t("lib.features.ads"), free: t("lib.someAds"), premium: t("lib.noAds") },
+    { title: t("lib.features.safety"), free: t("lib.included"), premium: t("lib.included") },
+  ];
+}

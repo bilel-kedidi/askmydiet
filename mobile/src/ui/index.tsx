@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Children, type ReactNode } from "react";
 import {
   ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
@@ -167,9 +168,9 @@ export function QueryState({ loading, error, onRetry }: { loading?: boolean; err
   if (loading) return <ActivityIndicator style={{ marginVertical: spacing.xl }} />;
   if (error) return (
     <Card>
-      <Text>Couldn't load data.</Text>
+      <Text>{t("common.couldntLoad")}</Text>
       <Text variant="caption">{error.message}</Text>
-      {onRetry ? <Button title="Retry" variant="secondary" onPress={onRetry} /> : null}
+      {onRetry ? <Button title={t("common.retry")} variant="secondary" onPress={onRetry} /> : null}
     </Card>
   );
   return null;

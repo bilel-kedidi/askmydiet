@@ -1,0 +1,16 @@
+{
+  "network_error": "Sunucuya ulaşılamıyor. Bağlantını kontrol et.",
+  "unauthorized": "Oturumun sona erdi. Lütfen tekrar giriş yap.",
+  "invalid_credentials": "E-posta veya şifre hatalı.",
+  "rate_limited": "Çok fazla deneme. Lütfen daha sonra tekrar dene.",
+  "not_found": "Aradığını bulamadık.",
+  "validation_failed": "Lütfen işaretli alanları kontrol et.",
+  "estimate_unavailable": "Tahminler şu anda kullanılamıyor. Kaloriyi kendin gir.",
+  "incomplete_profile": "Önce profilini tamamla.",
+  "invalid_photo": "Bu fotoğraf kullanılamıyor. Başka birini dene.",
+  "invalid_token": "Bu bağlantı artık geçerli değil. Yeni bir tane iste.",
+  "not_food": "Bu yiyeceğe benzemiyor. Bir öğünle tekrar dene.",
+  "reply_in_progress": "Koç hâlâ son mesajına cevap veriyor.",
+  "too_large": "Bir seferde çok fazla veri.",
+  "unknown": "Bir şeyler ters gitti"
+}

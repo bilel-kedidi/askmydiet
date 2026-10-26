@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
@@ -18,7 +19,7 @@ export async function registerForPush(): Promise<string | null> {
   if (!Device.isDevice) return null;
 
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", { name: "Reminders", importance: Notifications.AndroidImportance.DEFAULT });
+    await Notifications.setNotificationChannelAsync("default", { name: t("common.channelReminders"), importance: Notifications.AndroidImportance.DEFAULT });
   }
 
   let { status } = await Notifications.getPermissionsAsync();

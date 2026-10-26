@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { Platform } from "react-native";
 
@@ -38,6 +39,6 @@ export function getHealthProvider(): HealthProvider | null {
 
 /** Why there is no provider, for the connect screen. */
 export function healthUnavailableReason(): string {
-  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return "Health sync needs the full app build; it isn't available in Expo Go.";
-  return "Health sync isn't available on this device.";
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return t("health.expoGo");
+  return t("health.unavailableDevice");
 }

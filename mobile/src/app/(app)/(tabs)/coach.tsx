@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 
 import { pollCoachReply, sendCoachMessage } from "@/api/coach";
@@ -26,6 +27,7 @@ function Bubble({ role, children }: { role: "user" | "assistant"; children: Reac
 
 export default function Coach() {
   const t = useTheme();
+  const { t: tr } = useTranslation();
   const qc = useQueryClient();
   const convo = useCoachConversation();
   const decide = useDecideProposal();
@@ -52,7 +54,7 @@ export default function Coach() {
           signal: abort.current.signal,
           onUpdate: (m) => setPending((p) => p && { ...p, assistant: m.content, tools: m.tool_events }),
         });
-        if (final.status === "failed") setError("The coach couldn't answer. Please try sending it again.");
+        if (final.status === "failed") setError(tr("forms.coach.couldntAnswer"));
       } catch (e) {
         if (!(e instanceof ApiError && e.code === "aborted")) setError(errorMessage(e));
       } finally {
@@ -61,7 +63,7 @@ export default function Coach() {
         setPending(null);
       }
     },
-    [qc],
+    [qc, tr],
   );
 
   // Coming back to the tab (or reopening the app) while the coach is still answering: pick the reply up again.
@@ -91,8 +93,8 @@ export default function Coach() {
       setInput(text);
       setPending(null);
       setUpgrade(e instanceof ApiError && e.upgradeRequired);
-      if (e instanceof ApiError && e.code === "rate_limited") setError("You've reached today's coach limit.");
-      else if (e instanceof ApiError && e.code === "reply_in_progress") setError("The coach is still answering your last message.");
+      if (e instanceof ApiError && e.code === "rate_limited") setError(tr("forms.coach.dailyLimit"));
+      else if (e instanceof ApiError && e.code === "reply_in_progress") setError(tr("apiErrors.reply_in_progress"));
       else setError(errorMessage(e));
     }
   };
@@ -101,7 +103,7 @@ export default function Coach() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
       {convo.data?.safety_mode ? (
         <View style={{ padding: spacing.md, backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border }}>
-          <Text variant="caption">I'm keeping things gentle for now: no numbers or plans. If you're struggling, talking to a doctor or an eating-disorder support service can really help.</Text>
+          <Text variant="caption">{tr("forms.coach.gentle")}</Text>
         </View>
       ) : null}
 
@@ -113,7 +115,7 @@ export default function Coach() {
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
             {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : null}
-            {upgrade ? <Button title="See Premium for more messages" variant="secondary" onPress={() => router.push("/paywall")} /> : null}
+            {upgrade ? <Button title={tr("forms.coach.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} /> : null}
             {pending ? (
               <>
                 {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
@@ -128,7 +130,7 @@ export default function Coach() {
             {convo.isPending ? <QueryState loading /> : null}
             {convo.data && !pending ? (
               <Text muted style={{ textAlign: "center", marginVertical: 40, transform: [{ scaleY: -1 }] }}>
-                Say hi! Tell me what you ate, how training went, or ask for help adjusting your plan.
+                {tr("forms.coach.empty")}
               </Text>
             ) : null}
           </>
@@ -140,7 +142,7 @@ export default function Coach() {
             ))}
             {item.tool_events.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
             {item.status === "failed" && !item.content ? (
-              <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>The coach couldn't answer that one. Try sending it again.</Text>
+              <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
             ) : (
               <Bubble role={item.role}>
                 <Text style={item.role === "user" ? { color: t.onPrimary } : undefined}>{item.content}</Text>
@@ -152,17 +154,17 @@ export default function Coach() {
 
       <View style={{ flexDirection: "row", gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.card, alignItems: "flex-end" }}>
         <TextInput
-          accessibilityLabel="Message"
+          accessibilityLabel={tr("forms.coach.message")}
           value={input}
           onChangeText={setInput}
-          placeholder="Message your coach"
+          placeholder={tr("forms.coach.placeholder")}
           placeholderTextColor={t.muted}
           multiline
           maxLength={2000}
           style={{ flex: 1, maxHeight: 120, color: t.text, backgroundColor: t.bg, borderColor: t.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 }}
         />
         <View style={{ width: 80 }}>
-          <Button title="Send" onPress={send} disabled={!input.trim() || !!pending} />
+          <Button title={tr("forms.coach.send")} onPress={send} disabled={!input.trim() || !!pending} />
         </View>
       </View>
     </KeyboardAvoidingView>

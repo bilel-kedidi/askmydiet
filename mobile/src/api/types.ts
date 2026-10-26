@@ -11,6 +11,7 @@ export type User = {
   email: string;
   name: string | null;
   time_zone: string;
+  locale: string;
   unit_system: UnitSystem;
   coach_checkins_enabled: boolean;
   email_confirmed: boolean;

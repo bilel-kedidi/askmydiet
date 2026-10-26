@@ -16,7 +16,7 @@ class CoachReplyJob < ApplicationJob
     placeholder = conversation.messages.find_by(id: assistant_message_id, role: "assistant")
     return unless user_message && placeholder&.streaming? # already handled, deleted, or timed out
 
-    stream_reply(conversation, user_message, placeholder, llm)
+    I18n.with_locale(conversation.user.locale) { stream_reply(conversation, user_message, placeholder, llm) }
   rescue StandardError => e
     Rails.logger.error("Coach reply failed: #{e.class}: #{e.message}")
     placeholder&.update_columns(status: "failed", error_code: "coach_unavailable", updated_at: Time.current)

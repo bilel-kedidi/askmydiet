@@ -1,0 +1,11 @@
+import common from "./common.json";
+import apiErrors from "./apiErrors.json";
+import auth from "./auth.json";
+import extras from "./extras.json";
+import fields from "./fields.json";
+import forms from "./forms.json";
+import lib from "./lib.json";
+import onboarding from "./onboarding.json";
+import screens from "./screens.json";
+
+export default { common, lib, auth, apiErrors, fields, onboarding, screens, forms, ...extras };

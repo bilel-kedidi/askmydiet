@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/client";
 import { errorMessage } from "@/lib/forms";
@@ -10,6 +11,7 @@ import { Button, Centered, Text } from "@/ui";
 
 // Opened by the deep link coachdiet://confirm-email?token=... (works signed in or out).
 export default function ConfirmEmail() {
+  const { t } = useTranslation();
   const { token } = useLocalSearchParams<{ token?: string }>();
   const router = useRouter();
   const signedIn = useAuth(selectIsSignedIn);
@@ -20,7 +22,7 @@ export default function ConfirmEmail() {
   useEffect(() => {
     if (!token) {
       setState("error");
-      setMessage("This link is missing its token. Ask for a new confirmation email.");
+      setMessage(t("auth.confirmMissingToken"));
       return;
     }
     api.patch("/auth/email_confirmation", { token }, false)
@@ -32,16 +34,16 @@ export default function ConfirmEmail() {
         setState("error");
         setMessage(errorMessage(e));
       });
-  }, [token, signedIn, refreshUser]);
+  }, [token, signedIn, refreshUser, t]);
 
   return (
     <Centered>
-      {state === "working" ? <Text muted>Confirming your email…</Text> : null}
-      {state === "done" ? <Text variant="heading">Email confirmed ✓</Text> : null}
+      {state === "working" ? <Text muted>{t("auth.confirming")}</Text> : null}
+      {state === "done" ? <Text variant="heading">{t("auth.confirmed")}</Text> : null}
       {state === "error" ? <Text style={{ textAlign: "center" }}>{message}</Text> : null}
       {state !== "working" ? (
         <View style={{ alignSelf: "stretch" }}>
-          <Button title="Continue" onPress={() => router.replace(signedIn ? "/" : "/login")} />
+          <Button title={t("auth.continue")} onPress={() => router.replace(signedIn ? "/" : "/login")} />
         </View>
       ) : null}
     </Centered>

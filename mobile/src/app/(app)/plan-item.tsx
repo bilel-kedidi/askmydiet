@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 
 import { useCreatePlanItem, useDeletePlanItem, usePlanItems, useUpdatePlanItem } from "@/api/hooks";
@@ -7,9 +8,9 @@ import type { PlanKind } from "@/api/types";
 import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
 import { Button, ErrorText, Screen, Segmented, Text, TextField } from "@/ui";
 import { DayPicker } from "@/ui/DayPicker";
-import { DAY_LABELS } from "./plan";
 
 export default function PlanItemForm() {
+  const { t: tr } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const items = usePlanItems();
@@ -29,7 +30,7 @@ export default function PlanItemForm() {
   const mutation = id ? update : create;
   const fe = fieldErrors(mutation.error);
 
-  if (id && items.isPending) return <Screen><Text muted>Loading…</Text></Screen>;
+  if (id && items.isPending) return <Screen><Text muted>{tr("forms.loading")}</Text></Screen>;
 
   const submit = () => {
     const fields = {
@@ -43,24 +44,24 @@ export default function PlanItemForm() {
   };
 
   const confirmDelete = () =>
-    Alert.alert("Delete plan item?", "Past logs are kept.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => del.mutate(id!, { onSuccess: () => router.back() }) },
+    Alert.alert(tr("forms.planItem.deleteTitle"), tr("forms.planItem.deleteBody"), [
+      { text: tr("screens.cancel"), style: "cancel" },
+      { text: tr("screens.delete"), style: "destructive", onPress: () => del.mutate(id!, { onSuccess: () => router.back() }) },
     ]);
 
   return (
     <Screen>
-      <Segmented<PlanKind> value={kind} onChange={setKind} options={[{ value: "meal", label: "Meal" }, { value: "workout", label: "Workout" }]} />
-      <TextField label="Title" value={title} onChangeText={setTitle} autoCapitalize="sentences" error={fe.title} />
-      <TextField label="Time (HH:MM)" value={time} onChangeText={setTime} placeholder="12:30" keyboardType="numbers-and-punctuation" error={fe.time_of_day} />
+      <Segmented<PlanKind> value={kind} onChange={setKind} options={[{ value: "meal", label: tr("forms.plan.meal") }, { value: "workout", label: tr("forms.plan.workout") }]} />
+      <TextField label={tr("forms.planItem.title")} value={title} onChangeText={setTitle} autoCapitalize="sentences" error={fe.title} />
+      <TextField label={tr("forms.planItem.time")} value={time} onChangeText={setTime} placeholder="12:30" keyboardType="numbers-and-punctuation" error={fe.time_of_day} />
       <DayPicker value={days} onChange={setDays} error={fe.days_of_week} />
       {kind === "meal"
-        ? <TextField label="Target calories (optional)" value={calories} onChangeText={setCalories} keyboardType="number-pad" error={fe.target_calories} />
-        : <TextField label="Target duration, min (optional)" value={duration} onChangeText={setDuration} keyboardType="number-pad" error={fe.target_duration_min} />}
-      {id ? <Segmented<string> value={active ? "on" : "off"} onChange={(v) => setActive(v === "on")} options={[{ value: "on", label: "Active" }, { value: "off", label: "Paused" }]} /> : null}
+        ? <TextField label={tr("forms.planItem.targetCalories")} value={calories} onChangeText={setCalories} keyboardType="number-pad" error={fe.target_calories} />
+        : <TextField label={tr("forms.planItem.targetDuration")} value={duration} onChangeText={setDuration} keyboardType="number-pad" error={fe.target_duration_min} />}
+      {id ? <Segmented<string> value={active ? "on" : "off"} onChange={(v) => setActive(v === "on")} options={[{ value: "on", label: tr("forms.planItem.active") }, { value: "off", label: tr("forms.planItem.pausedLabel") }]} /> : null}
       {mutation.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(mutation.error)}</ErrorText> : null}
-      <Button title="Save" onPress={submit} loading={mutation.isPending} disabled={!title.trim() || days.length === 0} />
-      {id ? <Button title="Delete" variant="danger" onPress={confirmDelete} /> : null}
+      <Button title={tr("forms.save")} onPress={submit} loading={mutation.isPending} disabled={!title.trim() || days.length === 0} />
+      {id ? <Button title={tr("forms.delete")} variant="danger" onPress={confirmDelete} /> : null}
     </Screen>
   );
 }

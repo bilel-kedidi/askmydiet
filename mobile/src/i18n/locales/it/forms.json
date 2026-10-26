@@ -1,0 +1,90 @@
+{
+  "save": "Salva",
+  "delete": "Elimina",
+  "edit": "Modifica",
+  "loading": "Caricamento…",
+  "tryAgain": "Riprova",
+  "coach": {
+    "couldntAnswer": "Il coach non ha potuto rispondere. Prova a inviarlo di nuovo.",
+    "dailyLimit": "Hai raggiunto il limite di messaggi al coach di oggi.",
+    "gentle": "Per ora vado con delicatezza: niente numeri né piani. Se stai attraversando un momento difficile, parlarne con un medico o con un servizio di supporto per i disturbi alimentari può davvero aiutare.",
+    "seePremium": "Scopri Premium per più messaggi",
+    "empty": "Ciao! Raccontami cosa hai mangiato, com'è andato l'allenamento o chiedi aiuto per modificare il piano.",
+    "failedItem": "Il coach non ha potuto rispondere a questo. Prova a inviarlo di nuovo.",
+    "message": "Messaggio",
+    "placeholder": "Scrivi al tuo coach",
+    "send": "Invia"
+  },
+  "addMeal": {
+    "photo": "Foto",
+    "describe": "Descrivi",
+    "manual": "Manuale",
+    "photoFail": "Impossibile aprire la foto. Riprova.",
+    "estimateLimit": "Hai raggiunto il limite di stime di oggi. Puoi inserire tu le calorie.",
+    "mealPhoto": "Foto del pasto",
+    "takeOrChoose": "Scatta o scegli una foto del tuo pasto. Stimeremo le calorie e potrai correggerle prima di salvare.",
+    "takePhoto": "Scatta una foto",
+    "choosePhoto": "Scegli una foto",
+    "anythingToAdd": "Vuoi aggiungere qualcosa? (facoltativo)",
+    "addPlaceholder": "es. porzione abbondante, con olio d'oliva",
+    "whatDidYouEat": "Cosa hai mangiato?",
+    "describePlaceholder": "es. due uova, pane tostato con burro e un caffè con latte",
+    "estimating": "Stima delle calorie…",
+    "estimateCalories": "Stima le calorie",
+    "estimateHeader": "Stima · affidabilità {{level}}",
+    "confidence": {
+      "low": "bassa",
+      "medium": "media",
+      "high": "alta"
+    },
+    "seePremium": "Scopri Premium per più stime",
+    "meal": "Pasto",
+    "calories": "Calorie (kcal)",
+    "saveMeal": "Salva il pasto",
+    "estimateNote": "Questa è una stima. Cambia i numeri qui sotto se ne sai di più."
+  },
+  "addWeight": {
+    "weight": "Peso ({{unit}})",
+    "already": "Hai già registrato una pesata oggi. Tienila premuta nella scheda Peso per eliminarla prima.",
+    "save": "Salva la pesata"
+  },
+  "addWorkout": {
+    "run": "Corsa",
+    "walk": "Camminata",
+    "strength": "Forza",
+    "cycling": "Ciclismo",
+    "yoga": "Yoga",
+    "workout": "Allenamento",
+    "duration": "Durata (min)",
+    "save": "Salva l'allenamento"
+  },
+  "plan": {
+    "intro": "Il tuo piano si ripete ogni settimana. Le voci compaiono in Oggi nei giorni scelti.",
+    "addItem": "Aggiungi voce",
+    "meal": "Pasto",
+    "workout": "Allenamento",
+    "paused": "in pausa",
+    "min": "{{n}} min"
+  },
+  "planItem": {
+    "deleteTitle": "Eliminare la voce del piano?",
+    "deleteBody": "I registri passati vengono conservati.",
+    "title": "Titolo",
+    "time": "Ora (HH:MM)",
+    "targetCalories": "Calorie obiettivo (facoltativo)",
+    "targetDuration": "Durata obiettivo, min (facoltativo)",
+    "active": "Attivo",
+    "pausedLabel": "In pausa"
+  },
+  "reminders": {
+    "intro": "Notifiche push inviate a questi orari (fuso orario del telefono). Richiede notifiche consentite su un dispositivo reale.",
+    "add": "Aggiungi promemoria",
+    "meal": "Pasto",
+    "workout": "Allenamento",
+    "weigh_in": "Pesata",
+    "water": "Acqua",
+    "enabled": "{{title}} attivato",
+    "deleteTitle": "Eliminare il promemoria?",
+    "message": "Messaggio (facoltativo)"
+  }
+}

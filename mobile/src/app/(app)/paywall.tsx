@@ -1,13 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, Linking, Platform } from "react-native";
 
 import { api } from "@/api/client";
 import { useSubscription } from "@/api/hooks";
 import type { Subscription } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
-import { coachMeter, estimateMeter, FEATURES, leftToday } from "@/lib/plan";
+import { coachMeter, estimateMeter, featureRows, leftToday } from "@/lib/plan";
 import { buy, loadPlans, PurchaseCancelled, purchasesAvailable, restore, type Plan } from "@/purchases";
 import { Button, Card, ErrorText, QueryState, Row, Screen, Text } from "@/ui";
 
@@ -25,6 +26,7 @@ async function waitForPremium(): Promise<boolean> {
 }
 
 export default function Paywall() {
+  const { t: tr } = useTranslation();
   const router = useRouter();
   const qc = useQueryClient();
   const sub = useSubscription();
@@ -40,8 +42,8 @@ export default function Paywall() {
 
   const finish = async (ok: boolean) => {
     await qc.invalidateQueries();
-    if (ok) Alert.alert("Welcome to Premium", "Your plan is active.");
-    else Alert.alert("Almost there", "Your purchase went through but is still being confirmed. It will show up in a minute; if not, tap Restore purchases.");
+    if (ok) Alert.alert(tr("paywall.welcome"), tr("paywall.active"));
+    else Alert.alert(tr("paywall.almost"), tr("paywall.stillConfirming"));
   };
 
   const purchase = async (plan: Plan) => {
@@ -62,7 +64,7 @@ export default function Paywall() {
     setBusy("restore");
     try {
       const found = await restore();
-      if (!found) Alert.alert("Nothing to restore", "We couldn't find an active subscription for this store account.");
+      if (!found) Alert.alert(tr("paywall.nothingToRestore"), tr("paywall.nothingToRestoreBody"));
       else await finish(await waitForPremium());
     } catch (e) {
       setError(errorMessage(e));
@@ -76,29 +78,29 @@ export default function Paywall() {
       footer={
         s?.premium ? (
           <>
-            <Button title="Manage subscription" variant="secondary" onPress={() => void Linking.openURL(MANAGE_URL)} />
-            <Button title="Done" onPress={() => router.back()} />
+            <Button title={tr("paywall.manage")} variant="secondary" onPress={() => void Linking.openURL(MANAGE_URL)} />
+            <Button title={tr("common.done")} onPress={() => router.back()} />
           </>
         ) : (
           <>
             {(plans ?? []).map((p, i) => (
               <Button
                 key={p.id}
-                title={`${p.trial ? `${p.trial}, then ` : ""}${p.price} / ${p.period}`}
+                title={p.trial ? tr("paywall.priceTrial", { trial: p.trial, price: p.price, period: p.period }) : tr("paywall.price", { price: p.price, period: p.period })}
                 variant={i === 0 ? "primary" : "secondary"}
                 loading={busy === p.id}
                 disabled={busy !== null}
                 onPress={() => void purchase(p)}
               />
             ))}
-            {plans && plans.length > 0 ? <Button title="Restore purchases" variant="secondary" loading={busy === "restore"} disabled={busy !== null} onPress={() => void doRestore()} /> : null}
-            <Button title="Maybe later" variant="secondary" onPress={() => router.back()} />
+            {plans && plans.length > 0 ? <Button title={tr("paywall.restore")} variant="secondary" loading={busy === "restore"} disabled={busy !== null} onPress={() => void doRestore()} /> : null}
+            <Button title={tr("common.maybeLater")} variant="secondary" onPress={() => router.back()} />
           </>
         )
       }
     >
-      <Text variant="title">{s?.premium ? "You're on Premium" : "Go further with Premium"}</Text>
-      <Text muted>Free keeps the basics. Premium adds the AI that does the work for you.</Text>
+      <Text variant="title">{s?.premium ? tr("paywall.onPremium") : tr("paywall.goPremium")}</Text>
+      <Text muted>{tr("paywall.intro")}</Text>
       <QueryState loading={sub.isPending} error={sub.error} onRetry={sub.refetch} />
       <ErrorText>{error}</ErrorText>
 
@@ -106,26 +108,24 @@ export default function Paywall() {
         <>
           {!s.premium ? (
             <Card>
-              <Text variant="caption">Your plan today (Free)</Text>
-              <Text>Coach messages: {leftToday(coachMeter(s))}</Text>
-              <Text>Calorie estimates: {leftToday(estimateMeter(s))}</Text>
+              <Text variant="caption">{tr("paywall.yourPlan")}</Text>
+              <Text>{tr("paywall.coachMessages", { left: leftToday(coachMeter(s)) })}</Text>
+              <Text>{tr("paywall.estimates", { left: leftToday(estimateMeter(s)) })}</Text>
             </Card>
           ) : null}
 
-          {FEATURES.map((f) => (
+          {featureRows(s).map((f) => (
             <Card key={f.title}>
               <Text variant="heading">{f.title}</Text>
               <Row>
-                <Text variant="caption">Free: {f.free || (f.title.includes("coach") ? `${s.limits.coach_messages_per_day} a day` : `${s.limits.estimates_per_day} a day`)}</Text>
-                <Text style={{ fontWeight: "600" }}>Premium: {f.premium(s.premium_limits)}</Text>
+                <Text variant="caption">{tr("paywall.free", { value: f.free })}</Text>
+                <Text style={{ fontWeight: "600" }}>{tr("paywall.premium", { value: f.premium })}</Text>
               </Row>
             </Card>
           ))}
 
-          {!s.premium && plans && plans.length === 0 ? <Text variant="caption">Purchases aren't available in this version of the app.</Text> : null}
-          <Text variant="caption">
-            Payment is charged to your {Platform.OS === "ios" ? "Apple ID" : "Google Play"} account. The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel it in your store account settings.
-          </Text>
+          {!s.premium && plans && plans.length === 0 ? <Text variant="caption">{tr("paywall.unavailable")}</Text> : null}
+          <Text variant="caption">{tr(Platform.OS === "ios" ? "paywall.legalIos" : "paywall.legalAndroid")}</Text>
         </>
       ) : null}
     </Screen>

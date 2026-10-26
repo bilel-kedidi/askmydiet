@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/client";
 import { errorMessage } from "@/lib/forms";
@@ -7,6 +8,7 @@ import { Button, ErrorText, Screen, Text, TextField } from "@/ui";
 
 // Opened by the deep link coachdiet://reset-password?token=...
 export default function ResetPassword() {
+  const { t } = useTranslation();
   const { token } = useLocalSearchParams<{ token?: string }>();
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -27,20 +29,20 @@ export default function ResetPassword() {
     }
   };
 
-  if (!token) return <Screen><Text>This reset link is missing its token. Request a new one.</Text></Screen>;
+  if (!token) return <Screen><Text>{t("auth.resetMissingToken")}</Text></Screen>;
 
   return (
     <Screen>
       {done ? (
         <>
-          <Text>Password updated. You can log in now.</Text>
-          <Button title="Go to login" onPress={() => router.replace("/login")} />
+          <Text>{t("auth.passwordUpdated")}</Text>
+          <Button title={t("auth.goToLogin")} onPress={() => router.replace("/login")} />
         </>
       ) : (
         <>
-          <TextField label="New password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" hint="At least 8 characters" />
+          <TextField label={t("auth.newPassword")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" hint={t("auth.min8")} />
           <ErrorText>{error}</ErrorText>
-          <Button title="Update password" onPress={submit} loading={busy} disabled={password.length < 8} />
+          <Button title={t("auth.updatePassword")} onPress={submit} loading={busy} disabled={password.length < 8} />
         </>
       )}
     </Screen>

@@ -1,0 +1,40 @@
+{
+  "retry": "Reintentar",
+  "couldntLoad": "No se pudieron cargar los datos.",
+  "somethingWrong": "Algo salió mal",
+  "cancelled": "Cancelado",
+  "accept": "Aceptar",
+  "notNow": "Ahora no",
+  "maybeLater": "Quizá más tarde",
+  "done": "Listo",
+  "today": "Hoy",
+  "yesterday": "Ayer",
+  "stepOf": "Paso {{step}} de {{total}}",
+  "days": "Días",
+  "everyDay": "Todos los días",
+  "weekdays": "Entre semana",
+  "weekends": "Fines de semana",
+  "adSpace": "Espacio publicitario (marcador de desarrollo)",
+  "removeAds": "Quita los anuncios con Premium",
+  "advertisement": "Anuncio ({{placement}})",
+  "proposal": {
+    "suggested": "Cambio sugerido",
+    "applied": "✓ Aplicado a tu plan",
+    "dismissed": "Descartado",
+    "add": "Añadir: {{what}}",
+    "change": "Cambiar: {{what}}",
+    "planItem": "elemento del plan",
+    "removeItem": "Eliminar un elemento del plan",
+    "calorieTarget": "Objetivo diario de calorías → {{calories}} kcal",
+    "at": "a las {{time}}",
+    "everyDay": "todos los días",
+    "paused": "en pausa"
+  },
+  "coachTimeout": "El coach tarda demasiado. Inténtalo de nuevo.",
+  "photo": {
+    "camera": "Permite el acceso a la cámara en Ajustes para fotografiar una comida.",
+    "library": "Permite el acceso a las fotos en Ajustes para elegir la foto de una comida."
+  },
+  "channelReminders": "Recordatorios",
+  "weightChart": "Gráfico de peso"
+}

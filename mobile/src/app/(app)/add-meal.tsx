@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Image, View } from "react-native";
 
 import { estimateMeal } from "@/api/meals";
@@ -12,10 +13,7 @@ import { errorMessage, fieldErrors, parseNumber } from "@/lib/forms";
 import { pickMealPhoto } from "@/lib/photo";
 import { Button, ButtonRow, Card, ErrorText, Screen, Segmented, Text, TextField, spacing, useTheme } from "@/ui";
 
-const TYPES: { value: MealType; label: string }[] = [
-  { value: "breakfast", label: "Breakfast" }, { value: "lunch", label: "Lunch" },
-  { value: "dinner", label: "Dinner" }, { value: "snack", label: "Snack" },
-];
+const TYPE_VALUES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 type Mode = "photo" | "describe" | "manual";
 
 function guessType(): MealType {
@@ -27,6 +25,8 @@ export default function AddMeal() {
   const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string }>();
   const router = useRouter();
   const t = useTheme();
+  const { t: tr } = useTranslation();
+  const TYPES = TYPE_VALUES.map((value) => ({ value, label: tr(`screens.mealType.${value}`) }));
   const create = useCreateMeal();
   const qc = useQueryClient();
   const prefilled = !!params.name; // came from a plan item: just confirm
@@ -39,7 +39,7 @@ export default function AddMeal() {
   const [error, setError] = useState<string | null>(null);
   const [upgrade, setUpgrade] = useState(false);
 
-  const [mealType, setMealType] = useState<MealType>(TYPES.some((x) => x.value === params.meal_type) ? (params.meal_type as MealType) : guessType());
+  const [mealType, setMealType] = useState<MealType>(TYPE_VALUES.some((x) => x === params.meal_type) ? (params.meal_type as MealType) : guessType());
   const [name, setName] = useState(params.name ?? "");
   const [calories, setCalories] = useState(params.calories ?? "");
   const fe = fieldErrors(create.error);
@@ -59,7 +59,7 @@ export default function AddMeal() {
       setPhotoUri(r.uri);
       setResult(null);
     } catch {
-      setError("Couldn't open the photo. Please try again.");
+      setError(tr("forms.addMeal.photoFail"));
     }
   };
 
@@ -76,7 +76,7 @@ export default function AddMeal() {
       void qc.invalidateQueries({ queryKey: keys.subscription });
     } catch (e) {
       setUpgrade(e instanceof ApiError && e.upgradeRequired);
-      setError(e instanceof ApiError && e.code === "rate_limited" ? "You've reached today's estimate limit. You can enter the calories yourself." : errorMessage(e));
+      setError(e instanceof ApiError && e.code === "rate_limited" ? tr("forms.addMeal.estimateLimit") : errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -99,39 +99,39 @@ export default function AddMeal() {
   return (
     <Screen>
       {!prefilled ? (
-        <Segmented<Mode> value={mode} onChange={reset} options={[{ value: "photo", label: "Photo" }, { value: "describe", label: "Describe" }, { value: "manual", label: "Manual" }]} />
+        <Segmented<Mode> value={mode} onChange={reset} options={[{ value: "photo", label: tr("forms.addMeal.photo") }, { value: "describe", label: tr("forms.addMeal.describe") }, { value: "manual", label: tr("forms.addMeal.manual") }]} />
       ) : null}
 
       {mode === "photo" && !result ? (
         <>
-          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: "100%", height: 220, borderRadius: 14 }} accessibilityLabel="Meal photo" /> : (
-            <Card><Text muted>Take or choose a photo of your meal. We'll estimate the calories, and you can adjust them before saving.</Text></Card>
+          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: "100%", height: 220, borderRadius: 14 }} accessibilityLabel={tr("forms.addMeal.mealPhoto")} /> : (
+            <Card><Text muted>{tr("forms.addMeal.takeOrChoose")}</Text></Card>
           )}
           <ButtonRow>
-            <Button title="Take photo" variant={photoUri ? "secondary" : "primary"} onPress={() => pick("camera")} />
-            <Button title="Choose photo" variant="secondary" onPress={() => pick("library")} />
+            <Button title={tr("forms.addMeal.takePhoto")} variant={photoUri ? "secondary" : "primary"} onPress={() => pick("camera")} />
+            <Button title={tr("forms.addMeal.choosePhoto")} variant="secondary" onPress={() => pick("library")} />
           </ButtonRow>
-          {photoUri ? <TextField label="Anything to add? (optional)" value={text} onChangeText={setText} placeholder="e.g. large portion, with olive oil" autoCapitalize="sentences" /> : null}
+          {photoUri ? <TextField label={tr("forms.addMeal.anythingToAdd")} value={text} onChangeText={setText} placeholder={tr("forms.addMeal.addPlaceholder")} autoCapitalize="sentences" /> : null}
         </>
       ) : null}
 
       {mode === "describe" && !result ? (
-        <TextField label="What did you eat?" value={text} onChangeText={setText} placeholder="e.g. two eggs, toast with butter and a coffee with milk" multiline autoCapitalize="sentences" style={{ minHeight: 90, textAlignVertical: "top" }} />
+        <TextField label={tr("forms.addMeal.whatDidYouEat")} value={text} onChangeText={setText} placeholder={tr("forms.addMeal.describePlaceholder")} multiline autoCapitalize="sentences" style={{ minHeight: 90, textAlignVertical: "top" }} />
       ) : null}
 
       {mode !== "manual" && !result ? (
         busy ? (
-          <Card><View style={{ flexDirection: "row", gap: spacing.md, alignItems: "center" }}><ActivityIndicator /><Text muted>Estimating calories…</Text></View></Card>
+          <Card><View style={{ flexDirection: "row", gap: spacing.md, alignItems: "center" }}><ActivityIndicator /><Text muted>{tr("forms.addMeal.estimating")}</Text></View></Card>
         ) : (
-          <Button title="Estimate calories" onPress={estimate} disabled={!canEstimate} />
+          <Button title={tr("forms.addMeal.estimateCalories")} onPress={estimate} disabled={!canEstimate} />
         )
       ) : null}
 
       {result ? (
         <>
-          {photoUri && mode === "photo" ? <Image source={{ uri: photoUri }} style={{ width: "100%", height: 160, borderRadius: 14 }} accessibilityLabel="Meal photo" /> : null}
+          {photoUri && mode === "photo" ? <Image source={{ uri: photoUri }} style={{ width: "100%", height: 160, borderRadius: 14 }} accessibilityLabel={tr("forms.addMeal.mealPhoto")} /> : null}
           <Card>
-            <Text variant="caption">Estimate · {result.estimate.confidence} confidence</Text>
+            <Text variant="caption">{tr("forms.addMeal.estimateHeader", { level: tr(`forms.addMeal.confidence.${result.estimate.confidence}`) })}</Text>
             {result.estimate.items.map((i, k) => (
               <View key={k} style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.md }}>
                 <Text style={{ flex: 1 }}>{i.name}<Text variant="caption">{i.portion ? `  ${i.portion}` : ""}</Text></Text>
@@ -139,24 +139,24 @@ export default function AddMeal() {
               </View>
             ))}
             {result.estimate.notes ? <Text variant="caption" style={{ color: t.warn }}>{result.estimate.notes}</Text> : null}
-            <Text variant="caption">This is an estimate. Change the numbers below if you know better.</Text>
+            <Text variant="caption">{tr("forms.addMeal.estimateNote")}</Text>
           </Card>
         </>
       ) : null}
 
       <ErrorText>{error}</ErrorText>
-      {upgrade ? <Button title="See Premium for more estimates" variant="secondary" onPress={() => router.push("/paywall")} /> : null}
+      {upgrade ? <Button title={tr("forms.addMeal.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} /> : null}
 
       {showForm ? (
         <>
           <Segmented<MealType> value={mealType} onChange={setMealType} options={TYPES} />
-          <TextField label="Meal" value={name} onChangeText={setName} autoCapitalize="sentences" error={fe.name} />
-          <TextField label="Calories (kcal)" value={calories} onChangeText={setCalories} keyboardType="number-pad" error={fe.calories} />
+          <TextField label={tr("forms.addMeal.meal")} value={name} onChangeText={setName} autoCapitalize="sentences" error={fe.name} />
+          <TextField label={tr("forms.addMeal.calories")} value={calories} onChangeText={setCalories} keyboardType="number-pad" error={fe.calories} />
           {create.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(create.error)}</ErrorText> : null}
           {fe.photo ? <ErrorText>{fe.photo}</ErrorText> : null}
           <ButtonRow>
-            {result ? <Button title="Try again" variant="secondary" onPress={() => { setResult(null); setError(null); }} /> : <View />}
-            <Button title="Save meal" onPress={save} loading={create.isPending} disabled={!name.trim() || parseNumber(calories) === undefined} />
+            {result ? <Button title={tr("forms.tryAgain")} variant="secondary" onPress={() => { setResult(null); setError(null); }} /> : <View />}
+            <Button title={tr("forms.addMeal.saveMeal")} onPress={save} loading={create.isPending} disabled={!name.trim() || parseNumber(calories) === undefined} />
           </ButtonRow>
         </>
       ) : null}

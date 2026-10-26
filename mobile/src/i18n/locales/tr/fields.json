@@ -1,0 +1,10 @@
+{
+  "email": "E-posta",
+  "password": "Şifre",
+  "name": "Ad",
+  "height": "Boy",
+  "weight": "Kilo",
+  "birth_date": "Doğum tarihi",
+  "calories": "Kalori",
+  "title": "Başlık"
+}

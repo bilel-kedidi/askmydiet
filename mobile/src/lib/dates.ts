@@ -1,3 +1,5 @@
+import i18n, { t } from "@/i18n";
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Local calendar date as YYYY-MM-DD (the API works in the user's local dates). */
@@ -11,12 +13,17 @@ export function addDays(iso: string, days: number): string {
 }
 
 export function formatDay(iso: string, today: string = toISODate()): string {
-  if (iso === today) return "Today";
-  if (iso === addDays(today, -1)) return "Yesterday";
+  if (iso === today) return t("common.today");
+  if (iso === addDays(today, -1)) return t("common.yesterday");
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  return new Date(y, m - 1, d).toLocaleDateString(i18n.language, { weekday: "short", day: "numeric", month: "short" });
 }
 
 export function deviceTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+}
+
+/** Short weekday name in the app language; `wday` follows Ruby/JS (0 = Sunday). */
+export function weekdayShort(wday: number): string {
+  return new Date(2024, 0, 7 + wday).toLocaleDateString(i18n.language, { weekday: "short" });
 }

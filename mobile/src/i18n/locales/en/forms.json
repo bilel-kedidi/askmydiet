@@ -1,0 +1,90 @@
+{
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "loading": "Loading…",
+  "tryAgain": "Try again",
+  "coach": {
+    "couldntAnswer": "The coach couldn't answer. Please try sending it again.",
+    "dailyLimit": "You've reached today's coach limit.",
+    "gentle": "I'm keeping things gentle for now: no numbers or plans. If you're struggling, talking to a doctor or an eating-disorder support service can really help.",
+    "seePremium": "See Premium for more messages",
+    "empty": "Say hi! Tell me what you ate, how training went, or ask for help adjusting your plan.",
+    "failedItem": "The coach couldn't answer that one. Try sending it again.",
+    "message": "Message",
+    "placeholder": "Message your coach",
+    "send": "Send"
+  },
+  "addMeal": {
+    "photo": "Photo",
+    "describe": "Describe",
+    "manual": "Manual",
+    "photoFail": "Couldn't open the photo. Please try again.",
+    "estimateLimit": "You've reached today's estimate limit. You can enter the calories yourself.",
+    "mealPhoto": "Meal photo",
+    "takeOrChoose": "Take or choose a photo of your meal. We'll estimate the calories, and you can adjust them before saving.",
+    "takePhoto": "Take photo",
+    "choosePhoto": "Choose photo",
+    "anythingToAdd": "Anything to add? (optional)",
+    "addPlaceholder": "e.g. large portion, with olive oil",
+    "whatDidYouEat": "What did you eat?",
+    "describePlaceholder": "e.g. two eggs, toast with butter and a coffee with milk",
+    "estimating": "Estimating calories…",
+    "estimateCalories": "Estimate calories",
+    "estimateHeader": "Estimate · {{level}} confidence",
+    "confidence": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "seePremium": "See Premium for more estimates",
+    "meal": "Meal",
+    "calories": "Calories (kcal)",
+    "saveMeal": "Save meal",
+    "estimateNote": "This is an estimate. Change the numbers below if you know better."
+  },
+  "addWeight": {
+    "weight": "Weight ({{unit}})",
+    "already": "You already logged a weigh-in today. Long-press it on the Weight tab to delete it first.",
+    "save": "Save weigh-in"
+  },
+  "addWorkout": {
+    "run": "Run",
+    "walk": "Walk",
+    "strength": "Strength",
+    "cycling": "Cycling",
+    "yoga": "Yoga",
+    "workout": "Workout",
+    "duration": "Duration (min)",
+    "save": "Save workout"
+  },
+  "plan": {
+    "intro": "Your plan repeats weekly. Items show up on Today for the days you pick.",
+    "addItem": "Add item",
+    "meal": "Meal",
+    "workout": "Workout",
+    "paused": "paused",
+    "min": "{{n}} min"
+  },
+  "planItem": {
+    "deleteTitle": "Delete plan item?",
+    "deleteBody": "Past logs are kept.",
+    "title": "Title",
+    "time": "Time (HH:MM)",
+    "targetCalories": "Target calories (optional)",
+    "targetDuration": "Target duration, min (optional)",
+    "active": "Active",
+    "pausedLabel": "Paused"
+  },
+  "reminders": {
+    "intro": "Push notifications sent at these times (your phone's time zone). Needs notifications allowed on a real device.",
+    "add": "Add reminder",
+    "meal": "Meal",
+    "workout": "Workout",
+    "weigh_in": "Weigh-in",
+    "water": "Water",
+    "enabled": "{{title}} enabled",
+    "deleteTitle": "Delete reminder?",
+    "message": "Message (optional)"
+  }
+}

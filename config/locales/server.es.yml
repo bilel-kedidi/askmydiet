@@ -1,0 +1,42 @@
+es:
+  server:
+    goal:
+      warnings:
+        gain_high_bmi: "Tu IMC está por encima del rango saludable, así que no se recomienda ganar peso. Si quieres ganar músculo, un entrenador o un médico puede ayudarte a planificarlo con seguridad."
+        gain_low_bmi: "Tu IMC está por debajo del rango saludable. Ganar peso puede ayudar, y también conviene consultar con un médico o dietista."
+        lose_low_bmi: "Tu IMC está por debajo del rango saludable, así que no se recomienda perder peso. Habla con un médico o dietista."
+      options:
+        ideal: "Peso ideal"
+        top_healthy: "Límite superior del rango saludable"
+        first_milestone: "Primera meta"
+        healthy_weight: "Peso saludable"
+        small_gain: "Ganancia pequeña"
+        moderate_gain: "Ganancia moderada"
+        larger_gain: "Ganancia mayor"
+      errors:
+        gain_above: "Tu objetivo debe estar por encima de tu peso actual."
+        gain_too_high: "Ese objetivo supera un IMC saludable. Elige %{kg} kg o menos."
+        lose_below: "Tu objetivo debe estar por debajo de tu peso actual."
+        lose_too_low: "Ese objetivo está por debajo de un IMC saludable. Elige %{kg} kg o más."
+      caution:
+        gain_fast: "Rápido para una ganancia saludable. Sin entrenamiento de fuerza, gran parte puede ser grasa."
+        floor: "Limitado por el mínimo seguro de calorías, así que perderías más despacio que esto."
+        fast: "Rápido. Más difícil de mantener; mejor solo por poco tiempo."
+        large_deficit: "Gran déficit diario. Puedes sentir hambre y cansancio."
+    tools:
+      meal: "Registrado (%{type}): %{name} (%{kcal} kcal)"
+      workout: "Entreno registrado: %{type}"
+      workout_duration: " (%{min} min)"
+      workout_skipped: "%{type} marcado como omitido"
+      weight: "Peso registrado: %{kg} kg"
+      water: "Agua registrada: %{ml} ml"
+    meal_types:
+      breakfast: "desayuno"
+      lunch: "comida"
+      dinner: "cena"
+      snack: "snack"
+    reminders:
+      meal: "Es hora de registrar tu comida"
+      workout: "Hora de entrenar"
+      weigh_in: "Hora de pesarte"
+      water: "Hora de un vaso de agua"

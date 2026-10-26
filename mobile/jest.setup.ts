@@ -1,4 +1,5 @@
 /// <reference types="jest" />
+import "@/i18n";
 jest.mock("expo-secure-store", () => {
   const store = new Map<string, string>();
   return {
@@ -13,3 +14,6 @@ jest.mock("react-native-purchases", () => ({
   __esModule: true,
   default: { configure: jest.fn(), logIn: jest.fn(), logOut: jest.fn(), getOfferings: jest.fn(), purchasePackage: jest.fn(), restorePurchases: jest.fn() },
 }));
+
+import i18n from "@/i18n";
+void i18n.changeLanguage("en");

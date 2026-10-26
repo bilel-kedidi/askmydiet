@@ -2,14 +2,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import "@/i18n";
 import { selectIsSignedIn, useAuth } from "@/stores/auth";
 import { Centered } from "@/ui";
 import { UpdateGate } from "@/updates/UpdateGate";
 
 export default function RootLayout() {
+  const { t: tr } = useTranslation();
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } }));
   const status = useAuth((s) => s.status);
   const signedIn = useAuth(selectIsSignedIn);
@@ -38,7 +41,7 @@ export default function RootLayout() {
         <StatusBar style="auto" />
         <UpdateGate>
           <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="confirm-email" options={{ headerShown: true, title: "Confirm email", headerBackVisible: false }} />
+            <Stack.Screen name="confirm-email" options={{ headerShown: true, title: tr("auth.titles.confirmEmail"), headerBackVisible: false }} />
             <Stack.Protected guard={signedIn}>
               <Stack.Screen name="(app)" />
             </Stack.Protected>

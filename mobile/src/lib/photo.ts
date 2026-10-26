@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
@@ -9,7 +10,7 @@ const MAX_WIDTH = 1280; // plenty for food recognition, keeps uploads small and 
 export async function pickMealPhoto(source: "camera" | "library"): Promise<PickResult> {
   const permission = source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
-    return { error: source === "camera" ? "Allow camera access in Settings to take a meal photo." : "Allow photo access in Settings to choose a meal photo." };
+    return { error: source === "camera" ? t("common.photo.camera") : t("common.photo.library") };
   }
 
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.8, allowsEditing: false };

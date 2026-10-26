@@ -1,0 +1,40 @@
+{
+  "retry": "Retry",
+  "couldntLoad": "Couldn't load data.",
+  "somethingWrong": "Something went wrong",
+  "cancelled": "Cancelled",
+  "accept": "Accept",
+  "notNow": "Not now",
+  "maybeLater": "Maybe later",
+  "done": "Done",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "stepOf": "Step {{step}} of {{total}}",
+  "days": "Days",
+  "everyDay": "Every day",
+  "weekdays": "Weekdays",
+  "weekends": "Weekends",
+  "adSpace": "Ad space (development placeholder)",
+  "removeAds": "Remove ads with Premium",
+  "advertisement": "Advertisement ({{placement}})",
+  "proposal": {
+    "suggested": "Suggested change",
+    "applied": "✓ Applied to your plan",
+    "dismissed": "Dismissed",
+    "add": "Add: {{what}}",
+    "change": "Change: {{what}}",
+    "planItem": "plan item",
+    "removeItem": "Remove a plan item",
+    "calorieTarget": "Daily calorie target → {{calories}} kcal",
+    "at": "at {{time}}",
+    "everyDay": "every day",
+    "paused": "paused"
+  },
+  "coachTimeout": "The coach is taking too long. Please try again.",
+  "photo": {
+    "camera": "Allow camera access in Settings to take a meal photo.",
+    "library": "Allow photo access in Settings to choose a meal photo."
+  },
+  "channelReminders": "Reminders",
+  "weightChart": "Weight chart"
+}
