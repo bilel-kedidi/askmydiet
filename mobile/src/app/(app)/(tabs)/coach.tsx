@@ -118,9 +118,9 @@ export default function Coach() {
             {upgrade ? <Button title={tr("forms.coach.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} /> : null}
             {pending ? (
               <>
+                {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
                 {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
                 <Bubble role="assistant"><Text>{pending.assistant || "…"}</Text></Bubble>
-                {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
               </>
             ) : null}
           </View>
