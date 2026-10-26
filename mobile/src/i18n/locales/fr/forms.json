@@ -86,5 +86,18 @@
     "enabled": "{{title}} activé",
     "deleteTitle": "Supprimer le rappel ?",
     "message": "Message (facultatif)"
+  },
+  "limit": {
+    "coachTitle": "Limite quotidienne du coach atteinte",
+    "estimateTitle": "Limite quotidienne d'estimations atteinte",
+    "coachBody": "Premium te donne jusqu'à {{n}} messages par jour avec le coach.",
+    "estimateBody": "Premium te donne jusqu'à {{n}} estimations de calories par jour.",
+    "resetsIn": "Réinitialisation dans {{time}}",
+    "resetsTomorrow": "Réinitialisation à minuit",
+    "hours": "{{n}} h",
+    "minutes": "{{n}} min",
+    "burst": "Tu envoies des messages trop vite. Réessaie dans un instant.",
+    "messagesLeft": "Messages restants aujourd'hui : {{left}}",
+    "estimatesLeft": "Estimations restantes aujourd'hui : {{left}}"
   }
 }

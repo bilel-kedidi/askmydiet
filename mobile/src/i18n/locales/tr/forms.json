@@ -86,5 +86,18 @@
     "enabled": "{{title}} etkin",
     "deleteTitle": "Hatırlatıcı silinsin mi?",
     "message": "Mesaj (isteğe bağlı)"
+  },
+  "limit": {
+    "coachTitle": "Günlük koç sınırına ulaşıldı",
+    "estimateTitle": "Günlük tahmin sınırına ulaşıldı",
+    "coachBody": "Premium ile günde {{n}} koç mesajına kadar gönderebilirsin.",
+    "estimateBody": "Premium ile günde {{n}} kalori tahminine kadar yapabilirsin.",
+    "resetsIn": "{{time}} sonra sıfırlanır",
+    "resetsTomorrow": "Gece yarısı sıfırlanır",
+    "hours": "{{n}} sa",
+    "minutes": "{{n}} dk",
+    "burst": "Çok hızlı mesaj gönderiyorsun. Birazdan tekrar dene.",
+    "messagesLeft": "Bugün kalan mesaj: {{left}}",
+    "estimatesLeft": "Bugün kalan tahmin: {{left}}"
   }
 }

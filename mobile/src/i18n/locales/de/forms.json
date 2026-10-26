@@ -86,5 +86,18 @@
     "enabled": "{{title}} aktiviert",
     "deleteTitle": "Erinnerung löschen?",
     "message": "Nachricht (optional)"
+  },
+  "limit": {
+    "coachTitle": "Tageslimit für den Coach erreicht",
+    "estimateTitle": "Tageslimit für Schätzungen erreicht",
+    "coachBody": "Mit Premium kannst du bis zu {{n}} Coach-Nachrichten pro Tag senden.",
+    "estimateBody": "Mit Premium bekommst du bis zu {{n}} Kalorienschätzungen pro Tag.",
+    "resetsIn": "Zurückgesetzt in {{time}}",
+    "resetsTomorrow": "Zurückgesetzt um Mitternacht",
+    "hours": "{{n}} Std.",
+    "minutes": "{{n}} Min.",
+    "burst": "Du sendest Nachrichten zu schnell. Versuch es gleich noch einmal.",
+    "messagesLeft": "Nachrichten übrig heute: {{left}}",
+    "estimatesLeft": "Schätzungen übrig heute: {{left}}"
   }
 }

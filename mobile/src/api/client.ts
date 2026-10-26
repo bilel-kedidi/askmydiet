@@ -18,6 +18,13 @@ export class ApiError extends Error {
     return this.code === "rate_limited" && (this.details as unknown as { upgrade?: boolean } | null)?.upgrade === true;
   }
 
+  /** Why a rate limit was hit ("burst", "daily_messages", "daily_estimates", "daily_budget"), and when it lifts. */
+  get limit(): { reason: string; retryAfter?: number; upgrade: boolean } | null {
+    if (this.code !== "rate_limited") return null;
+    const d = this.details as unknown as { reason?: string; retry_after?: number; upgrade?: boolean } | null;
+    return { reason: d?.reason ?? "daily_messages", retryAfter: d?.retry_after, upgrade: d?.upgrade === true };
+  }
+
   /** "Calories must be ≥ 0" style message for a field, if the API reported one. */
   fieldError(field: string): string | undefined {
     const messages = this.details?.[field];

@@ -6,10 +6,12 @@ import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from "react
 
 import { pollCoachReply, sendCoachMessage } from "@/api/coach";
 import { ApiError } from "@/api/client";
-import { useCoachConversation, useDecideProposal } from "@/api/hooks";
+import { keys, useCoachConversation, useDecideProposal, useSubscription } from "@/api/hooks";
 import type { CoachMessage, ToolEvent } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
+import { coachMeter } from "@/lib/plan";
 import { Button, QueryState, Text, spacing, useTheme } from "@/ui";
+import { LimitCard } from "@/ui/LimitCard";
 import { ProposalCard } from "@/ui/ProposalCard";
 
 // `user` is null when we are resuming a reply that was already in flight (its user message is in the saved list).
@@ -35,7 +37,11 @@ export default function Coach() {
   const [pending, setPending] = useState<Pending | null>(null);
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [upgrade, setUpgrade] = useState(false);
+  const [limit, setLimit] = useState<{ reason: string; retryAfter?: number; upgrade: boolean } | null>(null);
+  const sub = useSubscription().data;
+  const meter = sub ? coachMeter(sub) : null;
+  // The card also shows when the app is reopened after the limit was already used up, before the user tries again.
+  const limitCard = limit && limit.reason !== "burst" ? limit : meter?.reached ? { reason: "daily_messages", retryAfter: undefined, upgrade: !sub!.premium } : null;
   const abort = useRef<AbortController | null>(null);
 
   // The in-flight reply is shown by `pending`, so its placeholder row is left out of the saved list.
@@ -83,7 +89,7 @@ export default function Coach() {
     if (!text || pending) return;
     setInput("");
     setError(null);
-    setUpgrade(false);
+    setLimit(null);
     setPending({ user: text, assistant: "", tools: [] });
     try {
       const { reply } = await sendCoachMessage(text);
@@ -92,8 +98,10 @@ export default function Coach() {
       // Not accepted by the server: nothing was saved, so give the text back to the user.
       setInput(text);
       setPending(null);
-      setUpgrade(e instanceof ApiError && e.upgradeRequired);
-      if (e instanceof ApiError && e.code === "rate_limited") setError(tr("forms.coach.dailyLimit"));
+      const hit = e instanceof ApiError ? e.limit : null;
+      setLimit(hit);
+      void qc.invalidateQueries({ queryKey: keys.subscription });
+      if (hit) setError(hit.reason === "burst" ? tr("forms.limit.burst") : null);
       else if (e instanceof ApiError && e.code === "reply_in_progress") setError(tr("apiErrors.reply_in_progress"));
       else setError(errorMessage(e));
     }
@@ -115,7 +123,7 @@ export default function Coach() {
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
             {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : null}
-            {upgrade ? <Button title={tr("forms.coach.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} /> : null}
+            {limitCard ? <LimitCard kind="coach" upgrade={limitCard.upgrade} retryAfter={limitCard.retryAfter} premiumLimit={sub?.premium_limits.coach_messages_per_day} /> : null}
             {pending ? (
               <>
                 {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
@@ -152,6 +160,9 @@ export default function Coach() {
         )}
       />
 
+      {meter && sub && !sub.premium && !meter.reached ? (
+        <Text variant="caption" style={{ textAlign: "center", paddingVertical: spacing.xs, backgroundColor: t.card }}>{tr("forms.limit.messagesLeft", { left: meter.left })}</Text>
+      ) : null}
       <View style={{ flexDirection: "row", gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.card, alignItems: "flex-end" }}>
         <TextInput
           accessibilityLabel={tr("forms.coach.message")}

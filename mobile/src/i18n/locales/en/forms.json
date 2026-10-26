@@ -86,5 +86,18 @@
     "enabled": "{{title}} enabled",
     "deleteTitle": "Delete reminder?",
     "message": "Message (optional)"
+  },
+  "limit": {
+    "coachTitle": "Daily coach limit reached",
+    "estimateTitle": "Daily estimate limit reached",
+    "coachBody": "Premium gives you up to {{n}} coach messages a day.",
+    "estimateBody": "Premium gives you up to {{n}} calorie estimates a day.",
+    "resetsIn": "Resets in {{time}}",
+    "resetsTomorrow": "Resets at midnight",
+    "hours": "{{n}} h",
+    "minutes": "{{n}} min",
+    "burst": "You're sending messages too fast. Try again in a moment.",
+    "messagesLeft": "Messages left today: {{left}}",
+    "estimatesLeft": "Estimates left today: {{left}}"
   }
 }

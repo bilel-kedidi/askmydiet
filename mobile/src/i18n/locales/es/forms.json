@@ -86,5 +86,18 @@
     "enabled": "{{title}} activado",
     "deleteTitle": "¿Eliminar el recordatorio?",
     "message": "Mensaje (opcional)"
+  },
+  "limit": {
+    "coachTitle": "Límite diario del coach alcanzado",
+    "estimateTitle": "Límite diario de estimaciones alcanzado",
+    "coachBody": "Premium te da hasta {{n}} mensajes al día con el coach.",
+    "estimateBody": "Premium te da hasta {{n}} estimaciones de calorías al día.",
+    "resetsIn": "Se restablece en {{time}}",
+    "resetsTomorrow": "Se restablece a medianoche",
+    "hours": "{{n}} h",
+    "minutes": "{{n}} min",
+    "burst": "Estás enviando mensajes demasiado rápido. Inténtalo de nuevo en un momento.",
+    "messagesLeft": "Mensajes restantes hoy: {{left}}",
+    "estimatesLeft": "Estimaciones restantes hoy: {{left}}"
   }
 }

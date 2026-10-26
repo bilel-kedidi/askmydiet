@@ -86,5 +86,18 @@
     "enabled": "{{title}} attivato",
     "deleteTitle": "Eliminare il promemoria?",
     "message": "Messaggio (facoltativo)"
+  },
+  "limit": {
+    "coachTitle": "Limite giornaliero del coach raggiunto",
+    "estimateTitle": "Limite giornaliero di stime raggiunto",
+    "coachBody": "Premium ti dà fino a {{n}} messaggi al giorno con il coach.",
+    "estimateBody": "Premium ti dà fino a {{n}} stime di calorie al giorno.",
+    "resetsIn": "Si azzera tra {{time}}",
+    "resetsTomorrow": "Si azzera a mezzanotte",
+    "hours": "{{n}} h",
+    "minutes": "{{n}} min",
+    "burst": "Stai inviando messaggi troppo velocemente. Riprova tra un momento.",
+    "messagesLeft": "Messaggi rimasti oggi: {{left}}",
+    "estimatesLeft": "Stime rimaste oggi: {{left}}"
   }
 }

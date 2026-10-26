@@ -6,12 +6,14 @@ import { ActivityIndicator, Image, View } from "react-native";
 import { estimateMeal } from "@/api/meals";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { keys, useCreateMeal } from "@/api/hooks";
+import { keys, useCreateMeal, useSubscription } from "@/api/hooks";
 import { ApiError } from "@/api/client";
 import type { MealEstimateResponse, MealType } from "@/api/types";
 import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
 import { pickMealPhoto } from "@/lib/photo";
+import { estimateMeter } from "@/lib/plan";
 import { Button, ButtonRow, Card, ErrorText, Screen, Segmented, Text, TextField, spacing, useTheme } from "@/ui";
+import { LimitCard } from "@/ui/LimitCard";
 
 const TYPE_VALUES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 type Mode = "photo" | "describe" | "manual";
@@ -37,7 +39,11 @@ export default function AddMeal() {
   const [result, setResult] = useState<MealEstimateResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [upgrade, setUpgrade] = useState(false);
+  const [limit, setLimit] = useState<{ reason: string; retryAfter?: number; upgrade: boolean } | null>(null);
+  const sub = useSubscription().data;
+  const meter = sub ? estimateMeter(sub) : null;
+  // Also shown up front when today's estimates are already used up, so nobody finds out only after taking a photo.
+  const limitCard = limit && limit.reason !== "burst" ? limit : meter?.reached ? { retryAfter: undefined, upgrade: !sub!.premium } : null;
 
   const [mealType, setMealType] = useState<MealType>(TYPE_VALUES.some((x) => x === params.meal_type) ? (params.meal_type as MealType) : guessType());
   const [name, setName] = useState(params.name ?? "");
@@ -70,7 +76,7 @@ export default function AddMeal() {
     setBusy(true);
     setError(null);
     try {
-      setUpgrade(false);
+      setLimit(null);
       const r = await estimateMeal({ photoUri: mode === "photo" ? photoUri : null, description: text });
       setResult(r);
       setName(r.estimate.name);
@@ -81,8 +87,10 @@ export default function AddMeal() {
       setMealType(r.estimate.meal_type);
       void qc.invalidateQueries({ queryKey: keys.subscription });
     } catch (e) {
-      setUpgrade(e instanceof ApiError && e.upgradeRequired);
-      setError(e instanceof ApiError && e.code === "rate_limited" ? tr("forms.addMeal.estimateLimit") : errorMessage(e));
+      const hit = e instanceof ApiError ? e.limit : null;
+      setLimit(hit);
+      void qc.invalidateQueries({ queryKey: keys.subscription });
+      setError(hit ? (hit.reason === "burst" ? tr("forms.limit.burst") : tr("forms.addMeal.estimateLimit")) : errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -155,7 +163,8 @@ export default function AddMeal() {
       ) : null}
 
       <ErrorText>{error}</ErrorText>
-      {upgrade ? <Button title={tr("forms.addMeal.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} /> : null}
+      {limitCard ? <LimitCard kind="estimate" upgrade={limitCard.upgrade} retryAfter={limitCard.retryAfter} premiumLimit={sub?.premium_limits.estimates_per_day} /> : null}
+      {meter && sub && !sub.premium && !meter.reached && mode !== "manual" ? <Text variant="caption">{tr("forms.limit.estimatesLeft", { left: meter.left })}</Text> : null}
 
       {showForm ? (
         <>
