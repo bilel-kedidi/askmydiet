@@ -105,7 +105,7 @@ RSpec.describe Coach::Chat do
   it "stops looping after the step limit" do
     looping = Array.new(described_class::MAX_STEPS) { [ FakeLlm.tool("get_today_summary", {}) ] }
     reply = run(FakeLlm.new(*looping), "hello")
-    expect(reply.content).to eq(described_class::FALLBACK_REPLY)
+    expect(reply.content).to eq(Coach::Texts.fallback_reply("en"))
   end
 
   describe "safety" do
@@ -114,8 +114,18 @@ RSpec.describe Coach::Chat do
       reply = run(llm, "I want to die")
 
       expect(llm.calls).to be_empty
-      expect(reply).to have_attributes(kind: "safety", content: Coach::Prompts::CRISIS_REPLY)
+      expect(reply).to have_attributes(kind: "safety", content: Coach::Texts.crisis_reply("en"))
       expect(user.reload.coach_safety_mode?).to be(true)
+    end
+
+    it "answers a crisis message in the user's language without calling the model" do
+      user.update!(locale: "fr")
+      llm = FakeLlm.new
+      reply = run(llm, "J'ai envie de mourir")
+
+      expect(llm.calls).to be_empty
+      expect(reply.content).to eq(Coach::Texts.crisis_reply("fr"))
+      expect(reply.content).to include("3114")
     end
 
     it "uses the wellbeing prompt with no tools and no numbers after disordered-eating signals" do
@@ -176,6 +186,24 @@ RSpec.describe Coach::Chat do
     it "enqueues the summariser once enough unsummarised messages pile up" do
       (described_class::SUMMARIZE_AFTER + 1).times { |i| conversation.messages.create!(role: i.even? ? "user" : "assistant", content: "m#{i}") }
       expect { run(FakeLlm.new([ FakeLlm.text("ok") ]), "one more") }.to have_enqueued_job(CoachSummarizeJob).with(conversation.id)
+    end
+  end
+
+  describe "language" do
+    it "tells the model the user's preferred language and to follow the language they write in" do
+      user.update!(locale: "tr")
+      llm = FakeLlm.new([ FakeLlm.text("Merhaba!") ])
+      run(llm, "Merhaba")
+
+      system = llm.calls.first[:system].map { |b| b[:text] }.join("\n")
+      expect(system).to include("Preferred language: Turkish (tr)")
+      expect(system).to include("Reply in the language of the user's latest message")
+    end
+
+    it "falls back to a message in the user's language when the model gives nothing" do
+      user.update!(locale: "de")
+      llm = FakeLlm.new([ FakeLlm.text("") ])
+      expect(run(llm, "Hallo").content).to eq(Coach::Texts.fallback_reply("de"))
     end
   end
 end

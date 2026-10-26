@@ -19,7 +19,7 @@ RSpec.configure do |config|
                                    properties: { code: { type: :string }, message: { type: :string }, details: { type: :object, nullable: true } } } }
           },
           user: { type: :object, properties: { id: { type: :string, format: :uuid }, email: { type: :string }, name: { type: :string, nullable: true },
-                                               time_zone: { type: :string }, unit_system: { type: :string, enum: %w[metric imperial] }, coach_checkins_enabled: { type: :boolean }, email_confirmed: { type: :boolean }, plan: { type: :string, enum: PlanLimits::PLANS } } },
+                                               time_zone: { type: :string }, unit_system: { type: :string, enum: %w[metric imperial] }, locale: { type: :string, enum: User::LOCALES, description: "Language for coach messages and notifications (device language at signup)" }, coach_checkins_enabled: { type: :boolean }, email_confirmed: { type: :boolean }, plan: { type: :string, enum: PlanLimits::PLANS } } },
           auth_response: { type: :object, required: %w[user token], properties: { user: { "$ref" => "#/components/schemas/user" }, token: { type: :string } } },
           profile: { type: :object, properties: {
             goal_type: { type: :string, enum: Profile::GOAL_TYPES },

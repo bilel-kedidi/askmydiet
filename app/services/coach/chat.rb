@@ -5,7 +5,6 @@ module Coach
     MAX_STEPS = 6
     HISTORY_LIMIT = 24
     SUMMARIZE_AFTER = 40
-    FALLBACK_REPLY = "Sorry, I couldn't put a good answer together just now. Could you try again or rephrase?".freeze
 
     def initialize(user:, conversation:, llm: LlmClient.new, now: Time.current)
       @user = user
@@ -28,17 +27,18 @@ module Coach
       @assistant = assistant
       text = user_message.content
 
-      case SafetyScreen.check(text)
+      screen = SafetyScreen.match(text, prefer: @user.locale)
+      case screen&.level
       when :crisis
         @user.enter_coach_safety_mode!
-        return finish(Prompts::CRISIS_REPLY, kind: "safety", stream: true)
+        return finish(Texts.crisis_reply(screen.locale), kind: "safety", stream: true)
       when :distress
         @user.enter_coach_safety_mode!
       end
 
       safe = @user.coach_safety_mode?
       answer = run_model(safe, user_message)
-      finish(answer.presence || FALLBACK_REPLY, kind: safe ? "safety" : "chat", stream: answer.blank?)
+      finish(answer.presence || Texts.fallback_reply(@user.locale), kind: safe ? "safety" : "chat", stream: answer.blank?)
     ensure
       enqueue_summary
     end

@@ -78,6 +78,6 @@ RSpec.describe CoachReplyJob do
     llm = FakeLlm.new
     run(llm)
     expect(llm.calls).to be_empty
-    expect(placeholder.reload).to have_attributes(status: "complete", kind: "safety", content: Coach::Prompts::CRISIS_REPLY)
+    expect(placeholder.reload).to have_attributes(status: "complete", kind: "safety", content: Coach::Texts.crisis_reply("en"))
   end
 end

@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   UNIT_SYSTEMS = %w[metric imperial].freeze
+  LOCALES = %w[en fr uk de es it tr].freeze
   HEALTH_SOURCES = %w[apple_health health_connect].freeze
 
   has_secure_password
@@ -27,10 +28,13 @@ class User < ApplicationRecord
   has_many :coach_checkins, dependent: :destroy
 
   normalizes :email, with: ->(email) { email.strip.downcase }
+  # Device languages arrive as "fr-FR", "uk_UA", "de-AT"...; anything we don't support falls back to English.
+  normalizes :locale, with: ->(locale) { locale.to_s.tr("_", "-").split("-").first.to_s.downcase.then { |l| LOCALES.include?(l) ? l : "en" } }
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :unit_system, inclusion: { in: UNIT_SYSTEMS }
+  validates :locale, inclusion: { in: LOCALES }
   validates :plan, inclusion: { in: PlanLimits::PLANS }
   validates :health_source, inclusion: { in: HEALTH_SOURCES }, allow_nil: true
   validate :time_zone_must_exist

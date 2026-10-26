@@ -51,6 +51,18 @@ components:
           enum:
           - metric
           - imperial
+        locale:
+          type: string
+          enum:
+          - en
+          - fr
+          - uk
+          - de
+          - es
+          - it
+          - tr
+          description: Language for coach messages and notifications (device language
+            at signup)
         coach_checkins_enabled:
           type: boolean
         email_confirmed:
@@ -427,6 +439,10 @@ paths:
                       example: Europe/Paris
                     unit_system:
                       type: string
+                    locale:
+                      type: string
+                      example: fr-FR
+                      description: Device language; unsupported ones become en
                 device_name:
                   type: string
   "/api/v1/auth/login":

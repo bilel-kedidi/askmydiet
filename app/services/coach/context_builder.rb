@@ -11,6 +11,7 @@ module Coach
       local = @now.in_time_zone(ActiveSupport::TimeZone[@user.time_zone] || ActiveSupport::TimeZone["UTC"])
       lines = [ "Now: #{local.strftime('%A %Y-%m-%d %H:%M')} (#{@user.time_zone})." ]
       lines << "User: #{@user.name.presence || 'unnamed'}."
+      lines << "Preferred language: #{Texts.language_name(@user.locale)} (#{@user.locale}); the user may write in another one, then follow them."
       lines << "Preferred units: #{@user.unit_system == 'imperial' ? 'imperial (lb, ft/in, fl oz); data below is in kg/cm/ml, convert when you speak to the user' : 'metric (kg, cm, ml)'}."
 
       if @user.coach_safety_mode?

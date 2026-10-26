@@ -47,7 +47,7 @@ RSpec.describe "API v1 docs", type: :request do
         type: :object, required: %w[user],
         properties: { user: { type: :object, required: %w[email password],
                               properties: { email: { type: :string }, password: { type: :string, minLength: 8 }, name: { type: :string },
-                                            time_zone: { type: :string, example: "Europe/Paris" }, unit_system: { type: :string } } },
+                                            time_zone: { type: :string, example: "Europe/Paris" }, unit_system: { type: :string }, locale: { type: :string, example: "fr-FR", description: "Device language; unsupported ones become en" } } },
                       device_name: { type: :string } }
       }
 

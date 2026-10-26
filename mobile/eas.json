@@ -13,11 +13,7 @@
       "ios": {
         "simulator": false
       },
-      "channel": "development",
-      "env": {
-        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "",
-        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": ""
-      }
+      "channel": "development"
     },
     "development-simulator": {
       "extends": "development",
@@ -32,17 +28,14 @@
       },
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "",
-        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": ""
+        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com",
-        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "",
-        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": ""
+        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com"
       }
     }
   },

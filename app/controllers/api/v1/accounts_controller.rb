@@ -6,7 +6,7 @@ module Api
       end
 
       def update
-        current_user.update!(params.expect(user: [ :name, :time_zone, :unit_system, :coach_checkins_enabled ]))
+        current_user.update!(params.expect(user: [ :name, :time_zone, :unit_system, :locale, :coach_checkins_enabled ]))
         render_resource UserResource, current_user
       end
 

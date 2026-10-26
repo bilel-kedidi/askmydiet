@@ -54,7 +54,7 @@ module Coach
     def generate(user, conversation, kind)
       # Free plans get the same check-ins from templates, so they cost nothing; premium gets personalised text.
       limiter = RateLimiter.new(user, now: @now)
-      return fallback(kind) unless limiter.limits.ai_checkins && limiter.budget_left?
+      return fallback(kind, user) unless limiter.limits.ai_checkins && limiter.budget_left?
 
       context = ContextBuilder.new(user, conversation: conversation, now: @now).call
       ask = kind == "weekly" ? "It is the end of the week. Recap how the week went and suggest one focus for next week." :
@@ -64,15 +64,14 @@ module Coach
                                model: limiter.limits.coach_model, max_tokens: 1024)
       CoachUsage.record!(user: user, conversation: conversation, purpose: "checkin", model: response.model, usage: response.usage)
       text = response.content.select { |b| b.type == :text }.map(&:text).join.strip
-      text.presence || fallback(kind)
+      text.presence || fallback(kind, user)
     rescue StandardError => e
       Rails.logger.warn("Coach check-in generation failed: #{e.class}: #{e.message}")
-      fallback(kind)
+      fallback(kind, user)
     end
 
-    def fallback(kind)
-      kind == "weekly" ? "Another week done! Want to look at how it went and pick one focus for next week?" :
-                         "No pressure about yesterday. Want a quick, easy win today, like a 10-minute walk or logging your next meal?"
+    def fallback(kind, user)
+      Texts.checkin_fallback(kind, user.locale)
     end
   end
 end
