@@ -1,22 +1,18 @@
 import { t } from "@/i18n";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
-import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import { api } from "@/api/client";
-
-// Show reminders as banners even when the app is open.
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
-});
+import { notifications } from "@/lib/notifications";
 
 /**
  * Asks for permission and registers this device's Expo push token with the API.
  * Returns the token, or null when push isn't possible (simulator, denied, no EAS projectId).
  */
 export async function registerForPush(): Promise<string | null> {
-  if (!Device.isDevice) return null;
+  const Notifications = notifications();
+  if (!Device.isDevice || !Notifications) return null;
 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", { name: t("common.channelReminders"), importance: Notifications.AndroidImportance.DEFAULT });

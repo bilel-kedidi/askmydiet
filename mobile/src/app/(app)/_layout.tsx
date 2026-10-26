@@ -1,4 +1,3 @@
-import * as Notifications from "expo-notifications";
 import { Redirect, Stack, usePathname, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +8,7 @@ import { isProfileComplete } from "@/lib/profile";
 import { useHealthSyncOnForeground } from "@/health/useHealthSync";
 import { registerForPush } from "@/lib/push";
 import { LocaleSync } from "@/i18n/LocaleSync";
+import { notifications } from "@/lib/notifications";
 import { PurchasesBridge } from "@/purchases/PurchasesBridge";
 import { Centered, QueryState, useTheme } from "@/ui";
 
@@ -28,6 +28,8 @@ export default function AppLayout() {
 
   // Tapping a coach check-in opens the chat.
   useEffect(() => {
+    const Notifications = notifications();
+    if (!Notifications) return;
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       if (response.notification.request.content.data?.type === "coach_checkin") router.push("/coach");
     });
