@@ -13,7 +13,7 @@ class PlanLimits
     case plan
     when "premium"
       Limits.new(plan: "premium", ai_checkins: true, ads: false,
-                 coach_model: ENV.fetch("COACH_MODEL", "claude-opus-5-5"),
+                 coach_model: ENV.fetch("COACH_MODEL", "claude-sonnet-5-5"),
                  estimate_model: ENV.fetch("MEAL_ESTIMATE_MODEL", "claude-sonnet-5-5"),
                  coach_messages_per_day: int("COACH_DAILY_MESSAGES", 50),
                  estimates_per_day: int("MEAL_ESTIMATES_PER_DAY", 30),

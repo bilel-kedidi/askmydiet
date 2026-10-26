@@ -29,7 +29,7 @@ RSpec.describe Coach::Chat do
     user.apply_entitlement!(plan: "premium")
     llm = FakeLlm.new([ FakeLlm.text("ok") ])
     run(llm, "hi again")
-    expect(llm.calls.first[:opts]).to include(model: "claude-opus-5-5")
+    expect(llm.calls.first[:opts]).to include(model: "claude-sonnet-5-5")
     expect(CoachUsage.order(:created_at).last.plan).to eq("premium")
   end
 

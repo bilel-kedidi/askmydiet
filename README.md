@@ -44,7 +44,7 @@ bin/jobs                                 # Solid Queue: reminders, coach check-i
 
 | Env var | Default | Purpose |
 |---|---|---|
-| `COACH_MODEL` | `claude-opus-5-5` | Chat model. `claude-sonnet-5-5` is about half the price. |
+| `COACH_MODEL` | `claude-sonnet-5-5` | Chat model (premium). `claude-opus-5-5` is about twice the price. |
 | `COACH_EFFORT` | `medium` | Reasoning effort (`low`/`medium`/`high`/...). |
 | `COACH_SUMMARY_MODEL` | `claude-haiku-5-5` | Folds old messages into a running summary. |
 | `COACH_BURST_PER_MINUTE` | 6 | Per-user burst limit. |
@@ -108,7 +108,7 @@ Limits per plan live in `PlanLimits` and are enforced by `Coach::RateLimiter`; e
 | Coach messages / day | 5 (`FREE_COACH_MESSAGES_PER_DAY`) | 50 (`COACH_DAILY_MESSAGES`) |
 | Calorie estimates / day | 3 (`FREE_MEAL_ESTIMATES_PER_DAY`) | 30 (`MEAL_ESTIMATES_PER_DAY`) |
 | Daily AI spend cap | $0.30 (`FREE_DAILY_COST_MICROS`) | $1.50 (`COACH_DAILY_COST_MICROS`) |
-| Coach model | `claude-haiku-5-5` (`FREE_COACH_MODEL`) | `claude-opus-5-5` (`COACH_MODEL`) |
+| Coach model | `claude-haiku-5-5` (`FREE_COACH_MODEL`) | `claude-sonnet-5-5` (`COACH_MODEL`) |
 | Calorie-estimate model | `claude-haiku-5-5` (`FREE_MEAL_ESTIMATE_MODEL`) | `claude-sonnet-5-5` (`MEAL_ESTIMATE_MODEL`) |
 | Coach check-ins | template text, no model call | written by the model |
 

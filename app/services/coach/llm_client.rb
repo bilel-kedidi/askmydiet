@@ -6,7 +6,7 @@ module Coach
     # Models named "ollama:<name>" run on a local Ollama server instead of the Anthropic API.
     OLLAMA_PREFIX = "ollama:"
 
-    DEFAULT_MODEL = ENV.fetch("COACH_MODEL", "claude-opus-5-5")
+    DEFAULT_MODEL = ENV.fetch("COACH_MODEL", "claude-sonnet-5-5")
     SUMMARY_MODEL = ENV.fetch("COACH_SUMMARY_MODEL", "claude-haiku-5-5")
     EFFORT = ENV.fetch("COACH_EFFORT", "medium")
 

@@ -35,6 +35,9 @@ gem "image_processing", "~> 1.2"
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 # gem "rack-cors"
 
+# Loads .env in development only (never in test, so specs can't reach the real API; production uses real env vars).
+gem "dotenv-rails", "~> 3.1", groups: [ :development ]
+
 group :development, :test do
   gem "rspec-rails", "~> 7.0"
   gem "rswag-specs"

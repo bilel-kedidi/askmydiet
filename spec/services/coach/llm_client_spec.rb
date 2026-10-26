@@ -63,7 +63,7 @@ RSpec.describe Coach::LlmClient do
     llm.stream(system: system, messages: messages, tools: Coach::Tools::DEFINITIONS)
 
     request = bodies.last
-    expect(request).to include("model" => "claude-opus-5-5", "stream" => true)
+    expect(request).to include("model" => "claude-sonnet-5-5", "stream" => true)
     expect(request["output_config"]).to eq("effort" => "medium")
     expect(request["system"].first).to include("cache_control" => { "type" => "ephemeral" })
     expect(request["tools"].map { |t| t["name"] }).to include("propose_plan_change")
