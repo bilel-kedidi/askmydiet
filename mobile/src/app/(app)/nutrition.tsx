@@ -18,7 +18,7 @@ export default function Nutrition() {
   const meals = useMealsOn(toISODate());
   const d = dash.data;
   const m = d?.macros;
-  const colors = { protein: theme.primary, carbs: theme.warn, fat: theme.danger };
+  const colors = { protein: theme.primary, carbs: theme.warn, fat: "#3B82F6" }; // not red: fat is not "bad"
   const rows = (["protein", "carbs", "fat"] as const).map((k) => ({ key: k, g: m ? m[`${k}_g` as const] : 0, pct: m?.share_pct[k] ?? null }));
   const hasMacros = !!m && rows.some((r) => r.g > 0);
   const list = [...(meals.data?.data ?? [])].sort((a, b) => ORDER.indexOf(a.meal_type) - ORDER.indexOf(b.meal_type) || a.logged_at.localeCompare(b.logged_at));
