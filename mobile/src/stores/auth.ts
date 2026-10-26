@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { api, ApiError, configureClient } from "@/api/client";
+import { queryClient } from "@/api/queryClient";
 import type { AuthResponse, User } from "@/api/types";
 import { deviceLanguage } from "@/i18n";
 import { deviceTimeZone } from "@/lib/dates";
@@ -23,6 +24,8 @@ type AuthState = {
 
 export const useAuth = create<AuthState>((set) => {
   const startSession = async ({ user, token }: AuthResponse) => {
+    // Never show one account's cached chat, meals or plan to the next account on this device.
+    queryClient.clear();
     await tokenStorage.set(token);
     configureClient({ token });
     set({ status: "signedIn", user });
@@ -32,6 +35,7 @@ export const useAuth = create<AuthState>((set) => {
   const endSession = async () => {
     configureClient({ token: null });
     await tokenStorage.clear();
+    queryClient.clear();
     set({ status: "signedOut", user: null });
     setMonitoringUser(null);
   };

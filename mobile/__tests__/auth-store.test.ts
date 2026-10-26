@@ -1,3 +1,4 @@
+import { queryClient } from "@/api/queryClient";
 import { configureClient } from "@/api/client";
 import { tokenStorage } from "@/lib/tokenStorage";
 import { useAuth } from "@/stores/auth";
@@ -56,4 +57,16 @@ it("sends the device time zone on signup", async () => {
   globalThis.fetch = fetchMock as never;
   await useAuth.getState().signup({ email: "a@b.co", password: "password123" });
   expect(JSON.parse(fetchMock.mock.calls[0][1].body).user.time_zone).toBeTruthy();
+});
+
+it("empties the query cache when a different account signs in or out", async () => {
+  queryClient.setQueryData(["coach"], { messages: ["from the previous user"] });
+  globalThis.fetch = jest.fn().mockResolvedValue(json(201, { user, token: "tok" })) as never;
+  await useAuth.getState().signup({ email: "new@b.co", password: "password123", name: "" });
+  expect(queryClient.getQueryData(["coach"])).toBeUndefined();
+
+  queryClient.setQueryData(["coach"], { messages: ["from this user"] });
+  globalThis.fetch = jest.fn().mockResolvedValue(json(204)) as never;
+  await useAuth.getState().logout();
+  expect(queryClient.getQueryData(["coach"])).toBeUndefined();
 });
