@@ -79,6 +79,10 @@ const recent = (days: number) => ({ from: addDays(toISODate(), -days), to: toISO
 export const useMeals = (days = 7) =>
   useQuery({ queryKey: [...keys.meals, days], queryFn: () => api.get<Collection<MealLog>>("/meal_logs", recent(days)) });
 
+/** Meals eaten on one day (local date). */
+export const useMealsOn = (date: string) =>
+  useQuery({ queryKey: [...keys.meals, "on", date], queryFn: () => api.get<Collection<MealLog>>("/meal_logs", { from: date, to: date }) });
+
 export const useCreateMeal = () =>
   useInvalidating((meal_log: Partial<MealLog> & { photo_signed_id?: string | null }) => api.post<MealLog>("/meal_logs", { meal_log }), keys.meals);
 

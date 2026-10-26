@@ -1,0 +1,20 @@
+{
+  "title": "Beslenme",
+  "ofTarget": "{{consumed}} / {{target}} kcal",
+  "macros": "Protein, karbonhidrat ve yağ",
+  "protein": "Protein",
+  "carbs": "Karbonhidrat",
+  "fat": "Yağ",
+  "share": "makro kalorilerinin %{{n}}'i",
+  "partial": "{{total}} öğünden {{n}} tanesinde makro yok, bu yüzden bu toplamlar eksik.",
+  "none": "Henüz makro yok. Fotoğraf ve metin tahminleri ile koç bunları ekler; öğün kaydederken kendin de girebilirsin.",
+  "meals": "Yenen öğünler",
+  "noMeals": "Bugün henüz öğün kaydedilmedi.",
+  "perMeal": "P {{p}} g · K {{c}} g · Y {{f}} g",
+  "hint": "Ayrıntı için dokun",
+  "proteinField": "Protein (g)",
+  "carbsField": "Karbonhidrat (g)",
+  "fatField": "Yağ (g)",
+  "optional": "Makrolar (isteğe bağlı)",
+  "estimateMacros": "Protein {{p}} g · Karbonhidrat {{c}} g · Yağ {{f}} g"
+}

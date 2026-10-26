@@ -13,6 +13,9 @@ module Coach
           properties: {
             name: { type: "string", description: "What was eaten" },
             calories: { type: "integer", description: "kcal; estimate if unknown" },
+            protein_g: { type: "number", description: "grams of protein (optional estimate)" },
+            carbs_g: { type: "number", description: "grams of carbohydrates (optional estimate)" },
+            fat_g: { type: "number", description: "grams of fat (optional estimate)" },
             meal_type: { type: "string", enum: MealLog::MEAL_TYPES },
             date: DATE
           },
@@ -125,7 +128,8 @@ module Coach
     private
 
     def log_meal(input)
-      meal = @user.meal_logs.create!(name: input["name"], calories: input["calories"], meal_type: input["meal_type"], eaten_on: date(input))
+      meal = @user.meal_logs.create!(name: input["name"], calories: input["calories"], meal_type: input["meal_type"], eaten_on: date(input),
+                                    protein_g: input["protein_g"], carbs_g: input["carbs_g"], fat_g: input["fat_g"])
       ok({ logged: "meal", id: meal.id, date: meal.eaten_on }, I18n.t("server.tools.meal", type: I18n.t("server.meal_types.#{meal.meal_type}", default: meal.meal_type), name: meal.name, kcal: meal.calories))
     end
 

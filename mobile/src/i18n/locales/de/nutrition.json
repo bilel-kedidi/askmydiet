@@ -1,0 +1,20 @@
+{
+  "title": "Ernährung",
+  "ofTarget": "{{consumed}} von {{target}} kcal",
+  "macros": "Eiweiß, Kohlenhydrate und Fett",
+  "protein": "Eiweiß",
+  "carbs": "Kohlenhydrate",
+  "fat": "Fett",
+  "share": "{{n}} % der Makro-Kalorien",
+  "partial": "Bei {{n}} von {{total}} Mahlzeiten fehlen die Makros, daher sind diese Summen unvollständig.",
+  "none": "Noch keine Makros. Schätzungen per Foto oder Text und der Coach fügen sie hinzu; du kannst sie auch beim Eintragen einer Mahlzeit eingeben.",
+  "meals": "Gegessene Mahlzeiten",
+  "noMeals": "Heute noch nichts eingetragen.",
+  "perMeal": "E {{p}} g · K {{c}} g · F {{f}} g",
+  "hint": "Tippen für Details",
+  "proteinField": "Eiweiß (g)",
+  "carbsField": "Kohlenhydrate (g)",
+  "fatField": "Fett (g)",
+  "optional": "Makros (optional)",
+  "estimateMacros": "Eiweiß {{p}} g · Kohlenhydrate {{c}} g · Fett {{f}} g"
+}

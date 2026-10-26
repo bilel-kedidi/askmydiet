@@ -13,6 +13,7 @@ class DashboardSummary
     {
       date: @date,
       calories: { consumed: consumed, target: target, remaining: target && (target - consumed) },
+      macros: macros,
       water: { consumed_ml: @user.water_logs.where(logged_on: @date).sum(:amount_ml), target_ml: profile&.water_target_ml },
       activity: activity,
       workouts_done: @user.workout_logs.done.where(performed_on: @date).count,
@@ -44,6 +45,19 @@ class DashboardSummary
   end
 
   private
+
+  # Grams eaten today and each macro's share of the calories those grams account for. Meals logged without macros
+  # (typed in by hand) are counted separately so the app can say the totals are partial.
+  def macros
+    meals = @user.meal_logs.where(eaten_on: @date)
+    protein, carbs, fat = %i[protein_g carbs_g fat_g].map { |c| meals.sum(c).to_f.round(1) }
+    kcal = { protein: protein * 4, carbs: carbs * 4, fat: fat * 9 }
+    total = kcal.values.sum
+    share = ->(v) { total.positive? ? (v * 100.0 / total).round : nil }
+    { protein_g: protein, carbs_g: carbs, fat_g: fat,
+      share_pct: { protein: share.(kcal[:protein]), carbs: share.(kcal[:carbs]), fat: share.(kcal[:fat]) },
+      meals_total: meals.count, meals_without_macros: meals.where(protein_g: nil, carbs_g: nil, fat_g: nil).count }
+  end
 
   def activity
     return unless @user.health_connected?

@@ -1,0 +1,20 @@
+{
+  "title": "Nutrition",
+  "ofTarget": "{{consumed}} sur {{target}} kcal",
+  "macros": "Protéines, glucides et lipides",
+  "protein": "Protéines",
+  "carbs": "Glucides",
+  "fat": "Lipides",
+  "share": "{{n}} % des calories des macros",
+  "partial": "{{n}} repas sur {{total}} n'ont pas de macros : ces totaux sont donc partiels.",
+  "none": "Pas encore de macros. Les estimations par photo ou texte et le coach les ajoutent ; tu peux aussi les saisir en enregistrant un repas.",
+  "meals": "Repas consommés",
+  "noMeals": "Aucun repas enregistré aujourd'hui.",
+  "perMeal": "P {{p}} g · G {{c}} g · L {{f}} g",
+  "hint": "Touche pour le détail",
+  "proteinField": "Protéines (g)",
+  "carbsField": "Glucides (g)",
+  "fatField": "Lipides (g)",
+  "optional": "Macros (facultatif)",
+  "estimateMacros": "Protéines {{p}} g · Glucides {{c}} g · Lipides {{f}} g"
+}

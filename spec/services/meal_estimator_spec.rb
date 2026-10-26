@@ -23,6 +23,21 @@ RSpec.describe MealEstimator do
     expect(CoachUsage.last).to have_attributes(purpose: "meal_estimate", user_id: user.id)
   end
 
+  it "sums macros from the items, and leaves them unknown (not zero) when the model gives none" do
+    with = estimate_json(items: [ { name: "Chicken", portion: "120 g", calories: 200, protein_g: 31.04, carbs_g: 0, fat_g: 4.5 },
+                                  { name: "Rice", portion: "1 cup", calories: 200, protein_g: 4, carbs_g: 44.2, fat_g: 0.4 } ], total_calories: 400)
+    result = described_class.new(user, llm: llm(with)).call(description: "chicken and rice")
+    expect(result).to have_attributes(protein_g: 35.0, carbs_g: 44.2, fat_g: 4.9)
+    expect(result.items.first).to include(protein_g: 31.0, fat_g: 4.5)
+
+    result = described_class.new(user, llm: llm(estimate_json)).call(description: "x")
+    expect(result).to have_attributes(protein_g: nil, carbs_g: nil, fat_g: nil)
+  end
+
+  it "asks the model for macros" do
+    expect(described_class::SCHEMA[:properties][:items][:items][:required]).to include("protein_g", "carbs_g", "fat_g")
+  end
+
   it "uses the plan's estimate model: a cheaper one for free, Sonnet for premium, recorded with the plan" do
     premium = create(:user)
     premium.apply_entitlement!(plan: "premium")

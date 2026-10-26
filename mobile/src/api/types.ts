@@ -89,6 +89,7 @@ export type WeighIn = { id: string; measured_on: string; weight_kg: number; note
 export type Dashboard = {
   date: string;
   calories: { consumed: number; target: number | null; remaining: number | null };
+  macros: { protein_g: number; carbs_g: number; fat_g: number; share_pct: { protein: number | null; carbs: number | null; fat: number | null }; meals_total: number; meals_without_macros: number };
   water: { consumed_ml: number; target_ml: number | null };
   activity: { steps: number; active_kcal: number | null } | null;
   workouts_done: number;
@@ -199,6 +200,9 @@ export type MealEstimate = {
   name: string;
   meal_type: MealType;
   calories: number;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
   confidence: "low" | "medium" | "high";
   notes: string;
   items: { name: string; portion: string; calories: number }[];

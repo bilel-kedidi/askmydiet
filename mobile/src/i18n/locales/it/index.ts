@@ -5,7 +5,8 @@ import extras from "./extras.json";
 import fields from "./fields.json";
 import forms from "./forms.json";
 import lib from "./lib.json";
+import nutrition from "./nutrition.json";
 import onboarding from "./onboarding.json";
 import screens from "./screens.json";
 
-export default { common, lib, auth, apiErrors, fields, onboarding, screens, forms, ...extras };
+export default { common, lib, auth, apiErrors, fields, onboarding, nutrition, screens, forms, ...extras };

@@ -4,6 +4,12 @@ RSpec.describe Coach::Tools do
   let(:user) { create(:user) }
   subject(:tools) { described_class.new(user) }
 
+  it "logs the macros the coach estimated with a meal" do
+    result = tools.execute("log_meal", { "name" => "Salade", "calories" => 450, "meal_type" => "lunch", "protein_g" => 30, "carbs_g" => 40.5, "fat_g" => 12 })
+    expect(result.error).to be_nil
+    expect(user.meal_logs.last).to have_attributes(protein_g: 30, carbs_g: 40.5, fat_g: 12)
+  end
+
   it "logs a meal for today by default" do
     result = tools.execute("log_meal", { "name" => "Salad", "calories" => 450, "meal_type" => "lunch" })
     expect(result.error).to be_nil

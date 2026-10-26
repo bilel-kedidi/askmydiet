@@ -1,0 +1,20 @@
+{
+  "title": "Nutrición",
+  "ofTarget": "{{consumed}} de {{target}} kcal",
+  "macros": "Proteínas, carbohidratos y grasas",
+  "protein": "Proteínas",
+  "carbs": "Carbohidratos",
+  "fat": "Grasas",
+  "share": "{{n}} % de las calorías de macros",
+  "partial": "{{n}} de {{total}} comidas no tienen macros, así que estos totales son parciales.",
+  "none": "Aún no hay macros. Las estimaciones por foto o texto y el coach los añaden; también puedes introducirlos al registrar una comida.",
+  "meals": "Comidas realizadas",
+  "noMeals": "Aún no hay comidas registradas hoy.",
+  "perMeal": "P {{p}} g · C {{c}} g · G {{f}} g",
+  "hint": "Toca para ver el detalle",
+  "proteinField": "Proteínas (g)",
+  "carbsField": "Carbohidratos (g)",
+  "fatField": "Grasas (g)",
+  "optional": "Macros (opcional)",
+  "estimateMacros": "Proteínas {{p}} g · Carbohidratos {{c}} g · Grasas {{f}} g"
+}

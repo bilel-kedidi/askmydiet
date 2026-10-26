@@ -24,6 +24,25 @@ RSpec.describe "Dashboard and summaries", type: :request do
       expect(json["weight"]).to include("latest_kg" => 85.0, "progress_pct" => 50.0)
     end
 
+    it "adds up today's macros with each one's share of the macro calories, and counts meals without them" do
+      create(:meal_log, user: user, eaten_on: today, calories: 500, protein_g: 40, carbs_g: 50, fat_g: 15)
+      create(:meal_log, user: user, eaten_on: today, calories: 300, protein_g: 10, carbs_g: 20, fat_g: 10)
+      create(:meal_log, user: user, eaten_on: today, calories: 100) # typed in by hand
+      create(:meal_log, user: user, eaten_on: today - 1, calories: 900, protein_g: 99, carbs_g: 99, fat_g: 99)
+
+      get "/api/v1/dashboard", headers: headers
+
+      expect(json["macros"]).to include("protein_g" => 50.0, "carbs_g" => 70.0, "fat_g" => 25.0, "meals_total" => 3, "meals_without_macros" => 1)
+      # 200 + 280 + 225 = 705 kcal of macros
+      expect(json["macros"]["share_pct"]).to eq("protein" => 28, "carbs" => 40, "fat" => 32)
+    end
+
+    it "has no shares before any macros are logged" do
+      get "/api/v1/dashboard", headers: headers
+      expect(json["macros"]).to include("protein_g" => 0.0, "meals_total" => 0)
+      expect(json["macros"]["share_pct"]).to eq("protein" => nil, "carbs" => nil, "fat" => nil)
+    end
+
     it "measures progress towards a gain goal, and none when maintaining" do
       user.profile.update!(goal_type: "gain", height_cm: 178, start_weight_kg: 60, target_weight_kg: 70)
       create(:weigh_in, user: user, measured_on: today, weight_kg: 65)

@@ -73,15 +73,17 @@ export default function Today() {
 
       {d ? (
         <>
-          <Card>
-            <Row>
-              <Text variant="heading">{tr("screens.today.calories")}</Text>
-              <Text muted>{target ? tr("screens.today.left", { n: Math.max(0, d.calories.remaining ?? 0) }) : ""}</Text>
-            </Row>
-            <Text style={{ fontSize: 32, fontWeight: "700" }}>{consumed}<Text muted> / {target || "—"} {tr("screens.kcal")}</Text></Text>
-            <ProgressBar value={consumed} max={target} over={consumed > target && target > 0} />
-            {target > 0 && consumed > target ? <Text variant="caption">{tr("screens.today.over", { n: consumed - target })}</Text> : null}
-          </Card>
+          <Pressable accessibilityRole="button" accessibilityHint={tr("nutrition.hint")} onPress={() => router.push("/nutrition")}>
+            <Card>
+              <Row>
+                <Text variant="heading">{tr("screens.today.calories")}</Text>
+                <Text muted>{target ? tr("screens.today.left", { n: Math.max(0, d.calories.remaining ?? 0) }) : ""}</Text>
+              </Row>
+              <Text style={{ fontSize: 32, fontWeight: "700" }}>{consumed}<Text muted> / {target || "—"} {tr("screens.kcal")}</Text></Text>
+              <ProgressBar value={consumed} max={target} over={consumed > target && target > 0} />
+              {target > 0 && consumed > target ? <Text variant="caption">{tr("screens.today.over", { n: consumed - target })}</Text> : null}
+            </Card>
+          </Pressable>
 
           <Card>
             <Row>

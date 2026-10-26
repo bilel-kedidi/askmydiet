@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { keys, useCreateMeal } from "@/api/hooks";
 import { ApiError } from "@/api/client";
 import type { MealEstimateResponse, MealType } from "@/api/types";
-import { errorMessage, fieldErrors, parseNumber } from "@/lib/forms";
+import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
 import { pickMealPhoto } from "@/lib/photo";
 import { Button, ButtonRow, Card, ErrorText, Screen, Segmented, Text, TextField, spacing, useTheme } from "@/ui";
 
@@ -42,6 +42,9 @@ export default function AddMeal() {
   const [mealType, setMealType] = useState<MealType>(TYPE_VALUES.some((x) => x === params.meal_type) ? (params.meal_type as MealType) : guessType());
   const [name, setName] = useState(params.name ?? "");
   const [calories, setCalories] = useState(params.calories ?? "");
+  const [protein, setProtein] = useState("");
+  const [carbs, setCarbs] = useState("");
+  const [fat, setFat] = useState("");
   const fe = fieldErrors(create.error);
 
   const reset = (m: Mode) => {
@@ -72,6 +75,9 @@ export default function AddMeal() {
       setResult(r);
       setName(r.estimate.name);
       setCalories(String(r.estimate.calories));
+      setProtein(numStr(r.estimate.protein_g));
+      setCarbs(numStr(r.estimate.carbs_g));
+      setFat(numStr(r.estimate.fat_g));
       setMealType(r.estimate.meal_type);
       void qc.invalidateQueries({ queryKey: keys.subscription });
     } catch (e) {
@@ -86,6 +92,7 @@ export default function AddMeal() {
     create.mutate(
       {
         plan_item_id: params.plan_item_id || null, meal_type: mealType, name: name.trim(), calories: parseNumber(calories),
+        protein_g: parseNumber(protein) ?? null, carbs_g: parseNumber(carbs) ?? null, fat_g: parseNumber(fat) ?? null,
         calorie_source: result ? "estimated" : "manual",
         estimate_details: result ? { confidence: result.estimate.confidence, notes: result.estimate.notes, items: result.estimate.items } : {},
         photo_signed_id: result?.photo_signed_id ?? null,
@@ -132,6 +139,9 @@ export default function AddMeal() {
           {photoUri && mode === "photo" ? <Image source={{ uri: photoUri }} style={{ width: "100%", height: 160, borderRadius: 14 }} accessibilityLabel={tr("forms.addMeal.mealPhoto")} /> : null}
           <Card>
             <Text variant="caption">{tr("forms.addMeal.estimateHeader", { level: tr(`forms.addMeal.confidence.${result.estimate.confidence}`) })}</Text>
+            {result.estimate.protein_g != null || result.estimate.carbs_g != null || result.estimate.fat_g != null ? (
+              <Text variant="caption">{tr("nutrition.estimateMacros", { p: numStr(result.estimate.protein_g) || "–", c: numStr(result.estimate.carbs_g) || "–", f: numStr(result.estimate.fat_g) || "–" })}</Text>
+            ) : null}
             {result.estimate.items.map((i, k) => (
               <View key={k} style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.md }}>
                 <Text style={{ flex: 1 }}>{i.name}<Text variant="caption">{i.portion ? `  ${i.portion}` : ""}</Text></Text>
@@ -152,6 +162,12 @@ export default function AddMeal() {
           <Segmented<MealType> value={mealType} onChange={setMealType} options={TYPES} />
           <TextField label={tr("forms.addMeal.meal")} value={name} onChangeText={setName} autoCapitalize="sentences" error={fe.name} />
           <TextField label={tr("forms.addMeal.calories")} value={calories} onChangeText={setCalories} keyboardType="number-pad" error={fe.calories} />
+          <Text variant="caption">{tr("nutrition.optional")}</Text>
+          <View style={{ flexDirection: "row", gap: spacing.sm }}>
+            <View style={{ flex: 1 }}><TextField label={tr("nutrition.proteinField")} value={protein} onChangeText={setProtein} keyboardType="decimal-pad" error={fe.protein_g} /></View>
+            <View style={{ flex: 1 }}><TextField label={tr("nutrition.carbsField")} value={carbs} onChangeText={setCarbs} keyboardType="decimal-pad" error={fe.carbs_g} /></View>
+            <View style={{ flex: 1 }}><TextField label={tr("nutrition.fatField")} value={fat} onChangeText={setFat} keyboardType="decimal-pad" error={fe.fat_g} /></View>
+          </View>
           {create.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(create.error)}</ErrorText> : null}
           {fe.photo ? <ErrorText>{fe.photo}</ErrorText> : null}
           <ButtonRow>

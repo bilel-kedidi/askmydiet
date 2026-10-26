@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { Redirect, Stack, usePathname, useRouter } from "expo-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator } from "react-native";
 
 import { useProfile } from "@/api/hooks";
@@ -13,6 +14,7 @@ import { Centered, QueryState, useTheme } from "@/ui";
 
 export default function AppLayout() {
   const t = useTheme();
+  const { t: tr } = useTranslation();
   const { data: profile, isPending, error, refetch } = useProfile();
   const pathname = usePathname();
   const router = useRouter();
@@ -46,6 +48,7 @@ export default function AppLayout() {
       <Stack.Screen name="add-meal" options={{ title: "Log meal", presentation: "modal" }} />
       <Stack.Screen name="add-workout" options={{ title: "Log workout", presentation: "modal" }} />
       <Stack.Screen name="add-weight" options={{ title: "Log weight", presentation: "modal" }} />
+      <Stack.Screen name="nutrition" options={{ title: tr("nutrition.title") }} />
       <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
       <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />
       <Stack.Screen name="paywall" options={{ title: "Premium", presentation: "modal" }} />
