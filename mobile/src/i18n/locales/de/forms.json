@@ -41,7 +41,18 @@
     "meal": "Mahlzeit",
     "calories": "Kalorien (kcal)",
     "saveMeal": "Mahlzeit speichern",
-    "estimateNote": "Das ist eine Schätzung. Ändere die Zahlen unten, wenn du es besser weißt."
+    "estimateNote": "Das ist eine Schätzung. Ändere die Zahlen unten, wenn du es besser weißt.",
+    "scan": "Scannen",
+    "scanHint": "Halte die Kamera auf den Barcode der Verpackung.",
+    "lookingUp": "Produkt wird gesucht…",
+    "productNotFound": "Produkt nicht gefunden. Versuch ein anderes oder gib es von Hand ein.",
+    "lookupFailed": "Das Produkt konnte nicht abgerufen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "cameraNeeded": "Erlaube die Kamera, um den Barcode eines verpackten Lebensmittels zu scannen.",
+    "allowCamera": "Kamera erlauben",
+    "scanned": "Gescannt · {{kcal}} kcal pro 100 g",
+    "amountGrams": "Gegessene Menge (g oder ml)",
+    "servingHint": "Eine Portion sind {{g}} g",
+    "scanAnother": "Weiteres scannen"
   },
   "addWeight": {
     "weight": "Gewicht ({{unit}})",

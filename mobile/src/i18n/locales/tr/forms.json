@@ -41,7 +41,18 @@
     "meal": "Öğün",
     "calories": "Kalori (kcal)",
     "saveMeal": "Öğünü kaydet",
-    "estimateNote": "Bu bir tahmindir. Daha iyi biliyorsan aşağıdaki sayıları değiştir."
+    "estimateNote": "Bu bir tahmindir. Daha iyi biliyorsan aşağıdaki sayıları değiştir.",
+    "scan": "Tara",
+    "scanHint": "Kamerayı ambalajdaki barkoda tut.",
+    "lookingUp": "Ürün aranıyor…",
+    "productNotFound": "Bu ürünü bulamadık. Başka birini dene ya da elle gir.",
+    "lookupFailed": "Ürün aranamadı. Bağlantını kontrol edip tekrar dene.",
+    "cameraNeeded": "Paketli bir yiyeceğin barkodunu taramak için kameraya izin ver.",
+    "allowCamera": "Kameraya izin ver",
+    "scanned": "Tarandı · 100 g başına {{kcal}} kcal",
+    "amountGrams": "Yenen miktar (g veya ml)",
+    "servingHint": "Bir porsiyon {{g}} g",
+    "scanAnother": "Başka tara"
   },
   "addWeight": {
     "weight": "Kilo ({{unit}})",

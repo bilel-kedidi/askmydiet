@@ -9,6 +9,7 @@ import { formatHeight, formatWeight } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
 import { Button, Card, Row, Screen, Segmented, Text } from "@/ui";
 import type { UnitSystem } from "@/api/types";
+import { LegalLinks } from "@/ui/LegalLinks";
 
 export default function Settings() {
   const { t: tr } = useTranslation();
@@ -77,6 +78,7 @@ export default function Settings() {
       <Button title={tr("screens.settings.health")} variant="secondary" onPress={() => router.push("/health")} />
       <Button title={tr("screens.settings.reminders")} variant="secondary" onPress={() => router.push("/reminders")} />
       <Button title={tr("screens.settings.dailyPlan")} variant="secondary" onPress={() => router.push("/plan")} />
+      <LegalLinks />
       <Button title={tr("screens.settings.logOut")} variant="secondary" onPress={() => void logout()} />
       <Button title={tr("screens.settings.deleteAccount")} variant="danger" onPress={confirmDelete} />
     </Screen>

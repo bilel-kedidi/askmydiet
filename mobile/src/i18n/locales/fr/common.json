@@ -36,5 +36,9 @@
     "library": "Autorise l'accès aux photos dans les Réglages pour choisir la photo d'un repas."
   },
   "channelReminders": "Rappels",
-  "weightChart": "Graphique du poids"
+  "weightChart": "Graphique du poids",
+  "legal": {
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation"
+  }
 }

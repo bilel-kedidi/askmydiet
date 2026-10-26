@@ -28,14 +28,16 @@
       },
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com"
+        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com"
+        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
   },

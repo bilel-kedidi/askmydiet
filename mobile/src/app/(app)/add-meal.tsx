@@ -1,3 +1,4 @@
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,12 +12,13 @@ import { ApiError } from "@/api/client";
 import type { MealEstimateResponse, MealType } from "@/api/types";
 import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
 import { pickMealPhoto } from "@/lib/photo";
+import { lookupBarcode, ProductNotFound, scaleProduct, type Product } from "@/lib/barcode";
 import { estimateMeter } from "@/lib/plan";
 import { Button, ButtonRow, Card, ErrorText, Screen, Segmented, Text, TextField, spacing, useTheme } from "@/ui";
 import { LimitCard } from "@/ui/LimitCard";
 
 const TYPE_VALUES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
-type Mode = "photo" | "describe" | "manual";
+type Mode = "photo" | "describe" | "scan" | "manual";
 
 function guessType(): MealType {
   const h = new Date().getHours();
@@ -24,7 +26,7 @@ function guessType(): MealType {
 }
 
 export default function AddMeal() {
-  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string }>();
+  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string }>();
   const router = useRouter();
   const t = useTheme();
   const { t: tr } = useTranslation();
@@ -48,13 +50,48 @@ export default function AddMeal() {
   const [mealType, setMealType] = useState<MealType>(TYPE_VALUES.some((x) => x === params.meal_type) ? (params.meal_type as MealType) : guessType());
   const [name, setName] = useState(params.name ?? "");
   const [calories, setCalories] = useState(params.calories ?? "");
-  const [protein, setProtein] = useState("");
-  const [carbs, setCarbs] = useState("");
-  const [fat, setFat] = useState("");
+  const [protein, setProtein] = useState(params.protein_g ?? "");
+  const [carbs, setCarbs] = useState(params.carbs_g ?? "");
+  const [fat, setFat] = useState(params.fat_g ?? "");
   const fe = fieldErrors(create.error);
+
+  // Barcode scan: the product's values are per 100 g; the user says how much they ate and the fields follow.
+  const [camera, requestCamera] = useCameraPermissions();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [grams, setGrams] = useState("");
+  const [looking, setLooking] = useState(false);
+
+  const applyGrams = (p: Product, value: string) => {
+    setGrams(value);
+    const g = parseNumber(value);
+    if (g === undefined || g <= 0) return;
+    const s = scaleProduct(p, g);
+    setCalories(String(s.calories));
+    setProtein(numStr(s.protein_g));
+    setCarbs(numStr(s.carbs_g));
+    setFat(numStr(s.fat_g));
+  };
+
+  const onBarcode = async (code: string) => {
+    if (looking || product) return;
+    setLooking(true);
+    setError(null);
+    try {
+      const p = await lookupBarcode(code);
+      setProduct(p);
+      setName(p.name);
+      applyGrams(p, String(p.servingG ?? 100));
+    } catch (e) {
+      setError(e instanceof ProductNotFound ? tr("forms.addMeal.productNotFound") : tr("forms.addMeal.lookupFailed"));
+    } finally {
+      // A short pause so the same code isn't read again at once.
+      setTimeout(() => setLooking(false), 1500);
+    }
+  };
 
   const reset = (m: Mode) => {
     setMode(m);
+    setProduct(null);
     setResult(null);
     setError(null);
   };
@@ -109,12 +146,12 @@ export default function AddMeal() {
     );
 
   const canEstimate = mode === "photo" ? !!photoUri : text.trim().length > 2;
-  const showForm = mode === "manual" || !!result;
+  const showForm = mode === "manual" || !!result || !!product;
 
   return (
     <Screen>
       {!prefilled ? (
-        <Segmented<Mode> value={mode} onChange={reset} options={[{ value: "photo", label: tr("forms.addMeal.photo") }, { value: "describe", label: tr("forms.addMeal.describe") }, { value: "manual", label: tr("forms.addMeal.manual") }]} />
+        <Segmented<Mode> value={mode} onChange={reset} options={[{ value: "photo", label: tr("forms.addMeal.photo") }, { value: "describe", label: tr("forms.addMeal.describe") }, { value: "scan", label: tr("forms.addMeal.scan") }, { value: "manual", label: tr("forms.addMeal.manual") }]} />
       ) : null}
 
       {mode === "photo" && !result ? (
@@ -134,7 +171,37 @@ export default function AddMeal() {
         <TextField label={tr("forms.addMeal.whatDidYouEat")} value={text} onChangeText={setText} placeholder={tr("forms.addMeal.describePlaceholder")} multiline autoCapitalize="sentences" style={{ minHeight: 90, textAlignVertical: "top" }} />
       ) : null}
 
-      {mode !== "manual" && !result ? (
+      {mode === "scan" && !product ? (
+        camera?.granted ? (
+          <>
+            <View style={{ height: 260, borderRadius: 14, overflow: "hidden" }}>
+              <CameraView
+                style={{ flex: 1 }}
+                facing="back"
+                barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e"] }}
+                onBarcodeScanned={({ data }) => void onBarcode(data)}
+                accessibilityLabel={tr("forms.addMeal.scanHint")}
+              />
+            </View>
+            <Text muted>{looking ? tr("forms.addMeal.lookingUp") : tr("forms.addMeal.scanHint")}</Text>
+          </>
+        ) : (
+          <>
+            <Card><Text muted>{tr("forms.addMeal.cameraNeeded")}</Text></Card>
+            <Button title={tr("forms.addMeal.allowCamera")} onPress={() => void requestCamera()} />
+          </>
+        )
+      ) : null}
+
+      {mode === "scan" && product ? (
+        <Card>
+          <Text variant="caption">{tr("forms.addMeal.scanned", { kcal: Math.round(product.per100.kcal) })}</Text>
+          <TextField label={tr("forms.addMeal.amountGrams")} value={grams} onChangeText={(v) => applyGrams(product, v)} keyboardType="decimal-pad" hint={product.servingG ? tr("forms.addMeal.servingHint", { g: product.servingG }) : undefined} />
+          <Button title={tr("forms.addMeal.scanAnother")} variant="secondary" onPress={() => reset("scan")} />
+        </Card>
+      ) : null}
+
+      {mode !== "manual" && mode !== "scan" && !result ? (
         busy ? (
           <Card><View style={{ flexDirection: "row", gap: spacing.md, alignItems: "center" }}><ActivityIndicator /><Text muted>{tr("forms.addMeal.estimating")}</Text></View></Card>
         ) : (
@@ -164,7 +231,7 @@ export default function AddMeal() {
 
       <ErrorText>{error}</ErrorText>
       {limitCard ? <LimitCard kind="estimate" upgrade={limitCard.upgrade} retryAfter={limitCard.retryAfter} premiumLimit={sub?.premium_limits.estimates_per_day} /> : null}
-      {meter && sub && !sub.premium && !meter.reached && mode !== "manual" ? <Text variant="caption">{tr("forms.limit.estimatesLeft", { left: meter.left })}</Text> : null}
+      {meter && sub && !sub.premium && !meter.reached && (mode === "photo" || mode === "describe") ? <Text variant="caption">{tr("forms.limit.estimatesLeft", { left: meter.left })}</Text> : null}
 
       {showForm ? (
         <>

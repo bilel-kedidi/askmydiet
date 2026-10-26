@@ -36,5 +36,9 @@
     "library": "Consenti l'accesso alle foto nelle Impostazioni per scegliere la foto di un pasto."
   },
   "channelReminders": "Promemoria",
-  "weightChart": "Grafico del peso"
+  "weightChart": "Grafico del peso",
+  "legal": {
+    "privacy": "Informativa sulla privacy",
+    "terms": "Termini di utilizzo"
+  }
 }

@@ -41,7 +41,18 @@
     "meal": "Comida",
     "calories": "Calorías (kcal)",
     "saveMeal": "Guardar comida",
-    "estimateNote": "Es una estimación. Cambia los números de abajo si sabes más."
+    "estimateNote": "Es una estimación. Cambia los números de abajo si sabes más.",
+    "scan": "Escanear",
+    "scanHint": "Apunta la cámara al código de barras del envase.",
+    "lookingUp": "Buscando el producto…",
+    "productNotFound": "No encontramos ese producto. Prueba con otro o introdúcelo a mano.",
+    "lookupFailed": "No se pudo buscar el producto. Revisa tu conexión e inténtalo de nuevo.",
+    "cameraNeeded": "Permite la cámara para escanear el código de barras de un alimento envasado.",
+    "allowCamera": "Permitir cámara",
+    "scanned": "Escaneado · {{kcal}} kcal por 100 g",
+    "amountGrams": "Cantidad consumida (g o ml)",
+    "servingHint": "Una ración son {{g}} g",
+    "scanAnother": "Escanear otro"
   },
   "addWeight": {
     "weight": "Peso ({{unit}})",

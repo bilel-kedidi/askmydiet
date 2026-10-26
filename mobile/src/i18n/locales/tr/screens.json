@@ -68,7 +68,8 @@
     "deleteTitle": "Öğün silinsin mi?",
     "longPressHint": "Silmek için uzun bas",
     "estimated": "tahmini",
-    "longPressNote": "Bir öğünü silmek için üzerine uzun bas."
+    "longPressNote": "Bir öğünü silmek için üzerine uzun bas.",
+    "logAgain": "Tekrar ekle"
   },
   "weight": {
     "logWeight": "Kilo ekle",

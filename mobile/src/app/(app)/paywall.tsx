@@ -6,6 +6,7 @@ import { Alert, Linking, Platform } from "react-native";
 
 import { api } from "@/api/client";
 import { useSubscription } from "@/api/hooks";
+import { LegalLinks } from "@/ui/LegalLinks";
 import type { Subscription } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
 import { coachMeter, estimateMeter, featureRows, leftToday } from "@/lib/plan";
@@ -103,6 +104,7 @@ export default function Paywall() {
       <Text muted>{tr("paywall.intro")}</Text>
       <QueryState loading={sub.isPending} error={sub.error} onRetry={sub.refetch} />
       <ErrorText>{error}</ErrorText>
+      <LegalLinks />
 
       {s ? (
         <>

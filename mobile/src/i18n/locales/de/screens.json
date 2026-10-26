@@ -68,7 +68,8 @@
     "deleteTitle": "Mahlzeit löschen?",
     "longPressHint": "Lange drücken zum Löschen",
     "estimated": "geschätzt",
-    "longPressNote": "Drücke lange auf eine Mahlzeit, um sie zu löschen."
+    "longPressNote": "Drücke lange auf eine Mahlzeit, um sie zu löschen.",
+    "logAgain": "Erneut eintragen"
   },
   "weight": {
     "logWeight": "Gewicht eintragen",

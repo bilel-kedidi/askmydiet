@@ -68,7 +68,8 @@
     "deleteTitle": "Supprimer le repas ?",
     "longPressHint": "Appui long pour supprimer",
     "estimated": "estimé",
-    "longPressNote": "Appuie longuement sur un repas pour le supprimer."
+    "longPressNote": "Appuie longuement sur un repas pour le supprimer.",
+    "logAgain": "Ajouter à nouveau"
   },
   "weight": {
     "logWeight": "Ajouter un poids",

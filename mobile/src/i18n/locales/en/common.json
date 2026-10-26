@@ -36,5 +36,9 @@
     "library": "Allow photo access in Settings to choose a meal photo."
   },
   "channelReminders": "Reminders",
-  "weightChart": "Weight chart"
+  "weightChart": "Weight chart",
+  "legal": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use"
+  }
 }

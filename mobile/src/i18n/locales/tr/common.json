@@ -36,5 +36,9 @@
     "library": "Yemek fotoğrafı seçmek için Ayarlar'dan fotoğraf erişimine izin ver."
   },
   "channelReminders": "Hatırlatıcılar",
-  "weightChart": "Kilo grafiği"
+  "weightChart": "Kilo grafiği",
+  "legal": {
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları"
+  }
 }

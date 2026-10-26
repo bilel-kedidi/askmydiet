@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { fieldErrors, errorMessage } from "@/lib/forms";
 import { useAuth } from "@/stores/auth";
 import { Button, ErrorText, Screen, TextField } from "@/ui";
+import { LegalLinks } from "@/ui/LegalLinks";
 
 export default function Signup() {
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ export default function Signup() {
       <TextField label={t("auth.password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" hint={t("auth.min8")} error={fe.password} />
       {error && !Object.keys(fe).length ? <ErrorText>{errorMessage(error)}</ErrorText> : null}
       <Button title={t("auth.createAccount")} onPress={submit} loading={busy} disabled={!email || password.length < 8} />
+      <LegalLinks />
     </Screen>
   );
 }

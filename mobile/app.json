@@ -57,6 +57,14 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Coach Diet uses the camera to scan the barcode of packaged foods.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-dev-client",
       "react-native-health-connect",
       [
@@ -102,7 +110,8 @@
             ]
           }
         }
-      ]
+      ],
+      "@sentry/react-native"
     ],
     "scheme": "coachdiet",
     "owner": "bilel.kedidi",

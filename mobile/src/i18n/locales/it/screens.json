@@ -68,7 +68,8 @@
     "deleteTitle": "Eliminare il pasto?",
     "longPressHint": "Tieni premuto per eliminare",
     "estimated": "stimato",
-    "longPressNote": "Tieni premuto su un pasto per eliminarlo."
+    "longPressNote": "Tieni premuto su un pasto per eliminarlo.",
+    "logAgain": "Registra di nuovo"
   },
   "weight": {
     "logWeight": "Registra il peso",

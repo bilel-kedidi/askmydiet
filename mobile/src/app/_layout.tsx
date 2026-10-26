@@ -7,9 +7,12 @@ import { ActivityIndicator } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import "@/i18n";
+import { initMonitoring } from "@/lib/monitoring";
 import { selectIsSignedIn, useAuth } from "@/stores/auth";
 import { Centered } from "@/ui";
 import { UpdateGate } from "@/updates/UpdateGate";
+
+initMonitoring();
 
 export default function RootLayout() {
   const { t: tr } = useTranslation();

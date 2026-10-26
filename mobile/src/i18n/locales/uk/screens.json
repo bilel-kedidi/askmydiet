@@ -74,7 +74,8 @@
     "deleteTitle": "Видалити страву?",
     "longPressHint": "Утримуй, щоб видалити",
     "estimated": "оцінка",
-    "longPressNote": "Утримуй страву, щоб видалити її."
+    "longPressNote": "Утримуй страву, щоб видалити її.",
+    "logAgain": "Додати ще раз"
   },
   "weight": {
     "logWeight": "Додати вагу",

@@ -68,7 +68,8 @@
     "deleteTitle": "Delete meal?",
     "longPressHint": "Long press to delete",
     "estimated": "estimated",
-    "longPressNote": "Long-press a meal to delete it."
+    "longPressNote": "Long-press a meal to delete it.",
+    "logAgain": "Log again"
   },
   "weight": {
     "logWeight": "Log weight",

@@ -36,5 +36,9 @@
     "library": "Permite el acceso a las fotos en Ajustes para elegir la foto de una comida."
   },
   "channelReminders": "Recordatorios",
-  "weightChart": "Gráfico de peso"
+  "weightChart": "Gráfico de peso",
+  "legal": {
+    "privacy": "Política de privacidad",
+    "terms": "Términos de uso"
+  }
 }

@@ -68,7 +68,8 @@
     "deleteTitle": "¿Eliminar la comida?",
     "longPressHint": "Mantén pulsado para eliminar",
     "estimated": "estimado",
-    "longPressNote": "Mantén pulsada una comida para eliminarla."
+    "longPressNote": "Mantén pulsada una comida para eliminarla.",
+    "logAgain": "Registrar de nuevo"
   },
   "weight": {
     "logWeight": "Registrar peso",

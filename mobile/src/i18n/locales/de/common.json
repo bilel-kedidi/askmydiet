@@ -36,5 +36,9 @@
     "library": "Erlaube in den Einstellungen den Zugriff auf Fotos, um ein Mahlzeitenfoto auszuwählen."
   },
   "channelReminders": "Erinnerungen",
-  "weightChart": "Gewichtsdiagramm"
+  "weightChart": "Gewichtsdiagramm",
+  "legal": {
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
+  }
 }

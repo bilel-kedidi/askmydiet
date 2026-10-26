@@ -18,3 +18,6 @@ jest.mock("react-native-purchases", () => ({
 
 import i18n from "@/i18n";
 void i18n.changeLanguage("en");
+
+// Crash reporting is off in tests (and the Sentry package ships ES modules jest doesn't transform).
+jest.mock("@/lib/monitoring", () => ({ initMonitoring: jest.fn(), reportError: jest.fn(), setMonitoringUser: jest.fn() }));

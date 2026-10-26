@@ -41,7 +41,18 @@
     "meal": "Meal",
     "calories": "Calories (kcal)",
     "saveMeal": "Save meal",
-    "estimateNote": "This is an estimate. Change the numbers below if you know better."
+    "estimateNote": "This is an estimate. Change the numbers below if you know better.",
+    "scan": "Scan",
+    "scanHint": "Point the camera at the barcode on the package.",
+    "lookingUp": "Looking up the product…",
+    "productNotFound": "We couldn't find that product. Try another one or enter it by hand.",
+    "lookupFailed": "Couldn't look the product up. Check your connection and try again.",
+    "cameraNeeded": "Allow the camera to scan the barcode of a packaged food.",
+    "allowCamera": "Allow camera",
+    "scanned": "Scanned · {{kcal}} kcal per 100 g",
+    "amountGrams": "Amount eaten (g or ml)",
+    "servingHint": "One serving is {{g}} g",
+    "scanAnother": "Scan another"
   },
   "addWeight": {
     "weight": "Weight ({{unit}})",

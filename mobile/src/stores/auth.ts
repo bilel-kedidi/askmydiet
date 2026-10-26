@@ -5,6 +5,7 @@ import type { AuthResponse, User } from "@/api/types";
 import { deviceLanguage } from "@/i18n";
 import { deviceTimeZone } from "@/lib/dates";
 import { tokenStorage } from "@/lib/tokenStorage";
+import { setMonitoringUser } from "@/lib/monitoring";
 
 type Status = "loading" | "signedOut" | "signedIn";
 
@@ -25,12 +26,14 @@ export const useAuth = create<AuthState>((set) => {
     await tokenStorage.set(token);
     configureClient({ token });
     set({ status: "signedIn", user });
+    setMonitoringUser(user.id);
   };
 
   const endSession = async () => {
     configureClient({ token: null });
     await tokenStorage.clear();
     set({ status: "signedOut", user: null });
+    setMonitoringUser(null);
   };
 
   configureClient({ onUnauthorized: () => void endSession() });
@@ -46,6 +49,7 @@ export const useAuth = create<AuthState>((set) => {
       try {
         const user = await api.get<User>("/account");
         set({ status: "signedIn", user });
+        setMonitoringUser(user.id);
       } catch (e) {
         // 401 already cleared the session via onUnauthorized; on network errors keep the token for next launch.
         if (!(e instanceof ApiError) || e.status !== 401) configureClient({ token: null });
