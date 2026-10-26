@@ -64,5 +64,8 @@
   "confirmSub": "Wir haben einen Link an {{email}} geschickt. Mit der Bestätigung kannst du dein Konto wiederherstellen, falls du dein Passwort vergisst. Du kannst weitermachen und es später tun.",
   "resend": "E-Mail erneut senden",
   "resent": "Erneut gesendet. Schau in dein Postfach.",
-  "changeLater": "Das kannst du später alles in den Einstellungen ändern."
+  "changeLater": "Das kannst du später alles in den Einstellungen ändern.",
+  "chartToday": "Heute",
+  "chartLabel": "Voraussichtliches Gewicht: von {{from}} auf {{to}} bis {{date}}",
+  "chartNote": "Eine Schätzung, wenn du dem Plan folgst."
 }

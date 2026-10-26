@@ -64,5 +64,8 @@
   "confirmSub": "Abbiamo inviato un link a {{email}}. Confermare ti permette di recuperare l'account se dimentichi la password. Puoi continuare e farlo più tardi.",
   "resend": "Reinvia l'email",
   "resent": "Inviata di nuovo. Controlla la posta.",
-  "changeLater": "Potrai cambiare tutto più tardi nelle Impostazioni."
+  "changeLater": "Potrai cambiare tutto più tardi nelle Impostazioni.",
+  "chartToday": "Oggi",
+  "chartLabel": "Peso previsto: da {{from}} a {{to}} entro il {{date}}",
+  "chartNote": "Una stima, se segui il piano."
 }

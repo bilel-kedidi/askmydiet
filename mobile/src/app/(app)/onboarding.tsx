@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { api, ApiError } from "@/api/client";
 import { useCreateWeighIn, useGoalPreview, useProfile, useUpdateAccount, useUpdateProfile } from "@/api/hooks";
+import { ProjectionChart } from "@/ui/ProjectionChart";
 import type { ActivityLevel, GoalPace, GoalPreviewParams, GoalType, Sex, UnitSystem } from "@/api/types";
 import { errorMessage, parseNumber } from "@/lib/forms";
 import { ACTIVITY_OPTIONS, GOAL_OPTIONS, formatLongDate, formatWeeks, goalVerb, useDebounced, validateAboutYou } from "@/lib/goal";
@@ -224,6 +225,8 @@ export default function Onboarding() {
                     <Card>
                       <Text variant="caption">{tr("onboarding.steadyPace", { pace: formatWeight(p.recommended_pace_kg_per_week, units) })}</Text>
                       <Text variant="heading">{tr("onboarding.goalBy", { verb: goalVerb(goalType), weight: formatWeight(p.kg_to_change, units), date: formatLongDate(p.estimated_date_at_recommended_pace) })}</Text>
+                      {w ? <ProjectionChart startKg={w} targetKg={p.target_weight_kg} endDate={p.estimated_date_at_recommended_pace} units={units} /> : null}
+                      <Text variant="caption">{tr("onboarding.chartNote")}</Text>
                       <Text variant="caption">{goalType === "lose" && p.kg_to_change > (w ?? 0) * 0.2 ? tr("onboarding.bigGoal") : tr("onboarding.pickPace")}</Text>
                     </Card>
                   ) : null}
@@ -265,6 +268,12 @@ export default function Onboarding() {
             )}
           </Card>
           <QueryState loading={preview.isPending} error={preview.error} onRetry={preview.refetch} />
+          {goalType !== "maintain" && p && w && chosen?.target_date ? (
+            <Card>
+              <ProjectionChart startKg={w} targetKg={p.target_weight_kg} endDate={chosen.target_date} units={units} />
+              <Text variant="caption">{tr("onboarding.chartNote")}</Text>
+            </Card>
+          ) : null}
           {p?.paces.map((x) => (
             <OptionCard
               key={x.weekly_kg}

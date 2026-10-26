@@ -64,5 +64,8 @@
   "confirmSub": "Nous avons envoyé un lien à {{email}}. La confirmation te permet de récupérer ton compte si tu oublies ton mot de passe. Tu peux continuer et le faire plus tard.",
   "resend": "Renvoyer l'e-mail",
   "resent": "Renvoyé. Vérifie ta boîte de réception.",
-  "changeLater": "Tu pourras tout modifier plus tard dans les Réglages."
+  "changeLater": "Tu pourras tout modifier plus tard dans les Réglages.",
+  "chartToday": "Aujourd'hui",
+  "chartLabel": "Poids prévu : de {{from}} à {{to}} d'ici le {{date}}",
+  "chartNote": "Une estimation, si tu suis le plan."
 }

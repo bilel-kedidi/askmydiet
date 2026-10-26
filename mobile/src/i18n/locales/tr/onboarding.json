@@ -64,5 +64,8 @@
   "confirmSub": "{{email}} adresine bir bağlantı gönderdik. Onaylamak, şifreni unutursan hesabını kurtarmanı sağlar. Devam edip daha sonra yapabilirsin.",
   "resend": "E-postayı yeniden gönder",
   "resent": "Yeniden gönderildi. Gelen kutunu kontrol et.",
-  "changeLater": "Bunların hepsini daha sonra Ayarlar'dan değiştirebilirsin."
+  "changeLater": "Bunların hepsini daha sonra Ayarlar'dan değiştirebilirsin.",
+  "chartToday": "Bugün",
+  "chartLabel": "Tahmini kilo: {{from}} değerinden {{date}} tarihine kadar {{to}} değerine",
+  "chartNote": "Planı izlersen bir tahmin."
 }

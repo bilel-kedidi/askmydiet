@@ -64,5 +64,8 @@
   "confirmSub": "We sent a link to {{email}}. Confirming lets you recover your account if you forget your password. You can keep going and do it later.",
   "resend": "Resend email",
   "resent": "Sent again. Check your inbox.",
-  "changeLater": "You can change any of this later in Settings."
+  "changeLater": "You can change any of this later in Settings.",
+  "chartToday": "Today",
+  "chartLabel": "Projected weight: from {{from}} to {{to}} by {{date}}",
+  "chartNote": "An estimate, if you follow the plan."
 }
