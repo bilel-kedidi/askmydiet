@@ -10,7 +10,17 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.bilel.coachdiet",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "fr",
+          "uk",
+          "de",
+          "es",
+          "it",
+          "tr"
+        ],
+        "CFBundleDevelopmentRegion": "en"
       }
     },
     "android": {
@@ -67,7 +77,32 @@
           "background": false
         }
       ],
-      "expo-updates"
+      "expo-updates",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "en",
+              "fr",
+              "uk",
+              "de",
+              "es",
+              "it",
+              "tr"
+            ],
+            "android": [
+              "en",
+              "fr",
+              "uk",
+              "de",
+              "es",
+              "it",
+              "tr"
+            ]
+          }
+        }
+      ]
     ],
     "scheme": "coachdiet",
     "owner": "bilel.kedidi",

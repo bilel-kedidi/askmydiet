@@ -3,9 +3,9 @@
     "today": "Сьогодні",
     "coach": "Коуч",
     "meals": "Їжа",
-    "workouts": "Тренування",
+    "workouts": "Спорт",
     "weight": "Вага",
-    "settings": "Налаштування"
+    "settings": "Опції"
   },
   "mealType": {
     "breakfast": "Сніданок",
@@ -41,7 +41,7 @@
     "streakDays_many": "{{count}} днів",
     "streakDays_other": "{{count}} дня",
     "workouts": "Тренування",
-    "workoutsToday": "{{n}} сьогодні",
+    "workoutsToday": "{{n}}",
     "weight": "Вага",
     "goal": "Мета",
     "maintainAround": "Утримувати близько {{weight}}",
@@ -65,7 +65,8 @@
     "workoutsCount_one": "{{count}} тренування",
     "workoutsCount_few": "{{count}} тренування",
     "workoutsCount_many": "{{count}} тренувань",
-    "workoutsCount_other": "{{count}} тренування"
+    "workoutsCount_other": "{{count}} тренування",
+    "workoutsLabel": "Тренування сьогодні"
   },
   "meals": {
     "logAMeal": "Додати страву",

@@ -125,7 +125,7 @@ export default function Today() {
 
           <Row>
             <Card style={{ flex: 1 }}><Text variant="caption">{tr("screens.today.streak")}</Text><Text variant="heading">{tr("screens.today.streakDays", { count: d.streak_days })}</Text></Card>
-            <Card style={{ flex: 1 }}><Text variant="caption">{tr("screens.today.workouts")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card>
+            <Card style={{ flex: 1 }}><Text variant="caption">{tr("screens.today.workoutsLabel")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card>
             <Card style={{ flex: 1 }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card>
           </Row>
 

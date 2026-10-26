@@ -1,4 +1,5 @@
 /// <reference types="jest" />
+jest.mock("expo-localization", () => ({ getLocales: jest.fn(() => [{ languageCode: "en", languageTag: "en-US", regionCode: "US" }]) }));
 import "@/i18n";
 jest.mock("expo-secure-store", () => {
   const store = new Map<string, string>();

@@ -5,7 +5,7 @@
     "meals": "Mahlzeiten",
     "workouts": "Training",
     "weight": "Gewicht",
-    "settings": "Einstellungen"
+    "settings": "Optionen"
   },
   "mealType": {
     "breakfast": "Frühstück",
@@ -39,7 +39,7 @@
     "streakDays_one": "{{count}} Tag",
     "streakDays_other": "{{count}} Tage",
     "workouts": "Training",
-    "workoutsToday": "{{n}} heute",
+    "workoutsToday": "{{n}}",
     "weight": "Gewicht",
     "goal": "Ziel",
     "maintainAround": "Etwa {{weight}} halten",
@@ -59,7 +59,8 @@
     "daysLogged_other": "{{count}} Tage erfasst",
     "avg": "Ø {{n}} kcal",
     "workoutsCount_one": "{{count}} Training",
-    "workoutsCount_other": "{{count}} Trainings"
+    "workoutsCount_other": "{{count}} Trainings",
+    "workoutsLabel": "Training heute"
   },
   "meals": {
     "logAMeal": "Mahlzeit eintragen",

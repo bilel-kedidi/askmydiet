@@ -3,9 +3,9 @@
     "today": "Oggi",
     "coach": "Coach",
     "meals": "Pasti",
-    "workouts": "Allenamenti",
+    "workouts": "Sport",
     "weight": "Peso",
-    "settings": "Impostazioni"
+    "settings": "Opzioni"
   },
   "mealType": {
     "breakfast": "Colazione",
@@ -39,7 +39,7 @@
     "streakDays_one": "{{count}} giorno",
     "streakDays_other": "{{count}} giorni",
     "workouts": "Allenamenti",
-    "workoutsToday": "{{n}} oggi",
+    "workoutsToday": "{{n}}",
     "weight": "Peso",
     "goal": "Obiettivo",
     "maintainAround": "Mantenere intorno a {{weight}}",
@@ -59,7 +59,8 @@
     "daysLogged_other": "{{count}} giorni registrati",
     "avg": "media {{n}} kcal",
     "workoutsCount_one": "{{count}} allenamento",
-    "workoutsCount_other": "{{count}} allenamenti"
+    "workoutsCount_other": "{{count}} allenamenti",
+    "workoutsLabel": "Allenamenti oggi"
   },
   "meals": {
     "logAMeal": "Registra un pasto",

@@ -10,7 +10,7 @@ import type { Subscription } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
 import { coachMeter, estimateMeter, featureRows, leftToday } from "@/lib/plan";
 import { buy, loadPlans, PurchaseCancelled, purchasesAvailable, restore, type Plan } from "@/purchases";
-import { Button, Card, ErrorText, QueryState, Row, Screen, Text } from "@/ui";
+import { Button, Card, ErrorText, QueryState, Screen, Text } from "@/ui";
 
 const MANAGE_URL = Platform.OS === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions";
 
@@ -117,10 +117,8 @@ export default function Paywall() {
           {featureRows(s).map((f) => (
             <Card key={f.title}>
               <Text variant="heading">{f.title}</Text>
-              <Row>
-                <Text variant="caption">{tr("paywall.free", { value: f.free })}</Text>
-                <Text style={{ fontWeight: "600" }}>{tr("paywall.premium", { value: f.premium })}</Text>
-              </Row>
+              <Text variant="caption">{tr("paywall.free", { value: f.free })}</Text>
+              <Text style={{ fontWeight: "600" }}>{tr("paywall.premium", { value: f.premium })}</Text>
             </Card>
           ))}
 

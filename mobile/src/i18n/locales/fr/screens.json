@@ -1,6 +1,6 @@
 {
   "tabs": {
-    "today": "Aujourd'hui",
+    "today": "Jour",
     "coach": "Coach",
     "meals": "Repas",
     "workouts": "Sport",
@@ -39,7 +39,7 @@
     "streakDays_one": "{{count}} jour",
     "streakDays_other": "{{count}} jours",
     "workouts": "Séances",
-    "workoutsToday": "{{n}} aujourd'hui",
+    "workoutsToday": "{{n}}",
     "weight": "Poids",
     "goal": "Objectif",
     "maintainAround": "Maintenir autour de {{weight}}",
@@ -59,7 +59,8 @@
     "daysLogged_other": "{{count}} jours enregistrés",
     "avg": "moy. {{n}} kcal",
     "workoutsCount_one": "{{count}} séance",
-    "workoutsCount_other": "{{count}} séances"
+    "workoutsCount_other": "{{count}} séances",
+    "workoutsLabel": "Séances du jour"
   },
   "meals": {
     "logAMeal": "Ajouter un repas",

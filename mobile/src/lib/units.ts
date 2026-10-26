@@ -1,4 +1,6 @@
 import type { UnitSystem } from "@/api/types";
+import { getLocales } from "expo-localization";
+
 import { t } from "@/i18n";
 import { parseNumber } from "@/lib/forms";
 
@@ -22,7 +24,7 @@ export const ftInToCm = (ft: number, inches: number) => round1((ft * 12 + inches
 /** US-style regions use imperial; everyone else metric. */
 export function defaultUnits(): UnitSystem {
   try {
-    const region = new Intl.Locale(Intl.NumberFormat().resolvedOptions().locale).maximize().region;
+    const region = getLocales()[0]?.regionCode ?? new Intl.Locale(Intl.NumberFormat().resolvedOptions().locale).maximize().region;
     return region === "US" || region === "LR" || region === "MM" ? "imperial" : "metric";
   } catch {
     return "metric";

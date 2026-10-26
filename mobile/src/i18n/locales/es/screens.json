@@ -39,7 +39,7 @@
     "streakDays_one": "{{count}} día",
     "streakDays_other": "{{count}} días",
     "workouts": "Entrenos",
-    "workoutsToday": "{{n}} hoy",
+    "workoutsToday": "{{n}}",
     "weight": "Peso",
     "goal": "Objetivo",
     "maintainAround": "Mantener en torno a {{weight}}",
@@ -59,7 +59,8 @@
     "daysLogged_other": "{{count}} días registrados",
     "avg": "media {{n}} kcal",
     "workoutsCount_one": "{{count}} entreno",
-    "workoutsCount_other": "{{count}} entrenos"
+    "workoutsCount_other": "{{count}} entrenos",
+    "workoutsLabel": "Entrenos hoy"
   },
   "meals": {
     "logAMeal": "Registrar una comida",

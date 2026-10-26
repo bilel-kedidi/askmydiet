@@ -3,7 +3,7 @@
     "today": "Bugün",
     "coach": "Koç",
     "meals": "Öğünler",
-    "workouts": "Antrenmanlar",
+    "workouts": "Spor",
     "weight": "Kilo",
     "settings": "Ayarlar"
   },
@@ -39,7 +39,7 @@
     "streakDays_one": "{{count}} gün",
     "streakDays_other": "{{count}} gün",
     "workouts": "Antrenman",
-    "workoutsToday": "bugün {{n}}",
+    "workoutsToday": "{{n}}",
     "weight": "Kilo",
     "goal": "Hedef",
     "maintainAround": "Yaklaşık {{weight}} civarında koru",
@@ -59,7 +59,8 @@
     "daysLogged_other": "{{count}} gün kaydedildi",
     "avg": "ort. {{n}} kcal",
     "workoutsCount_one": "{{count}} antrenman",
-    "workoutsCount_other": "{{count}} antrenman"
+    "workoutsCount_other": "{{count}} antrenman",
+    "workoutsLabel": "Bugünkü antrenman"
   },
   "meals": {
     "logAMeal": "Öğün ekle",

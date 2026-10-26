@@ -5,6 +5,7 @@ import fr from "@/i18n/locales/fr";
 import itLocale from "@/i18n/locales/it";
 import tr from "@/i18n/locales/tr";
 import uk from "@/i18n/locales/uk";
+import { getLocales } from "expo-localization";
 import i18n, { deviceLanguage, LANGUAGES } from "@/i18n";
 
 type Tree = { [k: string]: string | Tree };
@@ -63,15 +64,15 @@ describe("translations", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("detects a supported device language, otherwise English", () => {
-    const spy = jest.spyOn(Intl, "DateTimeFormat");
-    const fake = (locale: string) => spy.mockImplementation((() => ({ resolvedOptions: () => ({ locale, timeZone: "UTC" }) })) as never);
-    fake("fr-CA");
+  it("picks the first supported language of the device's preference list, otherwise English", () => {
+    const mocked = getLocales as jest.Mock;
+    const set = (...tags: string[]) => mocked.mockReturnValue(tags.map((t) => ({ languageTag: t, languageCode: t.split("-")[0] })));
+    set("fr-CA", "en-CA");
     expect(deviceLanguage()).toBe("fr");
-    fake("tr_TR");
+    set("ja-JP", "tr-TR", "en-US");
     expect(deviceLanguage()).toBe("tr");
-    fake("ja-JP");
+    set("ja-JP");
     expect(deviceLanguage()).toBe("en");
-    spy.mockRestore();
+    set("en-US");
   });
 });

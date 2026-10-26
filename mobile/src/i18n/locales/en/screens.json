@@ -39,7 +39,7 @@
     "streakDays_one": "{{count}} day",
     "streakDays_other": "{{count}} days",
     "workouts": "Workouts",
-    "workoutsToday": "{{n}} today",
+    "workoutsToday": "{{n}}",
     "weight": "Weight",
     "goal": "Goal",
     "maintainAround": "Maintain around {{weight}}",
@@ -59,7 +59,8 @@
     "daysLogged_other": "{{count}} days logged",
     "avg": "avg {{n}} kcal",
     "workoutsCount_one": "{{count}} workout",
-    "workoutsCount_other": "{{count}} workouts"
+    "workoutsCount_other": "{{count}} workouts",
+    "workoutsLabel": "Workouts today"
   },
   "meals": {
     "logAMeal": "Log a meal",
