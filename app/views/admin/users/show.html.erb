@@ -1,0 +1,40 @@
+<p><a href="<%= admin_users_path %>">&larr; Users</a></p>
+<h1><%= @user.email %> <span class="badge <%= @user.effective_plan %>"><%= @user.effective_plan %></span></h1>
+
+<div class="card">
+  <table>
+    <tr><th>Name</th><td><%= @user.name || "-" %></td></tr>
+    <tr><th>Joined</th><td><%= @user.created_at %></td></tr>
+    <tr><th>Locale / time zone</th><td><%= @user.locale %> / <%= @user.time_zone %></td></tr>
+    <tr><th>Email confirmed</th><td><%= @user.email_confirmed_at || "no" %></td></tr>
+    <tr><th>Plan expires</th><td><%= @user.plan_expires_at || "never" %></td></tr>
+    <tr><th>Wellbeing mode</th><td><%= @user.coach_safety_mode? ? "until #{@user.coach_safety_until}" : "off" %></td></tr>
+    <tr><th>Health platform</th><td><%= @user.health_source || "-" %></td></tr>
+    <tr><th>Meals / workouts / weigh-ins</th><td><%= @counts[:meals] %> / <%= @counts[:workouts] %> / <%= @counts[:weigh_ins] %></td></tr>
+    <tr><th>Active devices (sessions)</th><td><%= @counts[:sessions] %></td></tr>
+    <tr><th>Coach, last 30 days</th><td><%= @usage.count %> calls, <%= number_to_currency(@usage_cost, precision: 4) %></td></tr>
+  </table>
+</div>
+
+<h2>Plan</h2>
+<div class="card">
+  <%= form_with url: plan_admin_user_path(@user), method: :patch, class: "inline" do |f| %>
+    <%= f.select :plan, PlanLimits::PLANS, selected: @user.plan %>
+    <%= f.number_field :days, min: 1, placeholder: "Days (blank = open-ended)" %>
+    <%= f.submit "Apply" %>
+  <% end %>
+</div>
+
+<h2>Actions</h2>
+<div class="card">
+  <% unless @user.email_confirmed? %>
+    <%= button_to "Mark email confirmed", confirm_email_admin_user_path(@user), method: :patch %>
+  <% end %>
+  <% if @user.coach_safety_mode? %>
+    <%= button_to "Clear wellbeing mode", clear_safety_mode_admin_user_path(@user), method: :patch %>
+  <% end %>
+  <% unless @user == current_admin %>
+    <%= button_to "Delete user and all data", admin_user_path(@user), method: :delete, class: "danger",
+          form: { data: { turbo: false }, onsubmit: "return confirm('Permanently delete #{j @user.email} and all their data?')" } %>
+  <% end %>
+</div>

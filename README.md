@@ -323,3 +323,12 @@ App side:
   entitlement and usage strings (background delivery is off: we sync on app open). HealthKit never reveals whether *read* access was
   granted, so a denied type just reads as empty and the connect screen says where to check. Also unit-tested, not yet run on a device.
   Needs an Apple Developer account for the HealthKit capability, and Apple's health-data disclosure at submission.
+
+## Admin
+
+A small server-rendered back office lives at `/admin` (users, plans, wellbeing mode, AI cost). It signs in with email and
+password into a cookie session (8 hours) and only for users flagged `admin`; the API bearer token does not work there.
+
+```bash
+bin/rails 'admin:grant[you@example.com]'    # give access; admin:revoke removes it
+```

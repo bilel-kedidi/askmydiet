@@ -41,6 +41,13 @@ module CoachDietApi
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # The JSON API is stateless, but the /admin back office signs in with a cookie session. These middlewares are inert for
+    # API controllers (they never touch session or flash); the cookie is strict same-site and HTTP-only.
+    config.session_store :cookie_store, key: "_coach_admin_session", same_site: :strict, httponly: true, secure: Rails.env.production?
+    config.middleware.use ActionDispatch::Cookies
+    config.middleware.use config.session_store, config.session_options
+    config.middleware.use ActionDispatch::Flash
+
     # Languages the coach, check-ins and server-written texts support (keep in step with User::LOCALES and the app).
     config.i18n.available_locales = %i[en fr uk de es it tr]
     config.i18n.default_locale = :en

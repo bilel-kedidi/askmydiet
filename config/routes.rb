@@ -6,6 +6,21 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  namespace :admin do
+    get "login", to: "sessions#new"
+    post "login", to: "sessions#create"
+    delete "logout", to: "sessions#destroy"
+
+    root to: "dashboard#show"
+    resources :users, only: %i[index show destroy] do
+      member do
+        patch :plan
+        patch :confirm_email
+        patch :clear_safety_mode
+      end
+    end
+  end
+
   namespace :api do
     namespace :v1 do
       post "auth/signup", to: "registrations#create"

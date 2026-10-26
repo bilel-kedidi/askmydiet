@@ -1,0 +1,24 @@
+<h1>Users <span class="muted">(<%= @total %>)</span></h1>
+<form class="inline" method="get">
+  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Search email or name">
+  <select name="plan"><option value="">Any plan</option>
+    <% PlanLimits::PLANS.each do |p| %><option value="<%= p %>" <%= "selected" if params[:plan] == p %>><%= p %></option><% end %>
+  </select>
+  <button type="submit">Filter</button>
+</form>
+<table>
+  <tr><th>Email</th><th>Name</th><th>Plan</th><th>Confirmed</th><th>Joined</th></tr>
+  <% @users.each do |u| %>
+    <tr>
+      <td><a href="<%= admin_user_path(u) %>"><%= u.email %></a><%= " (admin)" if u.admin? %></td>
+      <td><%= u.name %></td>
+      <td><span class="badge <%= u.effective_plan %>"><%= u.effective_plan %></span></td>
+      <td><%= u.email_confirmed? ? "yes" : "no" %></td>
+      <td><%= u.created_at.to_date %></td>
+    </tr>
+  <% end %>
+</table>
+<div class="pager">
+  <% if @page > 1 %><a href="<%= admin_users_path(q: params[:q], plan: params[:plan], page: @page - 1) %>">&larr; Newer</a><% end %>
+  <% if @page * Admin::UsersController::PER_PAGE < @total %><a href="<%= admin_users_path(q: params[:q], plan: params[:plan], page: @page + 1) %>">Older &rarr;</a><% end %>
+</div>

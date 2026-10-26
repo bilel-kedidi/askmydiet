@@ -1,0 +1,47 @@
+<h1>Dashboard</h1>
+<form class="inline" method="get">
+  <label>Period
+    <select name="days" onchange="this.form.submit()">
+      <% [ 7, 30, 90 ].each do |d| %><option value="<%= d %>" <%= "selected" if d == @days %>>Last <%= d %> days</option><% end %>
+    </select>
+  </label>
+</form>
+
+<div class="grid">
+  <div class="card stat"><b><%= @users_total %></b><span class="muted">users</span></div>
+  <div class="card stat"><b><%= @users_premium %></b><span class="muted">premium now</span></div>
+  <div class="card stat"><b><%= @users_new %></b><span class="muted">new in period</span></div>
+  <div class="card stat"><b><%= @meals %></b><span class="muted">meals logged in period</span></div>
+</div>
+
+<h2>Coach (AI) cost, last <%= @days %> days</h2>
+<% if @report[:plans].empty? %>
+  <div class="card muted">No coach usage recorded in this period.</div>
+<% else %>
+  <table>
+    <tr><th>Plan</th><th>Users</th><th>Calls</th><th>Total</th><th>Avg / user</th><th>p90 / user</th><th>Cache hit</th></tr>
+    <% @report[:plans].each do |plan, s| %>
+      <tr>
+        <td><span class="badge <%= plan %>"><%= plan %></span></td><td><%= s[:users] %></td><td><%= s[:calls] %></td>
+        <td><%= number_to_currency(s[:total_usd]) %></td><td><%= number_to_currency(s[:avg_usd_per_user]) %></td>
+        <td><%= number_to_currency(s[:p90_usd_per_user]) %></td><td><%= (s[:cache_hit_rate] * 100).round %>%</td>
+      </tr>
+    <% end %>
+  </table>
+
+  <h2>By purpose</h2>
+  <table>
+    <tr><th>Purpose</th><th>Calls</th><th>Total</th><th>Per call</th></tr>
+    <% @report[:by_purpose].each do |k, v| %>
+      <tr><td><%= k %></td><td><%= v[:calls] %></td><td><%= number_to_currency(v[:total_usd]) %></td><td><%= number_to_currency(v[:avg_usd_per_call], precision: 4) %></td></tr>
+    <% end %>
+  </table>
+
+  <h2>By model</h2>
+  <table>
+    <tr><th>Model</th><th>Calls</th><th>Total</th><th>Per call</th></tr>
+    <% @report[:by_model].each do |k, v| %>
+      <tr><td><%= k %></td><td><%= v[:calls] %></td><td><%= number_to_currency(v[:total_usd]) %></td><td><%= number_to_currency(v[:avg_usd_per_call], precision: 4) %></td></tr>
+    <% end %>
+  </table>
+<% end %>
