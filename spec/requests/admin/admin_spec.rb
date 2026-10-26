@@ -88,6 +88,11 @@ RSpec.describe "Admin back office", type: :request do
       expect(member.coach_safety_mode?).to be(false)
     end
 
+    it "accepts the browser form style (POST with _method)" do
+      post "/admin/users/#{member.id}/confirm_email", params: { _method: "patch" }
+      expect(member.reload.email_confirmed?).to be(true)
+    end
+
     it "shows a user and deletes them, but not the admin themself" do
       get "/admin/users/#{member.id}"
       expect(response).to have_http_status(:ok)

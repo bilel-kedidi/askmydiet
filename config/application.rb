@@ -47,6 +47,7 @@ module CoachDietApi
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use config.session_store, config.session_options
     config.middleware.use ActionDispatch::Flash
+    config.middleware.use Rack::MethodOverride # admin forms send PATCH/DELETE as POST + _method
 
     # Languages the coach, check-ins and server-written texts support (keep in step with User::LOCALES and the app).
     config.i18n.available_locales = %i[en fr uk de es it tr]
