@@ -53,6 +53,18 @@ RSpec.describe Coach::OllamaClient do
     expect(body["options"]).to include("num_ctx" => described_class::NUM_CTX, "num_predict" => 4096)
   end
 
+  context "when the model streams a lone space as a token" do
+    let(:chat_body) do
+      [ { message: { content: "logged" }, done: false }, { message: { content: " " }, done: false },
+        { message: { content: "250ml" }, done: false }, { message: { content: "" }, done: true } ].map { |l| "#{l.to_json}\n" }.join
+    end
+
+    it "keeps the space" do
+      response = client.stream(system: system, messages: [ { role: "user", content: "hi" } ], model: "gemma4")
+      expect(response.content.map(&:text)).to eq([ "logged 250ml" ])
+    end
+  end
+
   context "when the model calls a tool" do
     let(:chat_body) do
       [ { message: { role: "assistant", content: "", tool_calls: [ { function: { name: "log_water", arguments: { amount_ml: 500 } } } ] }, done: false },

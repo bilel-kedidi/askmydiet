@@ -26,6 +26,7 @@ module Coach
       @emit = emit || ->(*) { }
       @assistant = assistant
       text = user_message.content
+      @reply_language = LanguageDetector.detect(text)
 
       screen = SafetyScreen.match(text, prefer: @user.locale)
       case screen&.level
@@ -95,7 +96,7 @@ module Coach
     def system_blocks(safe)
       rules = safe ? Prompts::SAFE_MODE : Prompts::SYSTEM
       [ { type: "text", text: rules, cache_control: { type: "ephemeral" } },
-        { type: "text", text: "CONTEXT\n#{ContextBuilder.new(@user, conversation: @conversation, now: @now).call}" } ]
+        { type: "text", text: "CONTEXT\n#{ContextBuilder.new(@user, conversation: @conversation, now: @now, reply_language: @reply_language).call}" } ]
     end
 
     # Text-only recent history; the current turn's tool loop is appended by run_model.

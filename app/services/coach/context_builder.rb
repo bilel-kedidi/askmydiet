@@ -1,8 +1,9 @@
 module Coach
   # Compact, deterministic per-request summary of the user (instead of dumping history).
   class ContextBuilder
-    def initialize(user, conversation: nil, now: Time.current)
+    def initialize(user, conversation: nil, now: Time.current, reply_language: nil)
       @user = user
+      @reply_language = reply_language
       @conversation = conversation
       @now = now
     end
@@ -11,7 +12,7 @@ module Coach
       local = @now.in_time_zone(ActiveSupport::TimeZone[@user.time_zone] || ActiveSupport::TimeZone["UTC"])
       lines = [ "Now: #{local.strftime('%A %Y-%m-%d %H:%M')} (#{@user.time_zone})." ]
       lines << "User: #{@user.name.presence || 'unnamed'}."
-      lines << "Preferred language: #{Texts.language_name(@user.locale)} (#{@user.locale}); the user may write in another one, then follow them."
+      lines << language_line
       lines << "Preferred units: #{@user.unit_system == 'imperial' ? 'imperial (lb, ft/in, fl oz); data below is in kg/cm/ml, convert when you speak to the user' : 'metric (kg, cm, ml)'}."
 
       if @user.coach_safety_mode?
@@ -25,6 +26,13 @@ module Coach
     end
 
     private
+
+    # Weaker models ignore a general "answer in the user's language" rule, so when the message's language is clear it is named.
+    def language_line
+      return "Language: the user's latest message is in #{Texts.language_name(@reply_language)}. Reply in #{Texts.language_name(@reply_language)}." if @reply_language
+
+      "Language: reply in the language of the user's latest message; if unsure, reply in #{Texts.language_name(@user.locale)}."
+    end
 
     def numbers(today)
       lines = []

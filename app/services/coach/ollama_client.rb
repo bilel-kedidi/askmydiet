@@ -28,7 +28,7 @@ module Coach
 
       post_ndjson(request_body(system, messages, tools, model, max_tokens, stream: true)) do |chunk|
         message = chunk["message"] || {}
-        if message["content"].present?
+        if message["content"].to_s.length.positive?
           text << message["content"]
           yield message["content"] if block_given?
         end

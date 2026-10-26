@@ -196,7 +196,7 @@ RSpec.describe Coach::Chat do
       run(llm, "Merhaba")
 
       system = llm.calls.first[:system].map { |b| b[:text] }.join("\n")
-      expect(system).to include("Preferred language: Turkish (tr)")
+      expect(system).to include("Reply in Turkish")
       expect(system).to include("Reply in the language of the user's latest message")
     end
 
