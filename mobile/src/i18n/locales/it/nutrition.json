@@ -16,5 +16,9 @@
   "carbsField": "Carboidrati (g)",
   "fatField": "Grassi (g)",
   "optional": "Macro (facoltativo)",
-  "estimateMacros": "Proteine {{p}} g · Carboidrati {{c}} g · Grassi {{f}} g"
+  "estimateMacros": "Proteine {{p}} g · Carboidrati {{c}} g · Grassi {{f}} g",
+  "tipTitle": "Consiglio sulle proteine",
+  "tipBody": "Negli ultimi {{days}} giorni le proteine sono state in media {{avg}} g al giorno, sotto un riferimento indicativo di {{target}} g. Al prossimo pasto prova un piatto ricco di proteine: uova, yogurt, pesce, pollo, tofu o lenticchie. È solo un riferimento; un medico o un dietista può stabilire il fabbisogno esatto.",
+  "targetsNote": "Gli obiettivi sono una guida basata sul tuo obiettivo calorico, sul tuo traguardo e sul tuo peso. Proteine e grassi contano più del centrare i carboidrati.",
+  "ofTarget_g": "{{eaten}} di {{target}} g"
 }

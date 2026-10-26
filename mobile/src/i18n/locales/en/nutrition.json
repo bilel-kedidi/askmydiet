@@ -16,5 +16,9 @@
   "carbsField": "Carbs (g)",
   "fatField": "Fat (g)",
   "optional": "Macros (optional)",
-  "estimateMacros": "Protein {{p}} g · Carbs {{c}} g · Fat {{f}} g"
+  "estimateMacros": "Protein {{p}} g · Carbs {{c}} g · Fat {{f}} g",
+  "tipTitle": "Protein tip",
+  "tipBody": "Over the last {{days}} days protein averaged {{avg}} g a day, under a rough guide of {{target}} g. For your next meal, try a protein-rich plate: eggs, yogurt, fish, chicken, tofu or lentils. This is only a guide; a doctor or dietitian can set exact needs.",
+  "targetsNote": "Targets are a guide based on your calorie target, goal and weight. Protein and fat matter more than hitting carbs exactly.",
+  "ofTarget_g": "{{eaten}} of {{target}} g"
 }

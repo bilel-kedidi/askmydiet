@@ -16,5 +16,9 @@
   "carbsField": "Kohlenhydrate (g)",
   "fatField": "Fett (g)",
   "optional": "Makros (optional)",
-  "estimateMacros": "Eiweiß {{p}} g · Kohlenhydrate {{c}} g · Fett {{f}} g"
+  "estimateMacros": "Eiweiß {{p}} g · Kohlenhydrate {{c}} g · Fett {{f}} g",
+  "tipTitle": "Eiweiß-Tipp",
+  "tipBody": "In den letzten {{days}} Tagen lag dein Eiweiß im Schnitt bei {{avg}} g pro Tag, unter einem groben Richtwert von {{target}} g. Probier bei der nächsten Mahlzeit einen eiweißreichen Teller: Eier, Joghurt, Fisch, Hähnchen, Tofu oder Linsen. Das ist nur ein Richtwert; Ärztin oder Ernährungsberater legen den genauen Bedarf fest.",
+  "targetsNote": "Die Ziele sind ein Richtwert auf Basis deines Kalorienziels, deines Ziels und deines Gewichts. Eiweiß und Fett sind wichtiger, als die Kohlenhydrate genau zu treffen.",
+  "ofTarget_g": "{{eaten}} von {{target}} g"
 }

@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { useDashboard, useMealsOn } from "@/api/hooks";
 import type { MealLog } from "@/api/types";
 import { toISODate } from "@/lib/dates";
-import { Card, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
+import { Card, ProgressBar, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
 import { AuthImage } from "@/ui/AuthImage";
 
 const ORDER = ["breakfast", "lunch", "dinner", "snack"];
@@ -39,24 +39,34 @@ export default function Nutrition() {
           <Text variant="heading">{tr("nutrition.macros")}</Text>
           {hasMacros ? (
             <>
-              <View accessibilityRole="image" style={{ flexDirection: "row", height: 12, borderRadius: 6, overflow: "hidden", backgroundColor: theme.track }}>
-                {rows.map((r) => (r.pct ? <View key={r.key} style={{ flex: r.pct, backgroundColor: colors[r.key] }} /> : null))}
-              </View>
               {rows.map((r) => (
-                <Row key={r.key}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, flex: 1 }}>
-                    <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors[r.key] }} />
-                    <Text>{tr(`nutrition.${r.key}`)}</Text>
-                  </View>
-                  <Text style={{ fontWeight: "600" }}>{grams(r.g)} g</Text>
-                  <Text variant="caption" style={{ width: 52, textAlign: "right" }}>{r.pct != null ? `${r.pct} %` : ""}</Text>
-                </Row>
+                <View key={r.key} style={{ gap: spacing.xs }}>
+                  <Row>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, flex: 1 }}>
+                      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors[r.key] }} />
+                      <Text>{tr(`nutrition.${r.key}`)}</Text>
+                    </View>
+                    <Text style={{ fontWeight: "600" }}>
+                      {m.targets ? tr("nutrition.ofTarget_g", { eaten: grams(r.g), target: m.targets[`${r.key}_g` as const] }) : `${grams(r.g)} g`}
+                    </Text>
+                  </Row>
+                  {m.targets ? <ProgressBar value={r.g} max={m.targets[`${r.key}_g` as const]} /> : null}
+                  {r.pct != null ? <Text variant="caption">{tr("nutrition.share", { n: r.pct })}</Text> : null}
+                </View>
               ))}
+              {m.targets ? <Text variant="caption">{tr("nutrition.targetsNote")}</Text> : null}
               {m.meals_without_macros > 0 ? <Text variant="caption">{tr("nutrition.partial", { n: m.meals_without_macros, total: m.meals_total })}</Text> : null}
             </>
           ) : (
             <Text muted>{tr("nutrition.none")}</Text>
           )}
+        </Card>
+      ) : null}
+
+      {m?.protein_tip ? (
+        <Card>
+          <Text variant="heading">{tr("nutrition.tipTitle")}</Text>
+          <Text muted>{tr("nutrition.tipBody", { days: m.protein_tip.days, avg: m.protein_tip.avg_g, target: m.protein_tip.target_g })}</Text>
         </Card>
       ) : null}
 

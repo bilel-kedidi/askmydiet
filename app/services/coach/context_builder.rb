@@ -46,6 +46,7 @@ module Coach
 
       lines << plan_line(today)
       lines << week_line(today)
+      lines << intake_line(today)
       lines << weight_line
       lines << activity_line(today)
       lines << pending_line
@@ -87,6 +88,17 @@ module Coach
       week = WeeklySummary.new(@user, week_of: today).call
       days = week[:days].map { |d| "#{d[:date].strftime('%a')} #{d[:calories]}" }.join(", ")
       "This week (kcal/day): #{days}. Days logged #{week[:days_logged]}, workouts done #{week[:workouts_done]}, skipped #{week[:workouts_skipped]}."
+    end
+
+    # Last week's eating, so advice can build on it ("protein has been low, make the next plate a protein one").
+    def intake_line(today)
+      i = NutritionInsights.new(@user, date: today).call
+      return unless i[:enough]
+
+      line = "Intake, last 7 days (#{i[:days]} days with macros): avg protein #{i[:avg][:protein_g]} g, carbs #{i[:avg][:carbs_g]} g, fat #{i[:avg][:fat_g]} g a day (fat #{i[:fat_share_pct]}% of macro calories)."
+      line += " Rough protein guide #{i[:protein_target_g]} g/day: #{i[:protein_low] ? 'BELOW it' : 'on track'}." if i[:protein_target_g]
+      line += " Most frequent meals: #{i[:frequent_meals].join(', ')}." if i[:frequent_meals].any?
+      line
     end
 
     # Phone activity data goes to the AI provider only when the user opted in (share_activity_with_coach).

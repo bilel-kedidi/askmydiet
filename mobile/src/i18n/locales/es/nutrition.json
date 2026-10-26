@@ -16,5 +16,9 @@
   "carbsField": "Carbohidratos (g)",
   "fatField": "Grasas (g)",
   "optional": "Macros (opcional)",
-  "estimateMacros": "Proteínas {{p}} g · Carbohidratos {{c}} g · Grasas {{f}} g"
+  "estimateMacros": "Proteínas {{p}} g · Carbohidratos {{c}} g · Grasas {{f}} g",
+  "tipTitle": "Consejo de proteínas",
+  "tipBody": "En los últimos {{days}} días las proteínas fueron de media {{avg}} g al día, por debajo de una guía aproximada de {{target}} g. En tu próxima comida prueba un plato rico en proteínas: huevos, yogur, pescado, pollo, tofu o lentejas. Es solo una guía; un médico o dietista puede fijar tus necesidades exactas.",
+  "targetsNote": "Los objetivos son una guía basada en tu objetivo de calorías, tu meta y tu peso. Las proteínas y las grasas importan más que clavar los carbohidratos.",
+  "ofTarget_g": "{{eaten}} de {{target}} g"
 }

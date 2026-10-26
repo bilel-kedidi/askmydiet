@@ -16,5 +16,9 @@
   "carbsField": "Karbonhidrat (g)",
   "fatField": "Yağ (g)",
   "optional": "Makrolar (isteğe bağlı)",
-  "estimateMacros": "Protein {{p}} g · Karbonhidrat {{c}} g · Yağ {{f}} g"
+  "estimateMacros": "Protein {{p}} g · Karbonhidrat {{c}} g · Yağ {{f}} g",
+  "tipTitle": "Protein ipucu",
+  "tipBody": "Son {{days}} günde protein ortalaman günde {{avg}} g oldu; yaklaşık {{target}} g'lık kaba bir rehberin altında. Bir sonraki öğününde proteinden zengin bir tabak dene: yumurta, yoğurt, balık, tavuk, tofu veya mercimek. Bu yalnızca bir rehberdir; kesin ihtiyacı bir doktor veya diyetisyen belirler.",
+  "targetsNote": "Hedefler; kalori hedefine, amacına ve kilona dayanan bir rehberdir. Protein ve yağ, karbonhidratı tam tutturmaktan daha önemlidir.",
+  "ofTarget_g": "{{eaten}} / {{target}} g"
 }

@@ -16,5 +16,9 @@
   "carbsField": "Glucides (g)",
   "fatField": "Lipides (g)",
   "optional": "Macros (facultatif)",
-  "estimateMacros": "Protéines {{p}} g · Glucides {{c}} g · Lipides {{f}} g"
+  "estimateMacros": "Protéines {{p}} g · Glucides {{c}} g · Lipides {{f}} g",
+  "tipTitle": "Conseil protéines",
+  "tipBody": "Ces {{days}} derniers jours, tes protéines ont été en moyenne de {{avg}} g par jour, sous un repère d'environ {{target}} g. Pour ton prochain repas, essaie une assiette riche en protéines : œufs, yaourt, poisson, poulet, tofu ou lentilles. Ce n'est qu'un repère ; un médecin ou un diététicien peut fixer tes besoins exacts.",
+  "targetsNote": "Les cibles sont un repère basé sur ton objectif calorique, ton but et ton poids. Les protéines et les lipides comptent plus que d'atteindre les glucides pile.",
+  "ofTarget_g": "{{eaten}} sur {{target}} g"
 }

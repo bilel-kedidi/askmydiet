@@ -37,6 +37,32 @@ RSpec.describe "Dashboard and summaries", type: :request do
       expect(json["macros"]["share_pct"]).to eq("protein" => 28, "carbs" => 40, "fat" => 32)
     end
 
+    it "gives macro targets from the calorie target, the goal and the latest weight" do
+      user.profile.update!(daily_calorie_target: 2000, goal_type: "maintain", start_weight_kg: 70, target_weight_kg: 70)
+      create(:weigh_in, user: user, measured_on: today, weight_kg: 70)
+      get "/api/v1/dashboard", headers: headers
+      # protein 70 kg x 1.4 = 98 g; fat 27% of 2000 kcal = 60 g; carbs fill the remaining 2000 - 392 - 540 = 1068 kcal = 267 g
+      expect(json["macros"]["targets"]).to eq("protein_g" => 98, "carbs_g" => 267, "fat_g" => 60)
+    end
+
+    it "caps protein at 35% of calories for a heavy user" do
+      user.profile.update!(daily_calorie_target: 1911, goal_type: "lose")
+      create(:weigh_in, user: user, measured_on: today, weight_kg: 119)
+      get "/api/v1/dashboard", headers: headers
+      expect(json["macros"]["targets"]).to include("protein_g" => 167, "fat_g" => 57)
+    end
+
+    it "gives no targets without a weight, or in wellbeing mode" do
+      user.profile.update!(daily_calorie_target: 2000, start_weight_kg: nil)
+      get "/api/v1/dashboard", headers: headers
+      expect(json["macros"]["targets"]).to be_nil
+
+      user.profile.update!(start_weight_kg: 90)
+      user.enter_coach_safety_mode!
+      get "/api/v1/dashboard", headers: headers
+      expect(json["macros"]["targets"]).to be_nil
+    end
+
     it "has no shares before any macros are logged" do
       get "/api/v1/dashboard", headers: headers
       expect(json["macros"]).to include("protein_g" => 0.0, "meals_total" => 0)

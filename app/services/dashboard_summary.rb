@@ -54,9 +54,41 @@ class DashboardSummary
     kcal = { protein: protein * 4, carbs: carbs * 4, fat: fat * 9 }
     total = kcal.values.sum
     share = ->(v) { total.positive? ? (v * 100.0 / total).round : nil }
-    { protein_g: protein, carbs_g: carbs, fat_g: fat,
+    { protein_g: protein, carbs_g: carbs, fat_g: fat, targets: macro_targets,
       share_pct: { protein: share.(kcal[:protein]), carbs: share.(kcal[:carbs]), fat: share.(kcal[:fat]) },
-      meals_total: meals.count, meals_without_macros: meals.where(protein_g: nil, carbs_g: nil, fat_g: nil).count }
+      meals_total: meals.count, meals_without_macros: meals.where(protein_g: nil, carbs_g: nil, fat_g: nil).count,
+      protein_tip: protein_tip }
+  end
+
+  # nil unless the last week shows protein clearly below a rough guide (and the user is not in wellbeing mode).
+  def protein_tip
+    return if @user.coach_safety_mode?
+
+    i = NutritionInsights.new(@user, date: @date).call
+    return unless i[:enough] && i[:protein_low]
+
+    { avg_g: i[:avg][:protein_g], target_g: i[:protein_target_g], days: i[:days] }
+  end
+
+  PROTEIN_G_PER_KG = { "lose" => 1.8, "maintain" => 1.4, "gain" => 1.8 }.freeze
+  MAX_PROTEIN_SHARE = 0.35
+  FAT_SHARE = 0.27
+
+  # A guide, not a prescription: protein from body weight and goal (capped at 35% of calories so a heavy user is not
+  # sent to 250 g), fat at 27% of calories, carbohydrates fill the rest. Nil without a calorie target and a weight, and
+  # never shown in wellbeing mode (no numbers or targets for someone who is struggling).
+  def macro_targets
+    return if @user.coach_safety_mode?
+
+    profile = @user.profile
+    kcal = profile&.daily_calorie_target
+    weight = (@user.weigh_ins.order(measured_on: :desc).first&.weight_kg || profile&.start_weight_kg)&.to_f
+    return unless kcal&.positive? && weight&.positive?
+
+    protein = [ weight * PROTEIN_G_PER_KG.fetch(profile.goal_type.to_s, 1.4), kcal * MAX_PROTEIN_SHARE / 4 ].min.round
+    fat = (kcal * FAT_SHARE / 9).round
+    carbs = [ ((kcal - protein * 4 - fat * 9) / 4.0).round, 0 ].max
+    { protein_g: protein, carbs_g: carbs, fat_g: fat }
   end
 
   def activity
