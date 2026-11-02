@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.bilel.coachdiet",
+      "bundleIdentifier": "com.askmydiet.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -31,7 +31,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.bilel.coachdiet",
+      "package": "com.askmydiet.app",
       "permissions": [
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_EXERCISE",
@@ -111,7 +111,19 @@
           }
         }
       ],
-      "@sentry/react-native"
+      "@sentry/react-native",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F6F7F9",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0E1116"
+          }
+        }
+      ]
     ],
     "scheme": "coachdiet",
     "owner": "bilel.kedidi",

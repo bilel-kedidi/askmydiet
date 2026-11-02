@@ -11,7 +11,7 @@ export default function TabsLayout() {
   const t = useTheme();
   const { t: tr } = useTranslation();
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: t.primary, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text, tabBarStyle: { backgroundColor: t.card } }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: t.primary, tabBarInactiveTintColor: t.muted, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text, tabBarStyle: { backgroundColor: t.card } }}>
       <Tabs.Screen name="index" options={{ title: tr("screens.tabs.today"), tabBarIcon: icon("today-outline") }} />
       <Tabs.Screen name="coach" options={{ title: tr("screens.tabs.coach"), tabBarIcon: icon("chatbubble-ellipses-outline") }} />
       <Tabs.Screen name="meals" options={{ title: tr("screens.tabs.meals"), tabBarIcon: icon("restaurant-outline") }} />

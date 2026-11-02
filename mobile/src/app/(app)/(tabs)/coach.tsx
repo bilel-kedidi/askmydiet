@@ -108,7 +108,7 @@ export default function Coach() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
       {convo.data?.safety_mode ? (
         <View style={{ padding: spacing.md, backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border }}>
           <Text variant="caption">{tr("forms.coach.gentle")}</Text>
