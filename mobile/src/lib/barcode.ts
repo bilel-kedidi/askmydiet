@@ -47,7 +47,7 @@ export function scaleProduct(p: Product, grams: number) {
 export class ProductNotFound extends Error {}
 
 export async function lookupBarcode(code: string, signal?: AbortSignal): Promise<Product> {
-  const res = await fetch(`${ENDPOINT}/${encodeURIComponent(code)}.json?fields=${FIELDS}`, { signal, headers: { Accept: "application/json", "User-Agent": "CoachDiet/1.0 (https://coach.rendevum.com)" } });
+  const res = await fetch(`${ENDPOINT}/${encodeURIComponent(code)}.json?fields=${FIELDS}`, { signal, headers: { Accept: "application/json", "User-Agent": "CoachDiet/1.0 (https://askmydiet.com)" } });
   if (res.status === 404) throw new ProductNotFound();
   if (!res.ok) throw new Error(`lookup failed (${res.status})`);
   const product = parseProduct(await res.json());

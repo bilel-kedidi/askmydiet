@@ -5,8 +5,8 @@ const fallback = Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://lo
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? fallback;
 
 // Required by both stores for subscriptions and health data. Point these at your published pages per build profile.
-export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? "https://coach.rendevum.com/privacy";
-export const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? "https://coach.rendevum.com/terms";
+export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? "https://askmydiet.com/privacy";
+export const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? "https://askmydiet.com/terms";
 
 // Crash and error reporting. Off when no DSN is set (development, tests).
 export const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;

@@ -28,7 +28,7 @@
       },
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com",
+        "EXPO_PUBLIC_API_URL": "https://api.askmydiet.com",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
@@ -36,7 +36,7 @@
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://coach.rendevum.com",
+        "EXPO_PUBLIC_API_URL": "https://api.askmydiet.com",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }

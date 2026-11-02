@@ -144,7 +144,7 @@ build (not Expo Go) with `react-native-purchases`.
 Setup checklist:
 1. App Store Connect: sign the Paid Apps agreement, create a subscription group with `premium_monthly` and `premium_yearly` (add a 7-day free trial offer if wanted). Play Console: upload a build to a testing track first, then create the subscription with the same two base plans.
 2. RevenueCat: add the iOS and Android apps with their store credentials, import the products, create the entitlement `premium`, attach both products, create a default Offering with a monthly and an annual package.
-3. RevenueCat webhook: URL `https://coach.rendevum.com/api/v1/webhooks/revenuecat`, Authorization header = `REVENUECAT_WEBHOOK_AUTH`.
+3. RevenueCat webhook: URL `https://api.askmydiet.com/api/v1/webhooks/revenuecat`, Authorization header = `REVENUECAT_WEBHOOK_AUTH`.
 4. Put the SDK keys in `eas.json`, build, and test with sandbox accounts (Apple sandbox tester, Google licence tester).
 5. Required by the stores: the paywall states price, renewal and cancellation terms and has Restore purchases; add links to your Privacy Policy and Terms before submitting.
 
@@ -247,9 +247,9 @@ English, French, Ukrainian, German, Spanish, Italian and Turkish (`User::LOCALES
 
 ## Production exposure
 
-Serving at `https://coach.rendevum.com` (TLS terminated by the reverse proxy; `force_ssl` and `assume_ssl` are on).
+Serving at `https://api.askmydiet.com` (TLS terminated by the reverse proxy; `force_ssl` and `assume_ssl` are on).
 
-- **Hosts:** `config.hosts` allows only `APP_HOSTS` (comma separated, default `coach.rendevum.com`); `/up` is exempt for health checks.
+- **Hosts:** `config.hosts` allows only `APP_HOSTS` (comma separated, default `api.askmydiet.com`); `/up` is exempt for health checks.
   Mails link to the first host.
 - **Throttles** (`config/initializers/rack_attack.rb`, per client IP, 429 JSON with `Retry-After`): 300 requests / 5 min overall
   (`THROTTLE_OVERALL_PER_5_MIN`), 10 signups / hour (`THROTTLE_SIGNUP_PER_HOUR`), 20 logins / 5 min per IP
@@ -257,7 +257,7 @@ Serving at `https://coach.rendevum.com` (TLS terminated by the reverse proxy; `f
   Coach and estimate limits per user stay in `Coach::RateLimiter`.
 - **Client IP:** the proxy must set `X-Forwarded-For` (and be the only way in), otherwise every user shares one IP and the
   overall limit trips for everyone. Check with a request log (`request_id` line shows `remote_ip`) after deploying.
-- **Mobile:** the `production` EAS profile sets `EXPO_PUBLIC_API_URL=https://coach.rendevum.com`. `development` and `preview`
+- **Mobile:** the `production` EAS profile sets `EXPO_PUBLIC_API_URL=https://api.askmydiet.com`. `development` and `preview`
   keep using your local/staging URL.
 - Swagger UI (`/api-docs`) is not served in production. Still needed on the server: `RAILS_MASTER_KEY`, `DATABASE_URL`,
   `ANTHROPIC_API_KEY`, a job worker (`bin/jobs` or `SOLID_QUEUE_IN_PUMA=1`), and S3 for photos if the disk isn't persistent.

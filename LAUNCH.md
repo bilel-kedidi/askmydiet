@@ -4,7 +4,7 @@ Things that need your accounts, a device or a real person, so they can't be done
 Details for each integration are in the README.
 
 ## 1. Legal pages and monitoring
-- [ ] Publish a Privacy Policy and Terms of Use. The app links to `https://coach.rendevum.com/privacy` and `/terms` by default
+- [ ] Publish a Privacy Policy and Terms of Use. The app links to `https://askmydiet.com/privacy` and `/terms` by default
       (Settings, sign-up, paywall); set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` in `mobile/eas.json` if they live elsewhere.
       The policy must say the coach and meal estimates send text and photos to an AI provider, and that health data (if connected)
       is only sent to the coach after the user opts in. The barcode scanner sends the scanned number (nothing else) straight
