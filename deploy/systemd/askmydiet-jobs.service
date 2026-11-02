@@ -1,0 +1,34 @@
+[Unit]
+Description=Ask My Diet: background jobs (Solid Queue: coach replies, reminders, check-ins, summaries)
+After=network.target postgresql.service askmydiet-web.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=askmydiet
+Group=askmydiet
+WorkingDirectory=/srv/askmydiet/app
+EnvironmentFile=/etc/askmydiet/env
+Environment=RAILS_ENV=production
+Environment=RAILS_MAX_THREADS=5
+Environment=JOB_CONCURRENCY=1
+Environment=PATH=/home/askmydiet/.rbenv/shims:/home/askmydiet/.rbenv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/askmydiet/.rbenv/shims/bundle exec bin/jobs
+Restart=always
+RestartSec=3
+# Let a running coach reply finish before stopping (it can take a minute).
+TimeoutStopSec=90
+KillSignal=SIGTERM
+SyslogIdentifier=askmydiet-jobs
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/askmydiet/app/tmp /srv/askmydiet/app/log /srv/askmydiet/app/storage
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

@@ -89,6 +89,7 @@ production:
     <<: *default
     database: coach_diet_api_production
     username: coach_diet_api
+    host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
     password: <%= ENV["COACH_DIET_API_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production

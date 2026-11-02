@@ -1,0 +1,37 @@
+[Unit]
+Description=Ask My Diet: Rails web (Puma)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=askmydiet
+Group=askmydiet
+WorkingDirectory=/srv/askmydiet/app
+EnvironmentFile=/etc/askmydiet/env
+Environment=RAILS_ENV=production
+Environment=PUMA_BIND=tcp://127.0.0.1:3100
+Environment=RAILS_MAX_THREADS=3
+# rbenv (see deploy/README.md); change if you use another Ruby manager.
+Environment=PATH=/home/askmydiet/.rbenv/shims:/home/askmydiet/.rbenv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/askmydiet/.rbenv/shims/bundle exec puma -C config/puma.rb
+ExecReload=/bin/kill -USR2 $MAINPID
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+KillMode=mixed
+SyslogIdentifier=askmydiet-web
+
+# Hardening: the app only needs to write to its own tmp, log and storage folders.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/askmydiet/app/tmp /srv/askmydiet/app/log /srv/askmydiet/app/storage
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
