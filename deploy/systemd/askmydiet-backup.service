@@ -7,5 +7,5 @@ Type=oneshot
 User=askmydiet
 Group=askmydiet
 EnvironmentFile=/etc/askmydiet/env
-ExecStart=/srv/askmydiet/app/deploy/backup.sh
+ExecStart=/var/www/askmydiet/app/deploy/backup.sh
 SyslogIdentifier=askmydiet-backup

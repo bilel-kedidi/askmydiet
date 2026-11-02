@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Run on the server as the askmydiet user, from /srv/askmydiet/app:   ./deploy/deploy.sh
+# Run on the server as the askmydiet user, from /var/www/askmydiet/app:   ./deploy/deploy.sh
 # Pulls the code, installs gems, migrates all four databases, publishes the website and restarts the services.
 set -euo pipefail
-cd /srv/askmydiet/app
+cd /var/www/askmydiet/app
 
 export RAILS_ENV=production
 BRANCH="${1:-main}"
@@ -19,7 +19,7 @@ bundle install --quiet
 bin/rails db:prepare
 
 # The static site is plain files: copy them where nginx reads them.
-rsync -a --delete --exclude build.py --exclude README.md --exclude _headers website/ /srv/askmydiet/www/
+rsync -a --delete --exclude build.py --exclude README.md --exclude _headers website/ /var/www/askmydiet/www/
 
 # Restart both services (sudoers rule in deploy/sudoers-askmydiet allows exactly this).
 sudo systemctl restart askmydiet-web askmydiet-jobs

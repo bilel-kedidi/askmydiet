@@ -7,7 +7,7 @@ Wants=postgresql.service
 Type=simple
 User=askmydiet
 Group=askmydiet
-WorkingDirectory=/srv/askmydiet/app
+WorkingDirectory=/var/www/askmydiet/app
 EnvironmentFile=/etc/askmydiet/env
 Environment=RAILS_ENV=production
 Environment=RAILS_MAX_THREADS=5
@@ -25,7 +25,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=/srv/askmydiet/app/tmp /srv/askmydiet/app/log /srv/askmydiet/app/storage
+ReadWritePaths=/var/www/askmydiet/app/tmp /var/www/askmydiet/app/log /var/www/askmydiet/app/storage
 ProtectKernelTunables=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true

@@ -7,7 +7,7 @@ on the machine: nginx in front, Puma (the Rails app), Solid Queue (background jo
 phone app ──https──> api.askmydiet.com ─┐
 nutritionists/you ─> app.askmydiet.com ──┼─> nginx ──> Puma 127.0.0.1:3100 ──> PostgreSQL (4 databases)
 browsers ──────────> askmydiet.com ──────┘     │  └─ also: askmydiet-jobs (bin/jobs)
-                     www.askmydiet.com -> redirect   └─ static files from /srv/askmydiet/www
+                     www.askmydiet.com -> redirect   └─ static files from /var/www/askmydiet/www
 ```
 
 | File | Goes to | What it is |
@@ -36,8 +36,8 @@ sudo apt update
 sudo apt install -y nginx postgresql postgresql-contrib libpq-dev build-essential git rsync curl certbot \
   libvips libyaml-dev libssl-dev zlib1g-dev libffi-dev libreadline-dev pkg-config
 sudo adduser --disabled-password --gecos "" askmydiet
-sudo mkdir -p /srv/askmydiet/www /etc/askmydiet /var/backups/askmydiet /var/www/certbot
-sudo chown -R askmydiet:askmydiet /srv/askmydiet /var/backups/askmydiet
+sudo mkdir -p /var/www/askmydiet/www /etc/askmydiet /var/backups/askmydiet /var/www/certbot
+sudo chown -R askmydiet:askmydiet /var/www/askmydiet /var/backups/askmydiet
 ```
 
 Ruby 3.3.8 for that user (rbenv; the service files expect it in `/home/askmydiet/.rbenv`):
@@ -60,13 +60,13 @@ sudo -u postgres psql -c "CREATE ROLE coach_diet_api LOGIN CREATEDB PASSWORD 'ch
 
 ```bash
 sudo -iu askmydiet
-git clone <your repository url> /srv/askmydiet/app      # give the server a read-only deploy key first
+git clone <your repository url> /var/www/askmydiet/app      # give the server a read-only deploy key first
 exit
 
-sudo install -o root -g askmydiet -m 0640 /srv/askmydiet/app/deploy/env.example /etc/askmydiet/env
+sudo install -o root -g askmydiet -m 0640 /var/www/askmydiet/app/deploy/env.example /etc/askmydiet/env
 sudo nano /etc/askmydiet/env                             # fill in the required values
 
-cd /srv/askmydiet/app/deploy
+cd /var/www/askmydiet/app/deploy
 sudo cp systemd/askmydiet-*.service systemd/askmydiet-backup.timer /etc/systemd/system/
 sudo cp nginx/askmydiet-proxy.conf /etc/nginx/askmydiet-proxy.conf
 sudo visudo -f /etc/sudoers.d/askmydiet                  # paste sudoers-askmydiet
@@ -77,7 +77,7 @@ sudo systemctl daemon-reload
 
 ```bash
 sudo -iu askmydiet
-cd /srv/askmydiet/app && ./deploy/deploy.sh <branch>     # creates the databases, publishes the site, starts the services
+cd /var/www/askmydiet/app && ./deploy/deploy.sh <branch>     # creates the databases, publishes the site, starts the services
 exit
 sudo systemctl enable askmydiet-web askmydiet-jobs askmydiet-backup.timer
 sudo systemctl start askmydiet-backup.timer
@@ -115,13 +115,13 @@ curl -sI https://www.askmydiet.com/ | head -3                                   
 curl -s -o /dev/null -w "%{http_code}\n" https://askmydiet.com/privacy/           # 200
 ```
 
-Then create yourself an admin: `sudo -iu askmydiet; cd /srv/askmydiet/app; RAILS_ENV=production bin/rails 'admin:grant[you@example.com]'`.
+Then create yourself an admin: `sudo -iu askmydiet; cd /var/www/askmydiet/app; RAILS_ENV=production bin/rails 'admin:grant[you@example.com]'`.
 
 ## Everyday
 
 | | |
 |---|---|
-| Release | `sudo -iu askmydiet`, then `cd /srv/askmydiet/app && ./deploy/deploy.sh <branch>` |
+| Release | `sudo -iu askmydiet`, then `cd /var/www/askmydiet/app && ./deploy/deploy.sh <branch>` |
 | Logs | `journalctl -u askmydiet-web -f`, `journalctl -u askmydiet-jobs -f`, `/var/log/nginx/error.log` |
 | Restart | `sudo systemctl restart askmydiet-web askmydiet-jobs` |
 | Backups | nightly 03:15 into `/var/backups/askmydiet` (14 days). **Copy them off the server.** Restore: `pg_restore --clean --dbname coach_diet_api_production file.dump` |
