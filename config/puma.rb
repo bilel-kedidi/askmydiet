@@ -40,7 +40,8 @@ end
 plugin :tmp_restart
 
 # Run the Solid Queue supervisor inside of Puma for single-server deployments.
-plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
+# Background jobs are NOT run inside Puma. The web process only enqueues them; `bin/jobs` (the askmydiet-jobs service)
+# processes them, so a web restart or a slow request never touches a coach reply being written, and reminders run once.
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.

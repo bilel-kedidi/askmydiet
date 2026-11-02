@@ -201,7 +201,7 @@ threads (3 by default) free instead of tying one up for the whole model call.
 - One reply at a time per conversation (`limits_concurrency`); a second message gets 409 `reply_in_progress`.
 - Not retried on failure (a tool may already have logged a meal): the reply is marked `failed` and the user resends.
 - A reply that has been silent for 90 seconds is reported as `failed` (worker died), so no client polls forever.
-- **Production needs a job worker:** run `bin/jobs` (Solid Queue), or set `SOLID_QUEUE_IN_PUMA=1` for a single small server.
+- **Production needs a job worker:** run `bin/jobs` (Solid Queue) as its own process (`deploy/systemd/askmydiet-jobs.service`). Puma only enqueues jobs; it never runs them.
   In development, jobs run in-process.
 
 ### Prompt caching
@@ -265,7 +265,7 @@ Serving at `https://api.askmydiet.com` (TLS terminated by the reverse proxy; `fo
 - **Mobile:** the `production` EAS profile sets `EXPO_PUBLIC_API_URL=https://api.askmydiet.com`. `development` and `preview`
   keep using your local/staging URL.
 - Swagger UI (`/api-docs`) is not served in production. Still needed on the server: `RAILS_MASTER_KEY`, `DATABASE_URL`,
-  `ANTHROPIC_API_KEY`, a job worker (`bin/jobs` or `SOLID_QUEUE_IN_PUMA=1`), and S3 for photos if the disk isn't persistent.
+  `ANTHROPIC_API_KEY`, a job worker (`bin/jobs`, a separate service), and S3 for photos if the disk isn't persistent.
 
 ## App updates
 

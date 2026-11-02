@@ -129,8 +129,8 @@ Then create yourself an admin: `sudo -iu askmydiet; cd /var/www/askmydiet/app; R
 | Health check | point an uptime monitor at `https://api.askmydiet.com/up` |
 
 Notes
-- `bin/jobs` is separate from Puma on purpose: a restart of the web process never interrupts a coach reply being written. On a very small
-  server you can instead set `SOLID_QUEUE_IN_PUMA=1` in the env file and drop `askmydiet-jobs.service`.
+- `bin/jobs` is separate from Puma on purpose: a restart of the web process never interrupts a coach reply being written, and the
+  recurring jobs (reminders, check-ins) run in exactly one place. Puma only enqueues jobs. Do not set `SOLID_QUEUE_IN_PUMA`: it no longer exists.
 - nginx sets `X-Forwarded-For` to the real peer address, so the Rack::Attack throttles see each user's own IP.
 - The coach needs outbound HTTPS to `api.anthropic.com`. If you use a local model (`ollama:...`), set `OLLAMA_HOST` to a private machine.
 - Rails also enforces HTTPS (`force_ssl`) and trusts the proxy header, so never expose port 3100 publicly (it is bound to 127.0.0.1).
