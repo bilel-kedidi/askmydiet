@@ -39,7 +39,6 @@ end
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
-# Run the Solid Queue supervisor inside of Puma for single-server deployments.
 # Background jobs are NOT run inside Puma. The web process only enqueues them; `bin/jobs` (the askmydiet-jobs service)
 # processes them, so a web restart or a slow request never touches a coach reply being written, and reminders run once.
 
