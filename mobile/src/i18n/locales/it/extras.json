@@ -76,5 +76,46 @@
     "later": "Più tardi",
     "ready": "Un aggiornamento è pronto.",
     "restart": "Riavvia"
+  },
+  "coachLink": {
+    "title": "Il mio nutrizionista",
+    "joinButton": "Unisciti con un codice QR",
+    "scanHint": "Inquadra il codice QR che ti mostra il tuo nutrizionista.",
+    "cameraNeeded": "Serve la fotocamera per scansionare il codice QR.",
+    "allowCamera": "Consenti fotocamera",
+    "invalidQr": "Questo non è un invito di Coach Diet.",
+    "invitedBy": "{{name}} ti invita",
+    "consent": "Se accetti, {{name}} vedrà i tuoi pasti, calorie, peso, girovita e allenamenti, e avrai Premium finché resti collegato. La tua chat con il coach resta privata. Puoi uscire quando vuoi.",
+    "accept": "Accetta e condividi",
+    "cancel": "Annulla",
+    "scanAgain": "Scansiona di nuovo",
+    "linked": "Collegato a {{name}}",
+    "sponsored": "Premium è incluso da {{name}} finché sei collegato.",
+    "sees": "{{name}} vede i tuoi pasti, peso, girovita e allenamenti.",
+    "leave": "Smetti di condividere",
+    "leaveTitle": "Smettere di condividere con il tuo nutrizionista?",
+    "leaveBody": "{{name}} non vedrà più i tuoi dati e l'accesso Premium incluso termina."
+  },
+  "energy": {
+    "title": "Mangiato vs bruciato",
+    "eaten": "Mangiato",
+    "burned": "Bruciato (stima)",
+    "lossDay": "Giorno di perdita",
+    "gainDay": "Giorno di aumento",
+    "evenDay": "Giorno in equilibrio",
+    "none": "Completa il profilo e registra i pasti per confrontare ciò che mangi con ciò che bruci.",
+    "note": "Bruciato = energia a riposo + esercizio registrato. Una stima, non una misura.",
+    "chartLabel": "Calorie mangiate e bruciate al giorno",
+    "dayLine": "{{date}}: {{kcal}} kcal"
+  },
+  "waist": {
+    "title": "Girovita",
+    "log": "Registra girovita",
+    "label": "Girovita ({{unit}})",
+    "save": "Salva girovita",
+    "none": "Nessuna misura del girovita.",
+    "deleteTitle": "Eliminare la misura?",
+    "chartLabel": "Grafico del girovita",
+    "hint": "Misura all'altezza dell'ombelico, rilassato. Misurare di nuovo oggi sostituisce la precedente."
   }
 }

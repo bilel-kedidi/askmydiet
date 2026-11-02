@@ -12,5 +12,7 @@
   "not_food": "Bu yiyeceğe benzemiyor. Bir öğünle tekrar dene.",
   "reply_in_progress": "Koç hâlâ son mesajına cevap veriyor.",
   "too_large": "Bir seferde çok fazla veri.",
-  "unknown": "Bir şeyler ters gitti"
+  "unknown": "Bir şeyler ters gitti",
+  "invalid_invite": "Bu davet artık geçerli değil. Diyetisyeninden yeni bir QR kod iste.",
+  "nutritionist_full": "Bu diyetisyenin boş yeri kalmadı."
 }

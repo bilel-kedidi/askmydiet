@@ -50,6 +50,8 @@ export default function AppLayout() {
       <Stack.Screen name="add-meal" options={{ title: "Log meal", presentation: "modal" }} />
       <Stack.Screen name="add-workout" options={{ title: "Log workout", presentation: "modal" }} />
       <Stack.Screen name="add-weight" options={{ title: "Log weight", presentation: "modal" }} />
+      <Stack.Screen name="add-waist" options={{ title: tr("waist.title"), presentation: "modal" }} />
+      <Stack.Screen name="join" options={{ title: tr("coachLink.title"), presentation: "modal" }} />
       <Stack.Screen name="nutrition" options={{ title: tr("nutrition.title") }} />
       <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
       <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />

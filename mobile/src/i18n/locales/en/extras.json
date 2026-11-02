@@ -76,5 +76,46 @@
     "later": "Later",
     "ready": "An update is ready.",
     "restart": "Restart"
+  },
+  "coachLink": {
+    "title": "My nutritionist",
+    "joinButton": "Join with a QR code",
+    "scanHint": "Point the camera at the QR code your nutritionist shows you.",
+    "cameraNeeded": "Camera access is needed to scan the QR code.",
+    "allowCamera": "Allow camera",
+    "invalidQr": "That isn't a Coach Diet invitation.",
+    "invitedBy": "{{name}} invites you",
+    "consent": "If you accept, {{name}} will see your meals, calories, weight, waist and workouts, and you get Premium for as long as you stay linked. Your chat with the coach stays private. You can leave at any time.",
+    "accept": "Accept and share",
+    "cancel": "Cancel",
+    "scanAgain": "Scan again",
+    "linked": "Linked to {{name}}",
+    "sponsored": "Premium is included by {{name}} while you are linked.",
+    "sees": "{{name}} can see your meals, weight, waist and workouts.",
+    "leave": "Stop sharing",
+    "leaveTitle": "Stop sharing with your nutritionist?",
+    "leaveBody": "{{name}} will no longer see your data and the included Premium access ends."
+  },
+  "energy": {
+    "title": "Eaten vs burned",
+    "eaten": "Eaten",
+    "burned": "Burned (estimate)",
+    "lossDay": "Loss day",
+    "gainDay": "Gain day",
+    "evenDay": "Even day",
+    "none": "Complete your profile and log meals to compare what you eat with what you burn.",
+    "note": "Burned = resting energy + logged exercise. An estimate, not a measurement.",
+    "chartLabel": "Calories eaten against calories burned, per day",
+    "dayLine": "{{date}}: {{kcal}} kcal"
+  },
+  "waist": {
+    "title": "Waist",
+    "log": "Log waist",
+    "label": "Waist ({{unit}})",
+    "save": "Save waist",
+    "none": "No waist measurements yet.",
+    "deleteTitle": "Delete measurement?",
+    "chartLabel": "Waist chart",
+    "hint": "Measure at the navel, relaxed. Measuring again today replaces the earlier figure."
   }
 }

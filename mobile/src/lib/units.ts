@@ -51,6 +51,20 @@ export function weightFromInput(text: string, u: UnitSystem): number | undefined
   return u === "imperial" ? round1(lbToKg(n)) : n;
 }
 
+export const waistLabel = (u: UnitSystem) => (u === "imperial" ? "in" : "cm");
+
+export function formatWaist(cm: number | null | undefined, u: UnitSystem): string {
+  if (cm == null) return "—";
+  return u === "imperial" ? `${trim(cm / CM_PER_IN)} in` : `${trim(cm)} cm`;
+}
+
+/** Parses a waist field in the user's unit to cm (0.1 precision). Empty -> undefined, garbage -> NaN. */
+export function waistFromInput(text: string, u: UnitSystem): number | undefined {
+  const n = parseNumber(text);
+  if (n === undefined || Number.isNaN(n)) return n;
+  return u === "imperial" ? round1(n * CM_PER_IN) : n;
+}
+
 export function formatHeight(cm: number | null | undefined, u: UnitSystem): string {
   if (cm == null) return "—";
   if (u === "metric") return `${trim(cm)} cm`;

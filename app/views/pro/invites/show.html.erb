@@ -1,0 +1,11 @@
+<p><a href="<%= pro_root_path %>">&larr; Clients</a></p>
+<h1>Invite <%= @invite.label.presence || "a client" %></h1>
+<div class="card">
+  <% if @invite.pending? %>
+    <p>Ask your client to open Coach Diet, go to <b>Settings &rarr; My nutritionist &rarr; Scan QR code</b>.</p>
+    <div class="qr"><%= @invite.qr_svg %></div>
+    <p class="muted">Valid until <%= @invite.expires_at.to_fs(:long) %>. One person can use it, once.</p>
+  <% else %>
+    <p>This invitation has been used or has expired.</p>
+  <% end %>
+</div>

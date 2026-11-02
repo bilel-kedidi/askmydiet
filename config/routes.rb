@@ -21,6 +21,19 @@ Rails.application.routes.draw do
     end
   end
 
+  # The nutritionists' web area: invite clients by QR code and follow their data.
+  namespace :pro do
+    get "login", to: "sessions#new"
+    post "login", to: "sessions#create"
+    delete "logout", to: "sessions#destroy"
+
+    root to: "clients#index"
+    resources :invites, only: %i[create show destroy]
+    resources :clients, only: %i[show destroy] do
+      get "days/:date", action: :day, on: :member, as: :day
+    end
+  end
+
   namespace :api do
     namespace :v1 do
       post "auth/signup", to: "registrations#create"
@@ -45,6 +58,10 @@ Rails.application.routes.draw do
       resources :workout_logs
       resources :weigh_ins
       resources :water_logs, only: %i[index create destroy]
+      resources :waist_measurements, only: %i[index create destroy]
+      resource :energy_balance, only: :show
+      resource :coach_link, only: %i[show create destroy]
+      get "coach_invites/:token", to: "coach_links#preview"
       resource :dashboard, only: :show
       resource :weekly_summary, only: :show, path: "summaries/weekly"
       resources :reminders

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Coach Diet Pro</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <%= csrf_meta_tags %>
+  <%= render "layouts/backoffice_styles" %>
+</head>
+<body>
+  <header>
+    <a class="brand" href="<%= pro_root_path %>">Coach Diet Pro</a>
+    <% if current_nutritionist %>
+      <a href="<%= pro_root_path %>">Clients</a>
+      <span class="muted"><%= current_nutritionist.name %></span>
+      <%= button_to "Sign out", pro_logout_path, method: :delete %>
+    <% end %>
+  </header>
+  <main>
+    <% flash.each do |type, message| %><div class="flash <%= type == "alert" ? "alert" : "notice" %>"><%= message %></div><% end %>
+    <%= yield %>
+  </main>
+</body>
+</html>

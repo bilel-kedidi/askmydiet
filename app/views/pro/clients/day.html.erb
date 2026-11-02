@@ -1,0 +1,40 @@
+<p><a href="<%= pro_client_path(client) %>">&larr; <%= client.name.presence || client.email %></a></p>
+<h1><%= @date.to_fs(:long) %></h1>
+
+<div class="grid">
+  <div class="card stat"><b><%= @day[:eaten] %></b><span class="muted">kcal eaten</span></div>
+  <div class="card stat"><b><%= @day[:burned] ? "~#{@day[:burned]}" : "–" %></b><span class="muted">kcal burned (est.)</span></div>
+  <div class="card stat"><b class="balance-<%= @day[:kind] %>"><%= signed_kcal(@day[:balance]) %></b><span class="muted"><%= @day[:kind] ? "#{@day[:kind]} day" : "no verdict" %></span></div>
+  <div class="card stat"><b><%= @water_ml %></b><span class="muted">ml water</span></div>
+  <% if @activity %><div class="card stat"><b><%= @activity.steps %></b><span class="muted">steps</span></div><% end %>
+</div>
+
+<h2>Meals</h2>
+<% if @meals.empty? %>
+  <p class="muted">Nothing logged.</p>
+<% else %>
+  <table>
+    <tr><th>Time</th><th>Type</th><th>Meal</th><th>kcal</th><th>P / C / F (g)</th></tr>
+    <% @meals.each do |m| %>
+      <tr>
+        <td><%= m.logged_at.in_time_zone(client.time_zone).strftime("%H:%M") %></td>
+        <td><%= m.meal_type %></td>
+        <td><%= m.name %></td>
+        <td><%= m.calories %></td>
+        <td><%= [ m.protein_g, m.carbs_g, m.fat_g ].map { |g| g&.to_f || "–" }.join(" / ") %></td>
+      </tr>
+    <% end %>
+  </table>
+<% end %>
+
+<h2>Workouts</h2>
+<% if @workouts.empty? %>
+  <p class="muted">None.</p>
+<% else %>
+  <table>
+    <tr><th>Type</th><th>Status</th><th>Minutes</th><th>kcal burned</th></tr>
+    <% @workouts.each do |w| %>
+      <tr><td><%= w.workout_type %></td><td><%= w.status %></td><td><%= w.duration_min || "–" %></td><td><%= w.calories_burned || "–" %></td></tr>
+    <% end %>
+  </table>
+<% end %>

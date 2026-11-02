@@ -85,6 +85,12 @@ export type WorkoutLog = {
 };
 
 export type WeighIn = { id: string; measured_on: string; weight_kg: number; note: string | null };
+export type WaistMeasurement = { id: string; measured_on: string; waist_cm: number };
+
+/** One day of calories eaten against calories burned (an estimate). `kind` is null for days without a verdict. */
+export type EnergyDay = { date: string; eaten: number; burned: number | null; balance: number | null; kind: "loss" | "gain" | "even" | null };
+
+export type CoachLink = { linked: boolean; nutritionist: { name: string } | null };
 
 export type Dashboard = {
   date: string;
@@ -213,6 +219,7 @@ export type MealEstimateResponse = { estimate: MealEstimate; photo_signed_id: st
 export type Subscription = {
   plan: "free" | "premium";
   premium: boolean;
+  sponsored_by: string | null;
   expires_at: string | null;
   limits: { coach_messages_per_day: number; estimates_per_day: number };
   usage: { coach_messages_today: number; estimates_today: number };

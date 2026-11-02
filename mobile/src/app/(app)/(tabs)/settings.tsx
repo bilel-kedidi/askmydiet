@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert, Switch } from "react-native";
 
-import { useDeleteCoachHistory, useProfile, useSubscription, useUpdateAccount } from "@/api/hooks";
+import { useCoachLink, useDeleteCoachHistory, useLeaveCoach, useProfile, useSubscription, useUpdateAccount } from "@/api/hooks";
 import { coachMeter, estimateMeter, leftToday } from "@/lib/plan";
 import { describeGoal } from "@/lib/goal";
 import { formatHeight, formatWeight } from "@/lib/units";
@@ -20,11 +20,19 @@ export default function Settings() {
   const units = useAuth(selectUnits);
   const sub = useSubscription().data;
   const { data: p } = useProfile();
+  const coachLink = useCoachLink().data;
+  const leaveCoach = useLeaveCoach();
 
   const confirmDelete = () =>
     Alert.alert(tr("screens.settings.deleteAccountTitle"), tr("screens.settings.deleteAccountBody"), [
       { text: tr("screens.cancel"), style: "cancel" },
       { text: tr("screens.settings.deleteEverything"), style: "destructive", onPress: () => void deleteAccount().catch(() => Alert.alert(tr("screens.settings.cantDeleteAccount"), tr("screens.tryAgain"))) },
+    ]);
+
+  const confirmLeave = (name: string) =>
+    Alert.alert(tr("coachLink.leaveTitle"), tr("coachLink.leaveBody", { name }), [
+      { text: tr("screens.cancel"), style: "cancel" },
+      { text: tr("coachLink.leave"), style: "destructive", onPress: () => leaveCoach.mutate(undefined, { onError: () => Alert.alert(tr("screens.tryAgain")) }) },
     ]);
 
   const confirmClearChat = () =>
@@ -52,7 +60,22 @@ export default function Settings() {
               <Text variant="caption">{tr("screens.settings.estimates", { left: leftToday(estimateMeter(sub)) })}</Text>
             </>
           ) : null}
+          {sub.sponsored_by ? <Text variant="caption">{tr("coachLink.sponsored", { name: sub.sponsored_by })}</Text> : null}
           <Button title={sub.premium ? tr("screens.settings.managePlan") : tr("screens.settings.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} />
+        </Card>
+      ) : null}
+      {coachLink ? (
+        <Card>
+          <Text variant="heading">{tr("coachLink.title")}</Text>
+          {coachLink.nutritionist ? (
+            <>
+              <Text>{tr("coachLink.linked", { name: coachLink.nutritionist.name })}</Text>
+              <Text variant="caption">{tr("coachLink.sees", { name: coachLink.nutritionist.name })}</Text>
+              <Button title={tr("coachLink.leave")} variant="secondary" onPress={() => confirmLeave(coachLink.nutritionist!.name)} />
+            </>
+          ) : (
+            <Button title={tr("coachLink.joinButton")} variant="secondary" onPress={() => router.push("/join")} />
+          )}
         </Card>
       ) : null}
       {p ? (

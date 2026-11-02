@@ -26,6 +26,7 @@ gem "bcrypt", "~> 3.1"
 gem "alba", "~> 3.5"
 gem "rack-cors"
 gem "rack-attack"
+gem "rqrcode", "~> 3.1" # nutritionist invite QR codes
 gem "rswag-api"
 gem "rswag-ui"
 

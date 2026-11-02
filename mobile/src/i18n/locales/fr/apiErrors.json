@@ -12,5 +12,7 @@
   "not_food": "Ça ne ressemble pas à de la nourriture. Réessaie avec un repas.",
   "reply_in_progress": "Le coach répond encore à ton dernier message.",
   "too_large": "Trop de données d'un coup.",
-  "unknown": "Une erreur est survenue"
+  "unknown": "Une erreur est survenue",
+  "invalid_invite": "Cette invitation n'est plus valide. Demande un nouveau QR code à ton nutritionniste.",
+  "nutritionist_full": "Ce nutritionniste n'a plus de place disponible."
 }

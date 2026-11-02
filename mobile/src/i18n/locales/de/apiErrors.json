@@ -12,5 +12,7 @@
   "not_food": "Das sieht nicht nach Essen aus. Versuch es mit einer Mahlzeit.",
   "reply_in_progress": "Der Coach beantwortet noch deine letzte Nachricht.",
   "too_large": "Das sind zu viele Daten auf einmal.",
-  "unknown": "Etwas ist schiefgelaufen"
+  "unknown": "Etwas ist schiefgelaufen",
+  "invalid_invite": "Diese Einladung ist nicht mehr gültig. Bitte deinen Ernährungsberater um einen neuen QR-Code.",
+  "nutritionist_full": "Dieser Ernährungsberater hat keinen freien Platz mehr."
 }

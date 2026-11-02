@@ -76,5 +76,46 @@
     "later": "Más tarde",
     "ready": "Hay una actualización lista.",
     "restart": "Reiniciar"
+  },
+  "coachLink": {
+    "title": "Mi nutricionista",
+    "joinButton": "Unirme con un código QR",
+    "scanHint": "Apunta la cámara al código QR que te muestra tu nutricionista.",
+    "cameraNeeded": "Se necesita la cámara para escanear el código QR.",
+    "allowCamera": "Permitir cámara",
+    "invalidQr": "Eso no es una invitación de Coach Diet.",
+    "invitedBy": "{{name}} te invita",
+    "consent": "Si aceptas, {{name}} verá tus comidas, calorías, peso, cintura y entrenamientos, y tendrás Premium mientras sigas vinculado. Tu chat con el coach sigue siendo privado. Puedes salir cuando quieras.",
+    "accept": "Aceptar y compartir",
+    "cancel": "Cancelar",
+    "scanAgain": "Escanear de nuevo",
+    "linked": "Vinculado con {{name}}",
+    "sponsored": "Premium está incluido por {{name}} mientras estés vinculado.",
+    "sees": "{{name}} ve tus comidas, peso, cintura y entrenamientos.",
+    "leave": "Dejar de compartir",
+    "leaveTitle": "¿Dejar de compartir con tu nutricionista?",
+    "leaveBody": "{{name}} dejará de ver tus datos y el acceso Premium incluido termina."
+  },
+  "energy": {
+    "title": "Comido vs quemado",
+    "eaten": "Comido",
+    "burned": "Quemado (estimación)",
+    "lossDay": "Día de pérdida",
+    "gainDay": "Día de aumento",
+    "evenDay": "Día equilibrado",
+    "none": "Completa tu perfil y registra comidas para comparar lo que comes con lo que quemas.",
+    "note": "Quemado = energía en reposo + ejercicio registrado. Una estimación, no una medición.",
+    "chartLabel": "Calorías comidas y quemadas por día",
+    "dayLine": "{{date}}: {{kcal}} kcal"
+  },
+  "waist": {
+    "title": "Cintura",
+    "log": "Registrar cintura",
+    "label": "Cintura ({{unit}})",
+    "save": "Guardar cintura",
+    "none": "Aún no hay medidas de cintura.",
+    "deleteTitle": "¿Eliminar la medida?",
+    "chartLabel": "Gráfico de cintura",
+    "hint": "Mide a la altura del ombligo, relajado. Medir de nuevo hoy sustituye la anterior."
   }
 }

@@ -5,7 +5,7 @@ import type { Subscription } from "@/api/types";
 import { coachMeter, estimateMeter, leftToday, meter } from "@/lib/plan";
 
 const free: Subscription = {
-  plan: "free", premium: false, expires_at: null, upgrade_available: true,
+  plan: "free", premium: false, sponsored_by: null, expires_at: null, upgrade_available: true,
   limits: { coach_messages_per_day: 5, estimates_per_day: 3 }, usage: { coach_messages_today: 2, estimates_today: 3 },
   features: { ai_checkins: false }, ads_enabled: true, premium_limits: { coach_messages_per_day: 50, estimates_per_day: 30, ai_checkins: true, ads: false },
 };

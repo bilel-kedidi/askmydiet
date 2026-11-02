@@ -26,6 +26,9 @@ class User < ApplicationRecord
   has_many :plan_change_proposals, dependent: :destroy
   has_many :coach_usages, dependent: :destroy
   has_many :coach_checkins, dependent: :destroy
+  has_many :waist_measurements, dependent: :destroy
+  has_one :coach_link, dependent: :destroy
+  has_one :nutritionist, through: :coach_link
 
   normalizes :email, with: ->(email) { email.strip.downcase }
   # Device languages arrive as "fr-FR", "uk_UA", "de-AT"...; anything we don't support falls back to English.
@@ -52,8 +55,13 @@ class User < ApplicationRecord
 
   # A premium plan with an expiry lapses back to free automatically; no expiry means it is open-ended.
   def effective_plan
+    return "premium" if sponsored?
+
     plan == "premium" && (plan_expires_at.nil? || plan_expires_at.future?) ? "premium" : "free"
   end
+
+  # Premium paid for by the user's nutritionist: lasts while they are linked and the nutritionist's own plan is active.
+  def sponsored? = nutritionist&.active? || false
 
   def premium? = effective_plan == "premium"
 

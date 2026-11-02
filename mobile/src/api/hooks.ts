@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey 
 import { api } from "./client";
 import type {
   ActivitySuggestion, HealthStatus,
-  CalorieSuggestion, CoachConversation, Dashboard, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, Subscription, User, WaterLog, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -18,6 +18,9 @@ export const keys = {
   meals: ["meal_logs"] as const,
   workouts: ["workout_logs"] as const,
   weighIns: ["weigh_ins"] as const,
+  waist: ["waist_measurements"] as const,
+  energy: ["energy_balance"] as const,
+  coachLink: ["coach_link"] as const,
   reminders: ["reminders"] as const,
   water: ["water_logs"] as const,
   coach: ["coach"] as const,
@@ -27,7 +30,7 @@ export const keys = {
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
-const derived: QueryKey[] = [keys.dashboard, keys.weekly, ["plan"]];
+const derived: QueryKey[] = [keys.dashboard, keys.weekly, ["plan"], keys.energy];
 
 function useInvalidating<TVars, TData>(fn: (v: TVars) => Promise<TData>, ...affected: QueryKey[]) {
   const qc = useQueryClient();
@@ -103,6 +106,35 @@ export const useCreateWeighIn = () =>
   useInvalidating((weigh_in: Partial<WeighIn>) => api.post<WeighIn>("/weigh_ins", { weigh_in }), keys.weighIns, keys.profile);
 
 export const useDeleteWeighIn = () => useInvalidating((id: string) => api.delete(`/weigh_ins/${id}`), keys.weighIns);
+
+export const useWaist = (days = 120) =>
+  useQuery({ queryKey: [...keys.waist, days], queryFn: () => api.get<Collection<WaistMeasurement>>("/waist_measurements", recent(days)) });
+
+/** Measuring again on the same day replaces the earlier figure. */
+export const useSaveWaist = () =>
+  useInvalidating((waist_cm: number) => api.post<WaistMeasurement>("/waist_measurements", { waist_measurement: { waist_cm } }), keys.waist);
+
+export const useDeleteWaist = () => useInvalidating((id: string) => api.delete(`/waist_measurements/${id}`), keys.waist);
+
+/** Eaten vs burned for the last `days` days, oldest first. */
+export const useEnergyBalance = (days = 14) =>
+  useQuery({ queryKey: [...keys.energy, days], queryFn: () => api.get<Collection<EnergyDay>>("/energy_balance", recent(days - 1)) });
+
+export const useCoachLink = () => useQuery({ queryKey: keys.coachLink, queryFn: () => api.get<CoachLink>("/coach_link") });
+
+/** Who an invitation comes from, before the user agrees to it. */
+export const useInvitePreview = (token: string | null) =>
+  useQuery({
+    queryKey: ["coach_invite", token],
+    queryFn: () => api.get<{ nutritionist: { name: string } }>(`/coach_invites/${token}`),
+    enabled: !!token,
+    retry: false,
+  });
+
+// Joining or leaving changes the plan (sponsored Premium), so refresh it too.
+export const useJoinCoach = () => useInvalidating((token: string) => api.post<CoachLink>("/coach_link", { token }), keys.coachLink, keys.subscription);
+
+export const useLeaveCoach = () => useInvalidating(() => api.delete("/coach_link"), keys.coachLink, keys.subscription);
 
 export const useReminders = () =>
   useQuery({ queryKey: keys.reminders, queryFn: () => api.get<Collection<Reminder>>("/reminders") });

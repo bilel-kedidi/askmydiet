@@ -76,5 +76,46 @@
     "later": "Sonra",
     "ready": "Bir güncelleme hazır.",
     "restart": "Yeniden başlat"
+  },
+  "coachLink": {
+    "title": "Diyetisyenim",
+    "joinButton": "QR kodla katıl",
+    "scanHint": "Kamerayı diyetisyeninin gösterdiği QR koda tut.",
+    "cameraNeeded": "QR kodu taramak için kameraya erişim gerekir.",
+    "allowCamera": "Kameraya izin ver",
+    "invalidQr": "Bu bir Coach Diet daveti değil.",
+    "invitedBy": "{{name}} seni davet ediyor",
+    "consent": "Kabul edersen {{name}} öğünlerini, kalorilerini, kilonu, bel çevreni ve antrenmanlarını görür; bağlı kaldığın sürece Premium kullanırsın. Koçla sohbetin gizli kalır. İstediğin zaman ayrılabilirsin.",
+    "accept": "Kabul et ve paylaş",
+    "cancel": "Vazgeç",
+    "scanAgain": "Tekrar tara",
+    "linked": "{{name}} ile bağlı",
+    "sponsored": "Bağlı olduğun sürece Premium, {{name}} tarafından sağlanır.",
+    "sees": "{{name}} öğünlerini, kilonu, bel çevreni ve antrenmanlarını görür.",
+    "leave": "Paylaşımı durdur",
+    "leaveTitle": "Diyetisyeninle paylaşım durdurulsun mu?",
+    "leaveBody": "{{name}} artık verilerini göremez ve dahil Premium erişim sona erer."
+  },
+  "energy": {
+    "title": "Yenen ve yakılan",
+    "eaten": "Yenen",
+    "burned": "Yakılan (tahmin)",
+    "lossDay": "Verme günü",
+    "gainDay": "Alma günü",
+    "evenDay": "Dengeli gün",
+    "none": "Yediklerini yaktıklarınla karşılaştırmak için profilini tamamla ve öğünlerini kaydet.",
+    "note": "Yakılan = dinlenme enerjisi + kaydedilen egzersiz. Ölçüm değil, tahmindir.",
+    "chartLabel": "Günlük yenen ve yakılan kalori",
+    "dayLine": "{{date}}: {{kcal}} kcal"
+  },
+  "waist": {
+    "title": "Bel çevresi",
+    "log": "Bel çevresi ekle",
+    "label": "Bel çevresi ({{unit}})",
+    "save": "Kaydet",
+    "none": "Henüz bel ölçümü yok.",
+    "deleteTitle": "Ölçüm silinsin mi?",
+    "chartLabel": "Bel çevresi grafiği",
+    "hint": "Göbek hizasından, rahat dururken ölç. Bugün tekrar ölçersen öncekinin yerine geçer."
   }
 }

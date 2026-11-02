@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_26_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -53,6 +53,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_120000) do
     t.index ["message_id"], name: "index_coach_checkins_on_message_id"
     t.index ["user_id", "kind", "local_date"], name: "index_coach_checkins_on_user_id_and_kind_and_local_date", unique: true
     t.index ["user_id"], name: "index_coach_checkins_on_user_id"
+  end
+
+  create_table "coach_invites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "nutritionist_id", null: false
+    t.string "token", null: false
+    t.string "label"
+    t.datetime "expires_at", null: false
+    t.datetime "redeemed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["nutritionist_id"], name: "index_coach_invites_on_nutritionist_id"
+    t.index ["token"], name: "index_coach_invites_on_token", unique: true
+  end
+
+  create_table "coach_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "nutritionist_id", null: false
+    t.uuid "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["nutritionist_id"], name: "index_coach_links_on_nutritionist_id"
+    t.index ["user_id"], name: "index_coach_links_on_user_id", unique: true
   end
 
   create_table "coach_usages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -139,6 +160,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_120000) do
     t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
     t.index ["conversation_id", "status"], name: "index_messages_on_conversation_id_and_status"
     t.index ["conversation_id"], name: "index_messages_on_conversation_id"
+  end
+
+  create_table "nutritionists", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.citext "email", null: false
+    t.string "password_digest", null: false
+    t.string "name", null: false
+    t.string "plan", default: "starter", null: false
+    t.datetime "plan_expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_nutritionists_on_email", unique: true
   end
 
   create_table "plan_change_proposals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -237,6 +269,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_120000) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "waist_measurements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "measured_on", null: false
+    t.decimal "waist_cm", precision: 4, scale: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "measured_on"], name: "index_waist_measurements_on_user_id_and_measured_on", unique: true
+    t.index ["user_id"], name: "index_waist_measurements_on_user_id"
+  end
+
   create_table "water_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.date "logged_on", null: false
@@ -287,6 +329,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_120000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "coach_checkins", "messages", on_delete: :nullify
   add_foreign_key "coach_checkins", "users"
+  add_foreign_key "coach_invites", "nutritionists"
+  add_foreign_key "coach_links", "nutritionists"
+  add_foreign_key "coach_links", "users"
   add_foreign_key "coach_usages", "conversations", on_delete: :nullify
   add_foreign_key "coach_usages", "users"
   add_foreign_key "conversations", "users"
@@ -301,6 +346,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_120000) do
   add_foreign_key "profiles", "users"
   add_foreign_key "reminders", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "waist_measurements", "users"
   add_foreign_key "water_logs", "users"
   add_foreign_key "weigh_ins", "users"
   add_foreign_key "workout_logs", "plan_items", on_delete: :nullify

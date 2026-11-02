@@ -12,5 +12,7 @@
   "not_food": "Eso no parece comida. Inténtalo con una comida.",
   "reply_in_progress": "El coach todavía está respondiendo a tu último mensaje.",
   "too_large": "Son demasiados datos de golpe.",
-  "unknown": "Algo salió mal"
+  "unknown": "Algo salió mal",
+  "invalid_invite": "Esta invitación ya no es válida. Pide un nuevo código QR a tu nutricionista.",
+  "nutritionist_full": "Este nutricionista no tiene plazas libres."
 }

@@ -76,5 +76,46 @@
     "later": "Später",
     "ready": "Ein Update ist bereit.",
     "restart": "Neu starten"
+  },
+  "coachLink": {
+    "title": "Mein Ernährungsberater",
+    "joinButton": "Mit QR-Code beitreten",
+    "scanHint": "Richte die Kamera auf den QR-Code, den dir dein Ernährungsberater zeigt.",
+    "cameraNeeded": "Zum Scannen des QR-Codes wird die Kamera benötigt.",
+    "allowCamera": "Kamera erlauben",
+    "invalidQr": "Das ist keine Coach-Diet-Einladung.",
+    "invitedBy": "{{name}} lädt dich ein",
+    "consent": "Wenn du annimmst, sieht {{name}} deine Mahlzeiten, Kalorien, dein Gewicht, deinen Taillenumfang und deine Workouts, und du hast Premium, solange du verbunden bleibst. Dein Chat mit dem Coach bleibt privat. Du kannst jederzeit austreten.",
+    "accept": "Annehmen und teilen",
+    "cancel": "Abbrechen",
+    "scanAgain": "Erneut scannen",
+    "linked": "Verbunden mit {{name}}",
+    "sponsored": "Premium ist über {{name}} inklusive, solange du verbunden bist.",
+    "sees": "{{name}} sieht deine Mahlzeiten, dein Gewicht, deinen Taillenumfang und deine Workouts.",
+    "leave": "Teilen beenden",
+    "leaveTitle": "Teilen mit deinem Ernährungsberater beenden?",
+    "leaveBody": "{{name}} sieht deine Daten nicht mehr und der inkludierte Premium-Zugang endet."
+  },
+  "energy": {
+    "title": "Gegessen vs. verbrannt",
+    "eaten": "Gegessen",
+    "burned": "Verbrannt (Schätzung)",
+    "lossDay": "Abnahmetag",
+    "gainDay": "Zunahmetag",
+    "evenDay": "Ausgeglichener Tag",
+    "none": "Vervollständige dein Profil und erfasse Mahlzeiten, um Aufnahme und Verbrauch zu vergleichen.",
+    "note": "Verbrannt = Grundumsatz + erfasstes Training. Eine Schätzung, keine Messung.",
+    "chartLabel": "Gegessene und verbrannte Kalorien pro Tag",
+    "dayLine": "{{date}}: {{kcal}} kcal"
+  },
+  "waist": {
+    "title": "Taillenumfang",
+    "log": "Taille eintragen",
+    "label": "Taillenumfang ({{unit}})",
+    "save": "Taille speichern",
+    "none": "Noch keine Taillenmessungen.",
+    "deleteTitle": "Messung löschen?",
+    "chartLabel": "Taillenumfang-Diagramm",
+    "hint": "Auf Nabelhöhe messen, entspannt. Eine weitere Messung heute ersetzt die frühere."
   }
 }

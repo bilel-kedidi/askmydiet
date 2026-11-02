@@ -12,5 +12,7 @@
   "not_food": "That doesn't look like food. Try again with a meal.",
   "reply_in_progress": "The coach is still answering your last message.",
   "too_large": "That's too much data at once.",
-  "unknown": "Something went wrong"
+  "unknown": "Something went wrong",
+  "invalid_invite": "This invitation is no longer valid. Ask your nutritionist for a new QR code.",
+  "nutritionist_full": "This nutritionist has no free place left."
 }

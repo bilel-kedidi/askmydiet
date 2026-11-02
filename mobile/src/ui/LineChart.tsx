@@ -7,7 +7,7 @@ import { useTheme } from "./theme";
 type Point = { x: number; y: number };
 
 /** Minimal weight chart: line + dots, optional dashed target line. `points` must be sorted by x. */
-export function LineChart({ points, target, width = 320, height = 160 }: { points: Point[]; target?: number | null; width?: number; height?: number }) {
+export function LineChart({ points, target, width = 320, height = 160, label }: { points: Point[]; target?: number | null; width?: number; height?: number; label?: string }) {
   const t = useTheme();
   if (points.length === 0) return null;
 
@@ -21,7 +21,7 @@ export function LineChart({ points, target, width = 320, height = 160 }: { point
   const py = (y: number) => pad.t + (1 - (y - lo) / (hi - lo)) * (height - pad.t - pad.b);
 
   return (
-    <View accessibilityLabel={tr("common.weightChart")} accessible>
+    <View accessibilityLabel={label ?? tr("common.weightChart")} accessible>
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
         {[lo, (lo + hi) / 2, hi].map((v) => (
           <SvgText key={v} x={0} y={py(v) + 4} fontSize={10} fill={t.muted}>{Math.round(v)}</SvgText>

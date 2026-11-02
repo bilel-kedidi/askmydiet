@@ -1,0 +1,52 @@
+<p><a href="<%= pro_root_path %>">&larr; Clients</a></p>
+<h1><%= client.name.presence || client.email %> <span class="muted"><%= client.email %></span></h1>
+
+<p>
+  <% Pro::ClientsController::RANGES.each do |d| %>
+    <% if d == @days %><b><%= d %> days</b><% else %><a href="<%= pro_client_path(client, days: d) %>"><%= d %> days</a><% end %> &nbsp;
+  <% end %>
+</p>
+
+<div class="grid">
+  <div class="card stat"><b><%= @summary[:loss_days] %></b><span class="muted">loss days</span></div>
+  <div class="card stat"><b><%= @summary[:gain_days] %></b><span class="muted">gain days</span></div>
+  <div class="card stat"><b><%= @summary[:avg_eaten] || "–" %></b><span class="muted">avg kcal eaten</span></div>
+  <div class="card stat"><b><%= signed_kcal(@summary[:avg_balance]) %></b><span class="muted">avg kcal vs burned</span></div>
+  <div class="card stat"><b><%= @profile&.daily_calorie_target || "–" %></b><span class="muted">daily target</span></div>
+</div>
+
+<h2>Eaten vs burned</h2>
+<div class="card">
+  <%= balance_chart(@balance) %>
+  <p class="muted">Green: loss day (ate well under what was burned). Red: gain day. Grey: even, or burned (estimated: resting energy + logged exercise).</p>
+</div>
+
+<h2>Weight (kg)</h2>
+<div class="card"><%= line_chart(@weights.map { |w| [ w.measured_on, w.weight_kg ] }, unit: "kg", from: @balance.first[:date], to: @balance.last[:date]) %></div>
+
+<h2>Waist (cm)</h2>
+<div class="card"><%= line_chart(@waists.map { |w| [ w.measured_on, w.waist_cm ] }, unit: "cm", from: @balance.first[:date], to: @balance.last[:date]) %></div>
+
+<h2>Day by day</h2>
+<% weight_by_day = @weights.index_by(&:measured_on) %>
+<% waist_by_day = @waists.index_by(&:measured_on) %>
+<table>
+  <tr><th>Day</th><th>Eaten</th><th>Burned</th><th>Balance</th><th>Weight</th><th>Waist</th></tr>
+  <% @balance.reverse_each do |d| %>
+    <tr>
+      <td><a href="<%= day_pro_client_path(client, date: d[:date]) %>"><%= d[:date] %></a></td>
+      <td><%= d[:eaten].positive? ? d[:eaten] : "–" %></td>
+      <td><%= d[:burned] ? "~#{d[:burned]}" : "–" %></td>
+      <td class="balance-<%= d[:kind] %>"><%= signed_kcal(d[:balance]) %> <%= { "loss" => "loss", "gain" => "gain" }[d[:kind]] %></td>
+      <td><%= weight_by_day[d[:date]]&.weight_kg&.to_f || "–" %></td>
+      <td><%= waist_by_day[d[:date]]&.waist_cm&.to_f || "–" %></td>
+    </tr>
+  <% end %>
+</table>
+
+<h2>Access</h2>
+<div class="card">
+  <p class="muted">You see meals, weight, waist, workouts and activity. Your client's coach chat stays private.</p>
+  <%= button_to "Unlink this client", pro_client_path(client), method: :delete, class: "danger",
+        form: { onsubmit: "return confirm('Unlink this client? You will lose access to their data and their Premium access ends.')" } %>
+</div>

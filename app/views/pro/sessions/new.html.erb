@@ -1,0 +1,8 @@
+<div class="card" style="max-width:380px;margin:60px auto">
+  <h1>Nutritionist sign in</h1>
+  <%= form_with url: pro_login_path, method: :post do |f| %>
+    <p><%= f.email_field :email, placeholder: "Email", required: true, autofocus: true, autocomplete: "username", style: "width:100%" %></p>
+    <p><%= f.password_field :password, placeholder: "Password", required: true, autocomplete: "current-password", style: "width:100%" %></p>
+    <%= f.submit "Sign in" %>
+  <% end %>
+</div>

@@ -32,6 +32,10 @@ class Rack::Attack
     client_ip(req) if req.post? && req.path == "/admin/login"
   end
 
+  throttle("pro_login/ip", limit: LIMITS[:login_ip][0], period: LIMITS[:login_ip][1]) do |req|
+    client_ip(req) if req.post? && req.path == "/pro/login"
+  end
+
   throttle("login/email", limit: LIMITS[:login_email][0], period: LIMITS[:login_email][1]) do |req|
     email_of(req) if req.post? && req.path == "/api/v1/auth/login"
   end

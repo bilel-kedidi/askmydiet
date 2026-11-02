@@ -76,5 +76,46 @@
     "later": "Plus tard",
     "ready": "Une mise à jour est prête.",
     "restart": "Redémarrer"
+  },
+  "coachLink": {
+    "title": "Mon nutritionniste",
+    "joinButton": "Rejoindre avec un QR code",
+    "scanHint": "Pointe la caméra vers le QR code que ton nutritionniste te montre.",
+    "cameraNeeded": "L'accès à la caméra est nécessaire pour scanner le QR code.",
+    "allowCamera": "Autoriser la caméra",
+    "invalidQr": "Ce n'est pas une invitation Coach Diet.",
+    "invitedBy": "{{name}} t'invite",
+    "consent": "Si tu acceptes, {{name}} verra tes repas, calories, poids, tour de taille et séances, et tu as Premium tant que tu restes lié. Ta discussion avec le coach reste privée. Tu peux partir à tout moment.",
+    "accept": "Accepter et partager",
+    "cancel": "Annuler",
+    "scanAgain": "Scanner à nouveau",
+    "linked": "Lié à {{name}}",
+    "sponsored": "Premium est offert par {{name}} tant que tu es lié.",
+    "sees": "{{name}} voit tes repas, ton poids, ton tour de taille et tes séances.",
+    "leave": "Arrêter le partage",
+    "leaveTitle": "Arrêter de partager avec ton nutritionniste ?",
+    "leaveBody": "{{name}} ne verra plus tes données et l'accès Premium offert prend fin."
+  },
+  "energy": {
+    "title": "Mangé vs brûlé",
+    "eaten": "Mangé",
+    "burned": "Brûlé (estimation)",
+    "lossDay": "Jour de perte",
+    "gainDay": "Jour de prise",
+    "evenDay": "Jour équilibré",
+    "none": "Complète ton profil et note tes repas pour comparer ce que tu manges à ce que tu brûles.",
+    "note": "Brûlé = énergie au repos + sport enregistré. Une estimation, pas une mesure.",
+    "chartLabel": "Calories mangées et brûlées, par jour",
+    "dayLine": "{{date}} : {{kcal}} kcal"
+  },
+  "waist": {
+    "title": "Tour de taille",
+    "log": "Noter le tour de taille",
+    "label": "Tour de taille ({{unit}})",
+    "save": "Enregistrer",
+    "none": "Aucune mesure de tour de taille.",
+    "deleteTitle": "Supprimer la mesure ?",
+    "chartLabel": "Courbe du tour de taille",
+    "hint": "Mesure au niveau du nombril, détendu. Une nouvelle mesure aujourd'hui remplace la précédente."
   }
 }

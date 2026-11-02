@@ -11,7 +11,8 @@ module Api
         render json: {
           plan: current_user.effective_plan,
           premium: current_user.premium?,
-          expires_at: current_user.premium? ? current_user.plan_expires_at : nil,
+          sponsored_by: current_user.sponsored? ? current_user.nutritionist.name : nil,
+          expires_at: current_user.premium? && !current_user.sponsored? ? current_user.plan_expires_at : nil,
           limits: { coach_messages_per_day: limits.coach_messages_per_day, estimates_per_day: limits.estimates_per_day },
           usage: { coach_messages_today: usage[:messages_today], estimates_today: usage[:estimates_today] },
           features: { ai_checkins: limits.ai_checkins },
