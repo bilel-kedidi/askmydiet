@@ -249,7 +249,12 @@ English, French, Ukrainian, German, Spanish, Italian and Turkish (`User::LOCALES
 
 Serving at `https://api.askmydiet.com` (TLS terminated by the reverse proxy; `force_ssl` and `assume_ssl` are on).
 
-- **Hosts:** `config.hosts` allows only `APP_HOSTS` (comma separated, default `api.askmydiet.com`); `/up` is exempt for health checks.
+- **Hosts (three names, two apps):**
+  - `api.askmydiet.com`: the JSON API the phone app uses. `app.askmydiet.com`: the web pages (nutritionists' area `/pro`, owner back office `/admin`).
+    Both point at the same Rails server; `HostSplit` (`lib/host_split.rb`) makes each host serve only its own paths (the other's are 404) and `/` on the
+    web host go to `/pro`. Change the names with `API_HOST` / `WEB_HOST`.
+  - `www.askmydiet.com` (and `askmydiet.com`): the marketing and legal site, a separate static site in `website/` (see its README). It is not part of Rails.
+  - `config.hosts` allows `APP_HOSTS` (comma separated, default both Rails hosts); `/up` is exempt for health checks.
   Mails link to the first host.
 - **Throttles** (`config/initializers/rack_attack.rb`, per client IP, 429 JSON with `Retry-After`): 300 requests / 5 min overall
   (`THROTTLE_OVERALL_PER_5_MIN`), 10 signups / hour (`THROTTLE_SIGNUP_PER_HOUR`), 20 logins / 5 min per IP

@@ -77,7 +77,7 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [ :id ]
 
   # DNS rebinding / Host header protection: only answer for our own host names (comma separated APP_HOSTS).
-  config.hosts = ENV.fetch("APP_HOSTS", "api.askmydiet.com").split(",").map(&:strip).reject(&:empty?)
+  config.hosts = ENV.fetch("APP_HOSTS", "api.askmydiet.com,app.askmydiet.com").split(",").map(&:strip).reject(&:empty?)
   # The load balancer / uptime checks call /up by IP, so it is exempt.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   config.action_mailer.default_url_options = { host: config.hosts.first, protocol: "https" }
