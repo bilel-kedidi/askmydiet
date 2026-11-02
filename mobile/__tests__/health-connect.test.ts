@@ -52,9 +52,9 @@ describe("reading", () => {
     const hc = fakeHc();
     hc.readRecords.mockResolvedValue({ records: [
       { time: "2026-10-20T07:00:00Z", weight: { inKilograms: 82.44 }, metadata: { id: "a", dataOrigin: "com.scale.app" } },
-      { time: "2026-10-21T07:00:00Z", weight: { inKilograms: 82.0 }, metadata: { id: "b", dataOrigin: "com.bilel.coachdiet" } },
+      { time: "2026-10-21T07:00:00Z", weight: { inKilograms: 82.0 }, metadata: { id: "b", dataOrigin: "com.askmydiet.app" } },
     ] });
-    expect(await provider(hc, "com.bilel.coachdiet").readWeights(since)).toEqual([{ externalId: "a", measuredAt: "2026-10-20T07:00:00Z", weightKg: 82.4 }]);
+    expect(await provider(hc, "com.askmydiet.app").readWeights(since)).toEqual([{ externalId: "a", measuredAt: "2026-10-20T07:00:00Z", weightKg: 82.4 }]);
   });
 
   it("returns nothing for data types the user did not allow", async () => {

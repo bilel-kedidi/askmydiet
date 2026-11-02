@@ -46,9 +46,9 @@ describe("reading", () => {
     const hk = fakeHk();
     hk.queryQuantitySamples.mockResolvedValue([
       { uuid: "a", startDate: new Date("2026-10-20T07:00:00Z"), quantity: 82.44, sourceRevision: { source: { bundleIdentifier: "com.scale.app" } } },
-      { uuid: "b", startDate: new Date("2026-10-21T07:00:00Z"), quantity: 82.0, sourceRevision: { source: { bundleIdentifier: "com.bilel.coachdiet" } } },
+      { uuid: "b", startDate: new Date("2026-10-21T07:00:00Z"), quantity: 82.0, sourceRevision: { source: { bundleIdentifier: "com.askmydiet.app" } } },
     ]);
-    expect(await provider(hk, "com.bilel.coachdiet").readWeights(since)).toEqual([{ externalId: "a", measuredAt: "2026-10-20T07:00:00.000Z", weightKg: 82.4 }]);
+    expect(await provider(hk, "com.askmydiet.app").readWeights(since)).toEqual([{ externalId: "a", measuredAt: "2026-10-20T07:00:00.000Z", weightKg: 82.4 }]);
     expect(hk.queryQuantitySamples).toHaveBeenCalledWith("HKQuantityTypeIdentifierBodyMass", expect.objectContaining({ unit: "kg", filter: { date: { startDate: since } } }));
   });
 
@@ -59,9 +59,9 @@ describe("reading", () => {
       { ...base, uuid: "w1", workoutActivityType: 37, startDate: new Date("2026-10-20T07:00:00Z"), duration: { quantity: 2100, unit: "s" }, totalEnergyBurned: { quantity: 312.6, unit: "kcal" } },
       { ...base, uuid: "w2", workoutActivityType: 50, startDate: new Date("2026-10-20T18:00:00Z"), duration: { quantity: 45, unit: "min" } },
       { ...base, uuid: "w3", workoutActivityType: 37, startDate: new Date("2026-10-20T20:00:00Z"), duration: { quantity: 20, unit: "s" } },
-      { sourceRevision: { source: { bundleIdentifier: "com.bilel.coachdiet" } }, uuid: "w4", workoutActivityType: 13, startDate: new Date(), duration: { quantity: 3600, unit: "s" } },
+      { sourceRevision: { source: { bundleIdentifier: "com.askmydiet.app" } }, uuid: "w4", workoutActivityType: 13, startDate: new Date(), duration: { quantity: 3600, unit: "s" } },
     ]);
-    expect(await provider(hk, "com.bilel.coachdiet").readWorkouts(since)).toEqual([
+    expect(await provider(hk, "com.askmydiet.app").readWorkouts(since)).toEqual([
       { externalId: "w1", workoutType: "Running", startedAt: "2026-10-20T07:00:00.000Z", durationMin: 35, caloriesBurned: 313 },
       { externalId: "w2", workoutType: "Traditional Strength Training", startedAt: "2026-10-20T18:00:00.000Z", durationMin: 45, caloriesBurned: null },
     ]);
