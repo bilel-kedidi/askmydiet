@@ -13,7 +13,6 @@ import { api } from "@/api/client";
 import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
 import { Ring } from "@/ui/Ring";
 import { CalendarButton, WeekStrip } from "@/ui/WeekStrip";
-import { AdSlot } from "@/ui/AdSlot";
 
 export default function Today() {
   const { t: tr } = useTranslation();
@@ -164,10 +163,10 @@ export default function Today() {
             </Card>
           ) : null}
 
-          <Row>
-            <Card style={{ flex: 1 }}><Text variant="caption">{tr("screens.today.streak")}</Text><Text variant="heading">{tr("screens.today.streakDays", { count: d.streak_days })}</Text></Card>
-            <Card style={{ flex: 1 }}><Text variant="caption">{isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card>
-            <Card style={{ flex: 1 }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card>
+          <Row style={{ alignItems: "stretch" }}>
+            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.streak")}</Text><Text variant="heading">{tr("screens.today.streakDays", { count: d.streak_days })}</Text></Card>
+            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card>
+            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card>
           </Row>
 
           {d.weight.goal_type === "maintain" ? (
@@ -226,7 +225,6 @@ export default function Today() {
           </Text>
         </Card>
       ) : null}
-      <AdSlot placement="today_bottom" />
     </Screen>
   );
 }

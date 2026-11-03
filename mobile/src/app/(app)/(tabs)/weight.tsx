@@ -8,7 +8,6 @@ import { formatDay } from "@/lib/dates";
 import { formatWaist, formatWeight, kgToLb } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
 import { Button, Card, QueryState, Row, Screen, Text, useTheme } from "@/ui";
-import { AdSlot } from "@/ui/AdSlot";
 import { BalanceChart } from "@/ui/BalanceChart";
 import { LineChart } from "@/ui/LineChart";
 
@@ -92,7 +91,6 @@ export default function Weight() {
           ))}
         </>
       ) : null}
-      <AdSlot placement="weight_bottom" />
     </Screen>
   );
 }

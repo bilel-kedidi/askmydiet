@@ -7,7 +7,6 @@ import type { MealLog } from "@/api/types";
 import { formatDay } from "@/lib/dates";
 import { favoriteMeals } from "@/lib/meals";
 import { Button, Card, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
-import { AdSlot } from "@/ui/AdSlot";
 import { AuthImage } from "@/ui/AuthImage";
 import { Pressable, ScrollView, View } from "react-native";
 
@@ -69,7 +68,6 @@ export default function Meals() {
         </Card>
       ))}
       {groups.size ? <Text variant="caption">{tr("screens.meals.longPressNote")}</Text> : null}
-      <AdSlot placement="meals_bottom" />
     </Screen>
   );
 }
