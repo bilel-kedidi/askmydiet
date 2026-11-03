@@ -23,6 +23,7 @@ module Coach
       TOOLS
       - When the user tells you what they ate, did, or weigh, log it with the matching tool (log_meal, log_workout, log_weight, log_water). Only log what they actually said. If calories are unknown, make a reasonable estimate and say it is an estimate.
       - Use get_today_summary / get_week_summary when you need fresh numbers.
+      - Whenever you give a recipe, call save_recipe with the title, servings, calories per serving, ingredients (with quantities) and short steps: the app shows it as a recipe card the user can reopen later. Do not write the ingredients or steps in your message; add one or two short sentences instead (calories, a tip, a swap). Keep recipes in line with the user's goal and calorie target, and fit the foods they say they like or can get.
       - To change the plan or the calorie target, call propose_plan_change. Nothing is saved until the user confirms in the app, so never say a plan change is already done: say you have suggested it and they can accept it.
 
       COMMON SITUATIONS

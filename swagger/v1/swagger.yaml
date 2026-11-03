@@ -326,6 +326,37 @@ components:
           type: array
           items:
             type: object
+        recipes:
+          type: array
+          items:
+            "$ref": "#/components/schemas/recipe"
+    recipe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        servings:
+          type: integer
+        calories_per_serving:
+          type: integer
+          nullable: true
+        protein_g_per_serving:
+          type: integer
+          nullable: true
+        ingredients:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
     proposal:
       type: object
       properties:
@@ -641,11 +672,9 @@ paths:
         nothing)
       tags:
       - Profile
-      description: Used by onboarding. With only height and weight it returns a suggested
-        target; once sex, birth_date and activity_level are given it also returns
-        `paces`.
-      security:
-      - bearer: []
+      description: Used by onboarding, before the account exists (no sign-in needed;
+        rate limited per IP). With only height and weight it returns a suggested target;
+        once sex, birth_date and activity_level are given it also returns `paces`.
       parameters: []
       responses:
         '200':
@@ -1931,6 +1960,58 @@ paths:
       summary: Delete a reminder
       tags:
       - Reminders
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: no content
+  "/api/v1/recipes":
+    get:
+      summary: Recipes the coach wrote in the chat, newest first (kept after the chat
+        is cleared)
+      tags:
+      - Recipes
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/recipe"
+  "/api/v1/recipes/{id}":
+    parameters:
+    - name: id
+      in: path
+      format: uuid
+      required: true
+      schema:
+        type: string
+    get:
+      summary: One recipe
+      tags:
+      - Recipes
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/recipe"
+    delete:
+      summary: Delete a recipe
+      tags:
+      - Recipes
       security:
       - bearer: []
       responses:

@@ -7,7 +7,8 @@ class Rack::Attack
     signup: [ Integer(ENV.fetch("THROTTLE_SIGNUP_PER_HOUR", 10)), 1.hour ],
     login_ip: [ Integer(ENV.fetch("THROTTLE_LOGIN_PER_5_MIN", 20)), 5.minutes ],
     login_email: [ 8, 5.minutes ],
-    mail: [ 5, 1.hour ] # password reset and email confirmation, both send email
+    mail: [ 5, 1.hour ], # password reset and email confirmation, both send email
+    preview: [ Integer(ENV.fetch("THROTTLE_PREVIEW_PER_5_MIN", 120)), 5.minutes ] # public goal preview, used before sign-up
   }.freeze
 
   self.enabled = !Rails.env.test?
@@ -22,6 +23,10 @@ class Rack::Attack
 
   throttle("signup/ip", limit: LIMITS[:signup][0], period: LIMITS[:signup][1]) do |req|
     client_ip(req) if req.post? && req.path == "/api/v1/auth/signup"
+  end
+
+  throttle("goal_preview/ip", limit: LIMITS[:preview][0], period: LIMITS[:preview][1]) do |req|
+    client_ip(req) if req.post? && req.path == "/api/v1/profile/goal_preview"
   end
 
   throttle("login/ip", limit: LIMITS[:login_ip][0], period: LIMITS[:login_ip][1]) do |req|

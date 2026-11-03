@@ -1,7 +1,8 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { useActivitySuggestion, useAddWater, useCreateWorkout, useDashboard, useDeleteWater, useDismissActivitySuggestion, usePlan, useUpdateProfile, useWaterToday, useWeeklySummary } from "@/api/hooks";
 import { ACTIVITY_OPTIONS } from "@/lib/goal";
@@ -10,11 +11,13 @@ import { toISODate } from "@/lib/dates";
 import { formatVolume, formatWeight, waterPresets } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
 import { api } from "@/api/client";
-import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text } from "@/ui";
+import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
+import { Ring } from "@/ui/Ring";
 import { AdSlot } from "@/ui/AdSlot";
 
 export default function Today() {
-  const { t: tr } = useTranslation();
+  const { t: tr, i18n } = useTranslation();
+  const theme = useTheme();
   const router = useRouter();
   const user = useAuth((s) => s.user);
   const refreshUser = useAuth((s) => s.refreshUser);
@@ -54,6 +57,10 @@ export default function Today() {
 
   return (
     <Screen>
+      <Row style={{ justifyContent: "flex-start", gap: spacing.sm }}>
+        <Ionicons name="calendar-outline" size={20} color={theme.muted} />
+        <Text muted>{new Date().toLocaleDateString(i18n.language, { weekday: "long", month: "long", day: "numeric" })}</Text>
+      </Row>
       <Text variant="title">{name ? tr("screens.today.hi", { name }) : tr("common.today")}</Text>
       {user && !user.email_confirmed ? (
         <Card>
@@ -76,14 +83,34 @@ export default function Today() {
           <Pressable accessibilityRole="button" accessibilityHint={tr("nutrition.hint")} onPress={() => router.push("/nutrition")}>
             <Card>
               <Row>
-                <Text variant="heading">{tr("screens.today.calories")}</Text>
-                <Text muted>{target ? tr("screens.today.left", { n: Math.max(0, d.calories.remaining ?? 0) }) : ""}</Text>
+                <View style={{ flex: 1, gap: spacing.xs }}>
+                  <Text variant="heading">{tr("screens.today.calories")}</Text>
+                  <Text style={{ fontSize: 34, fontWeight: "700" }}>{consumed.toLocaleString()}<Text muted style={{ fontSize: 16 }}> / {target ? target.toLocaleString() : "—"} {tr("screens.kcal")}</Text></Text>
+                  {target > 0 ? <Text muted>{consumed > target ? tr("screens.today.over", { n: consumed - target }) : tr("screens.today.onTrack")}</Text> : null}
+                </View>
+                <Ring size={120} stroke={14} progress={target > 0 ? consumed / target : 0} over={target > 0 && consumed > target}>
+                  <Text variant="heading">{target > 0 ? `${Math.round((consumed / target) * 100)}%` : "—"}</Text>
+                  <Text variant="caption">{tr("screens.today.consumed")}</Text>
+                </Ring>
               </Row>
-              <Text style={{ fontSize: 32, fontWeight: "700" }}>{consumed}<Text muted> / {target || "—"} {tr("screens.kcal")}</Text></Text>
-              <ProgressBar value={consumed} max={target} over={consumed > target && target > 0} />
-              {target > 0 && consumed > target ? <Text variant="caption">{tr("screens.today.over", { n: consumed - target })}</Text> : null}
             </Card>
           </Pressable>
+
+          <Row style={{ alignItems: "stretch" }}>
+            {([
+              ["carbs", d.macros.carbs_g, d.macros.targets?.carbs_g, theme.carbs],
+              ["protein", d.macros.protein_g, d.macros.targets?.protein_g, theme.protein],
+              ["fat", d.macros.fat_g, d.macros.targets?.fat_g, theme.fat],
+            ] as const).map(([key, grams, goal, color]) => (
+              <Card key={key} style={{ flex: 1, alignItems: "center", paddingHorizontal: spacing.sm }}>
+                <Text variant="heading">{tr(`screens.today.${key}`)}</Text>
+                <Ring size={72} stroke={9} progress={goal ? grams / goal : 0} colors={[color, color]} over={!!goal && grams > goal}>
+                  <Text style={{ fontWeight: "700" }}>{goal ? `${Math.round((grams / goal) * 100)}%` : `${Math.round(grams)}`}</Text>
+                </Ring>
+                <Text variant="caption">{goal ? tr("screens.today.left", { n: Math.max(0, Math.round(goal - grams)) }) : "g"}</Text>
+              </Card>
+            ))}
+          </Row>
 
           <Card>
             <Row>

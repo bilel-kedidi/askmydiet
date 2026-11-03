@@ -48,6 +48,22 @@ RSpec.describe Coach::Tools do
     expect(tools.execute("get_week_summary", {}).payload[:days].size).to eq(7)
   end
 
+  describe "save_recipe" do
+    let(:input) { { "title" => "Wraps", "servings" => 4, "calories_per_serving" => 140, "ingredients" => [ "2 eggs", "1 courgette" ], "steps" => [ "Mix", "Bake" ] } }
+
+    it "saves the recipe and reports it as a card" do
+      result = tools.execute("save_recipe", input)
+      expect(result.error).to be_nil
+      expect(result.recipe).to have_attributes(title: "Wraps", servings: 4, ingredients: [ "2 eggs", "1 courgette" ])
+      expect(result.event).to include(name: "save_recipe", recipe_id: result.recipe.id, summary: "Saved recipe: Wraps")
+    end
+
+    it "returns validation errors to the model" do
+      expect(tools.execute("save_recipe", input.merge("steps" => [])).error).to match(/Steps/)
+      expect(Recipe.count).to eq(0)
+    end
+  end
+
   describe "propose_plan_change" do
     let!(:item) { create(:plan_item, user: user, title: "Run", kind: "workout") }
 

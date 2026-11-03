@@ -117,5 +117,22 @@
     "deleteTitle": "Delete measurement?",
     "chartLabel": "Waist chart",
     "hint": "Measure at the navel, relaxed. Measuring again today replaces the earlier figure."
+  },
+  "recipes": {
+    "title": "Recipes",
+    "intro": "Recipes your coach wrote for you are kept here, even after you clear the chat.",
+    "empty": "No recipes yet. Ask your coach for a recipe and it will be saved here.",
+    "serves": "Serves {{n}}",
+    "kcal": "{{n}} kcal / serving",
+    "protein": "{{n}} g protein",
+    "ingredients": "Ingredients",
+    "steps": "Steps",
+    "cook": "Start cooking",
+    "view": "View recipe",
+    "delete": "Delete recipe",
+    "deleteTitle": "Delete recipe?",
+    "deleteBody": "It will be removed from your list.",
+    "notFound": "This recipe no longer exists.",
+    "more": "+{{n}} more"
   }
 }

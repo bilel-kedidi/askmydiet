@@ -126,7 +126,7 @@ export type Reminder = {
   enabled: boolean;
 };
 
-export type ToolEvent = { name: string; summary: string; proposal_id?: string };
+export type ToolEvent = { name: string; summary: string; proposal_id?: string; recipe_id?: string };
 
 export type ProposalChange = {
   action: "add" | "update" | "remove" | "set_calorie_target";
@@ -142,6 +142,17 @@ export type PlanChangeProposal = {
   changes: ProposalChange[];
 };
 
+export type Recipe = {
+  id: string;
+  title: string;
+  servings: number;
+  calories_per_serving: number | null;
+  protein_g_per_serving: number | null;
+  ingredients: string[];
+  steps: string[];
+  created_at: string;
+};
+
 export type CoachMessage = {
   id: string;
   role: "user" | "assistant";
@@ -152,6 +163,7 @@ export type CoachMessage = {
   tool_events: ToolEvent[];
   created_at: string;
   proposals: PlanChangeProposal[];
+  recipes: Recipe[];
 };
 
 export type CoachConversation = {

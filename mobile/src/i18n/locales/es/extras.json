@@ -117,5 +117,22 @@
     "deleteTitle": "¿Eliminar la medida?",
     "chartLabel": "Gráfico de cintura",
     "hint": "Mide a la altura del ombligo, relajado. Medir de nuevo hoy sustituye la anterior."
+  },
+  "recipes": {
+    "title": "Recetas",
+    "intro": "Las recetas de tu coach se guardan aquí, incluso si borras el chat.",
+    "empty": "Aún no hay recetas. Pídele una receta a tu coach y se guardará aquí.",
+    "serves": "Para {{n}} raciones",
+    "kcal": "{{n}} kcal / ración",
+    "protein": "{{n}} g de proteína",
+    "ingredients": "Ingredientes",
+    "steps": "Pasos",
+    "cook": "Empezar a cocinar",
+    "view": "Ver receta",
+    "delete": "Eliminar receta",
+    "deleteTitle": "¿Eliminar la receta?",
+    "deleteBody": "Se quitará de tu lista.",
+    "notFound": "Esta receta ya no existe.",
+    "more": "+{{n}} más"
   }
 }

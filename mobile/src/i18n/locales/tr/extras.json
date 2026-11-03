@@ -117,5 +117,22 @@
     "deleteTitle": "Ölçüm silinsin mi?",
     "chartLabel": "Bel çevresi grafiği",
     "hint": "Göbek hizasından, rahat dururken ölç. Bugün tekrar ölçersen öncekinin yerine geçer."
+  },
+  "recipes": {
+    "title": "Tarifler",
+    "intro": "Koçunun yazdığı tarifler, sohbeti silsen bile burada saklanır.",
+    "empty": "Henüz tarif yok. Koçundan bir tarif iste, burada kaydedilsin.",
+    "serves": "{{n}} porsiyon",
+    "kcal": "{{n}} kcal / porsiyon",
+    "protein": "{{n}} g protein",
+    "ingredients": "Malzemeler",
+    "steps": "Adımlar",
+    "cook": "Pişirmeye başla",
+    "view": "Tarife bak",
+    "delete": "Tarifi sil",
+    "deleteTitle": "Tarif silinsin mi?",
+    "deleteBody": "Listenden kaldırılacak.",
+    "notFound": "Bu tarif artık yok.",
+    "more": "+{{n}} tane daha"
   }
 }

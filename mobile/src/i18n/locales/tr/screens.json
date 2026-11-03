@@ -60,7 +60,12 @@
     "avg": "ort. {{n}} kcal",
     "workoutsCount_one": "{{count}} antrenman",
     "workoutsCount_other": "{{count}} antrenman",
-    "workoutsLabel": "Bugünkü antrenman"
+    "workoutsLabel": "Bugünkü antrenman",
+    "consumed": "Tüketilen",
+    "onTrack": "Bugün yolundasın",
+    "protein": "Protein",
+    "carbs": "Karbonhidrat",
+    "fat": "Yağ"
   },
   "meals": {
     "logAMeal": "Öğün ekle",

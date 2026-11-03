@@ -13,6 +13,7 @@ module Coach
       @now = now
       @tool_events = []
       @proposals = []
+      @recipes = []
     end
 
     # Synchronous entry point: saves the user's message, then answers it.
@@ -78,6 +79,7 @@ module Coach
         @emit.call(:tool, event)
       end
       @proposals << result.proposal if result.proposal
+      @recipes << result.recipe if result.recipe
       { type: "tool_result", tool_use_id: use.id, content: result.payload.to_json, is_error: result.error.present? }
     end
 
@@ -89,6 +91,7 @@ module Coach
         proposal.update!(message: message)
         @emit.call(:proposal, id: proposal.id, summary: proposal.summary)
       end
+      @recipes.each { |recipe| recipe.update!(message: message) }
       message
     end
 

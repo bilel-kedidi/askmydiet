@@ -70,3 +70,21 @@ it("empties the query cache when a different account signs in or out", async () 
   await useAuth.getState().logout();
   expect(queryClient.getQueryData(["coach"])).toBeUndefined();
 });
+
+it("saves the plan with the new token before switching to the signed-in screens", async () => {
+  globalThis.fetch = jest.fn().mockResolvedValue(json(201, { user, token: "fresh" })) as never;
+  let statusDuringSave: string | undefined;
+  let tokenDuringSave: string | null = null;
+  await useAuth.getState().signup({
+    email: "a@b.co", password: "password123", unitSystem: "imperial",
+    beforeStart: async () => {
+      statusDuringSave = useAuth.getState().status;
+      tokenDuringSave = await tokenStorage.get();
+    },
+  });
+  expect(statusDuringSave).toBe("loading");
+  expect(tokenDuringSave).toBe("fresh");
+  expect(useAuth.getState().status).toBe("signedIn");
+  const body = JSON.parse((globalThis.fetch as jest.Mock).mock.calls[0][1].body);
+  expect(body.user.unit_system).toBe("imperial");
+});

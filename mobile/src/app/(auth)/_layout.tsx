@@ -11,7 +11,7 @@ export default function AuthLayout() {
     <Stack screenOptions={{ headerBackTitle: tr("auth.titles.back"), headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text, headerShadowVisible: false }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false }} />
-      <Stack.Screen name="signup" options={{ title: tr("auth.titles.signup") }} />
+      <Stack.Screen name="start" options={{ headerShown: false }} />
       <Stack.Screen name="forgot-password" options={{ title: tr("auth.titles.forgot") }} />
       <Stack.Screen name="reset-password" options={{ title: tr("auth.titles.reset") }} />
     </Stack>

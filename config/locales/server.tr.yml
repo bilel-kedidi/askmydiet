@@ -30,6 +30,7 @@ tr:
       workout_skipped: "%{type} atlandı olarak işaretlendi"
       weight: "Kilo kaydedildi: %{kg} kg"
       water: "Su kaydedildi: %{ml} ml"
+      recipe: "Tarif kaydedildi: %{name}"
     meal_types:
       breakfast: "kahvaltı"
       lunch: "öğle yemeği"

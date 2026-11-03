@@ -30,6 +30,7 @@ es:
       workout_skipped: "%{type} marcado como omitido"
       weight: "Peso registrado: %{kg} kg"
       water: "Agua registrada: %{ml} ml"
+      recipe: "Receta guardada: %{name}"
     meal_types:
       breakfast: "desayuno"
       lunch: "comida"

@@ -1,6 +1,11 @@
 module Api
   module V1
+    # Public: the app shows a plan before the user creates an account. It reads nothing and saves nothing.
     class GoalPreviewsController < BaseController
+      skip_before_action :authenticate!
+      # A token, when sent, only picks the user's language; there is no sign-in requirement.
+      prepend_before_action :identify_if_signed_in
+
       def create
         p = params.permit(:height_cm, :weight_kg, :sex, :birth_date, :activity_level, :target_weight_kg, :goal_type)
         height = Float(p[:height_cm], exception: false)
@@ -18,8 +23,14 @@ module Api
 
         plan = GoalPlanner.new(height_cm: height, weight_kg: weight, goal_type: goal_type, sex: p[:sex].presence, birth_date: birth,
                                activity_level: p[:activity_level].presence, target_weight_kg: p[:target_weight_kg].presence,
-                               today: current_user.today).call
+                               today: Date.current).call
         render json: plan
+      end
+
+      private
+
+      def identify_if_signed_in
+        authenticate_with_http_token { |token, _| Current.session = Session.authenticate(token) }
       end
     end
   end

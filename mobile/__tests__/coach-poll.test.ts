@@ -9,7 +9,7 @@ jest.mock("@/api/client", () => {
 const mockApi = api as unknown as { get: jest.Mock; post: jest.Mock };
 
 const message = (over: Partial<CoachMessage> = {}): CoachMessage => ({
-  id: "r1", role: "assistant", kind: "chat", status: "streaming", error_code: null, content: "", tool_events: [], created_at: "2026-10-25T10:00:00Z", proposals: [], ...over,
+  id: "r1", role: "assistant", kind: "chat", status: "streaming", error_code: null, content: "", tool_events: [], created_at: "2026-10-25T10:00:00Z", proposals: [], recipes: [], ...over,
 });
 
 beforeEach(() => { jest.useFakeTimers(); mockApi.get.mockReset(); mockApi.post.mockReset(); });

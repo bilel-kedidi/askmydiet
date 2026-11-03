@@ -88,6 +88,7 @@ Rails.application.routes.draw do
       get "coach/proposals/:id", to: "coach_proposals#show"
       post "coach/proposals/:id/accept", to: "coach_proposals#accept"
       post "coach/proposals/:id/reject", to: "coach_proposals#reject"
+      resources :recipes, only: %i[index show destroy]
       delete "devices/:token", to: "devices#destroy"
     end
   end

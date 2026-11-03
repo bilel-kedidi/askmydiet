@@ -38,3 +38,13 @@ Push notifications need a real device and an EAS project id (`eas init`, then `e
 Uploads use `expo/fetch`, which only accepts `expo-file-system` `File` objects as multipart file parts
 (`{ uri, name, type }` objects fail with "Unsupported FormDataPart implementation").
 Stored photos are shown with `AuthImage`, which sends the bearer token, because there are no public photo URLs.
+
+## Photo credits
+
+Welcome screen photos from [Unsplash](https://unsplash.com) (Unsplash License):
+
+- `assets/onboarding/slide-1.jpg`: Ella Olsson, [salmon dinner with quinoa and broccoli](https://unsplash.com/photos/salmon-dinner-with-quinoa-and-broccoli-mmnKI8kMxpc)
+- `assets/onboarding/slide-2.jpg`: Joanie Simon, [fruits, seeds and spices in bowls](https://unsplash.com/photos/an-overhead-shot-of-fruits-seeds-and-spices-in-bowls-2r8BzVYZIeo)
+- `assets/onboarding/slide-3.jpg`: Alexander Mils, [bowl of cereal with sliced fruits](https://unsplash.com/photos/bowl-of-cereal-with-sliced-fruits-and-spoon-5X8oLkzZ1fI)
+
+Resized and cropped for the app.

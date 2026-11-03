@@ -117,5 +117,22 @@
     "deleteTitle": "Supprimer la mesure ?",
     "chartLabel": "Courbe du tour de taille",
     "hint": "Mesure au niveau du nombril, détendu. Une nouvelle mesure aujourd'hui remplace la précédente."
+  },
+  "recipes": {
+    "title": "Recettes",
+    "intro": "Les recettes de ton coach sont conservées ici, même si tu effaces la discussion.",
+    "empty": "Aucune recette pour l'instant. Demande une recette à ton coach, elle sera enregistrée ici.",
+    "serves": "Pour {{n}} personnes",
+    "kcal": "{{n}} kcal / portion",
+    "protein": "{{n}} g de protéines",
+    "ingredients": "Ingrédients",
+    "steps": "Étapes",
+    "cook": "Commencer à cuisiner",
+    "view": "Voir la recette",
+    "delete": "Supprimer la recette",
+    "deleteTitle": "Supprimer la recette ?",
+    "deleteBody": "Elle sera retirée de ta liste.",
+    "notFound": "Cette recette n'existe plus.",
+    "more": "+{{n}} autres"
   }
 }

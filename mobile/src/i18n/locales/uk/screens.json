@@ -66,7 +66,12 @@
     "workoutsCount_few": "{{count}} тренування",
     "workoutsCount_many": "{{count}} тренувань",
     "workoutsCount_other": "{{count}} тренування",
-    "workoutsLabel": "Тренування сьогодні"
+    "workoutsLabel": "Тренування сьогодні",
+    "consumed": "Спожито",
+    "onTrack": "Сьогодні ти в нормі",
+    "protein": "Білки",
+    "carbs": "Вуглеводи",
+    "fat": "Жири"
   },
   "meals": {
     "logAMeal": "Додати страву",

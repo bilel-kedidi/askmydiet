@@ -30,6 +30,7 @@ en:
       workout_skipped: "Marked %{type} as skipped"
       weight: "Logged weight: %{kg} kg"
       water: "Logged water: %{ml} ml"
+      recipe: "Saved recipe: %{name}"
     meal_types:
       breakfast: "breakfast"
       lunch: "lunch"

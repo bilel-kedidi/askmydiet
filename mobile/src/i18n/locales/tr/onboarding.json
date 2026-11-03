@@ -67,5 +67,9 @@
   "changeLater": "Bunların hepsini daha sonra Ayarlar'dan değiştirebilirsin.",
   "chartToday": "Bugün",
   "chartLabel": "Tahmini kilo: {{from}} değerinden {{date}} tarihine kadar {{to}} değerine",
-  "chartNote": "Planı izlersen bir tahmin."
+  "chartNote": "Planı izlersen bir tahmin.",
+  "heightTitle": "Boy",
+  "weightTitle": "Kilo",
+  "accountTitle": "Planını kaydet",
+  "accountSub": "Planını saklamak ve takibe başlamak için hesabını oluştur."
 }

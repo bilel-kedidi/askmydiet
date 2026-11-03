@@ -30,6 +30,7 @@ uk:
       workout_skipped: "%{type} позначено як пропущене"
       weight: "Записано вагу: %{kg} кг"
       water: "Записано воду: %{ml} мл"
+      recipe: "Рецепт збережено: %{name}"
     meal_types:
       breakfast: "сніданок"
       lunch: "обід"

@@ -50,9 +50,10 @@ RSpec.describe "Goal preview and email confirmation", type: :request do
       expect(json["error"]["details"].keys).to include("height_cm", "weight_kg", "sex", "birth_date")
     end
 
-    it "requires authentication" do
-      post "/api/v1/profile/goal_preview", as: :json, params: { height_cm: 178, weight_kg: 90 }
-      expect(response).to have_http_status(:unauthorized)
+    it "works before sign-up, so the plan can be shown first" do
+      post "/api/v1/profile/goal_preview", as: :json, params: { height_cm: 178, weight_kg: 90, sex: "male", birth_date: "1990-01-01", activity_level: "moderate" }
+      expect(response).to have_http_status(:ok)
+      expect(json["paces"]).not_to be_empty
     end
   end
 

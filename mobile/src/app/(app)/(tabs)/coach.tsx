@@ -13,6 +13,7 @@ import { coachMeter } from "@/lib/plan";
 import { Button, QueryState, Text, spacing, useTheme } from "@/ui";
 import { LimitCard } from "@/ui/LimitCard";
 import { ProposalCard } from "@/ui/ProposalCard";
+import { RecipeCard } from "@/ui/RecipeCard";
 
 // `user` is null when we are resuming a reply that was already in flight (its user message is in the saved list).
 type Pending = { user: string | null; assistant: string; tools: ToolEvent[] };
@@ -148,7 +149,8 @@ export default function Coach() {
             {item.proposals.map((p) => (
               <ProposalCard key={p.id} proposal={p} busy={decide.isPending && decide.variables?.id === p.id} onDecide={(decision) => decide.mutate({ id: p.id, decision })} />
             ))}
-            {item.tool_events.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
+            {item.recipes.map((r) => <RecipeCard key={r.id} recipe={r} />)}
+            {item.tool_events.filter((e) => e.name !== "save_recipe").map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
             {item.status === "failed" && !item.content ? (
               <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
             ) : (

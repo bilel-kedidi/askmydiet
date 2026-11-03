@@ -6,7 +6,7 @@ module Api
       # The user's ongoing chat, newest page first (client reverses). `before` = ISO timestamp for older pages.
       def show
         conversation = Conversation.current_for(current_user)
-        scope = conversation.messages.includes(:plan_change_proposals).order(created_at: :desc)
+        scope = conversation.messages.includes(:plan_change_proposals, :recipes).order(created_at: :desc)
         scope = scope.where(created_at: ...Time.iso8601(params[:before])) if params[:before]
         messages = scope.limit(PAGE + 1).to_a
         has_more = messages.size > PAGE

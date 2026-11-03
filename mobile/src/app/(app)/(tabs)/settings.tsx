@@ -99,6 +99,7 @@ export default function Settings() {
         <Button title={tr("screens.settings.deleteChatHistory")} variant="secondary" onPress={confirmClearChat} />
       </Card>
       <Button title={tr("screens.settings.health")} variant="secondary" onPress={() => router.push("/health")} />
+      <Button title={tr("recipes.title")} variant="secondary" onPress={() => router.push("/recipes")} />
       <Button title={tr("screens.settings.reminders")} variant="secondary" onPress={() => router.push("/reminders")} />
       <Button title={tr("screens.settings.dailyPlan")} variant="secondary" onPress={() => router.push("/plan")} />
       <LegalLinks />

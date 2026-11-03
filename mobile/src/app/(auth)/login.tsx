@@ -35,7 +35,7 @@ export default function Login() {
       <ErrorText>{error}</ErrorText>
       <Button title={t("auth.logIn")} onPress={submit} loading={busy} disabled={!email || !password} />
       <Link href="/forgot-password"><LinkText>{t("auth.forgot")}</LinkText></Link>
-      <Link href="/signup"><LinkText>{t("auth.newHere")}</LinkText></Link>
+      <Link href="/start"><LinkText>{t("auth.newHere")}</LinkText></Link>
     </Screen>
   );
 }

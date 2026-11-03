@@ -60,7 +60,12 @@
     "avg": "moy. {{n}} kcal",
     "workoutsCount_one": "{{count}} séance",
     "workoutsCount_other": "{{count}} séances",
-    "workoutsLabel": "Séances du jour"
+    "workoutsLabel": "Séances du jour",
+    "consumed": "Consommé",
+    "onTrack": "Tu es dans les clous aujourd'hui",
+    "protein": "Protéines",
+    "carbs": "Glucides",
+    "fat": "Lipides"
   },
   "meals": {
     "logAMeal": "Ajouter un repas",

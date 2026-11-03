@@ -6,18 +6,28 @@ import { Image, Platform, Pressable, View, type ImageSourcePropType } from "reac
 import { t as tr } from "@/i18n";
 import { Card, Text, spacing, useTheme } from "@/ui";
 
-export function StepHeader({ step, total, title, subtitle }: { step: number; total: number; title: string; subtitle?: string }) {
+export function StepHeader({ step, total, title, subtitle, onBack }: { step: number; total: number; title: string; subtitle?: string; onBack?: () => void }) {
   const t = useTheme();
   return (
-    <View style={{ gap: spacing.sm }}>
-      <View style={{ flexDirection: "row", gap: 6 }} accessibilityLabel={tr("common.stepOf", { step, total })}>
-        {Array.from({ length: total }, (_, i) => (
-          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < step ? t.primary : t.track }} />
-        ))}
+    <View style={{ gap: spacing.md }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, height: 32 }}>
+        <View style={{ width: 32 }}>
+          {onBack ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={tr("onboarding.back")} onPress={onBack} hitSlop={12}>
+              <Ionicons name="chevron-back" size={26} color={t.text as string} />
+            </Pressable>
+          ) : null}
+        </View>
+        <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: t.track, overflow: "hidden" }} accessibilityLabel={tr("common.stepOf", { step, total })}>
+          <View style={{ width: `${(step / total) * 100}%`, height: "100%", borderRadius: 2, backgroundColor: t.selectedBorder }} />
+        </View>
+        <View style={{ width: 32 }} />
       </View>
-      <Text variant="caption">{tr("common.stepOf", { step, total })}</Text>
-      <Text variant="title">{title}</Text>
-      {subtitle ? <Text muted>{subtitle}</Text> : null}
+      <View style={{ gap: spacing.xs, alignItems: "center" }}>
+        <Text style={{ color: t.selectedBorder, fontWeight: "600" }}>{tr("common.stepOf", { step, total })}</Text>
+        <Text variant="title" style={{ textAlign: "center", fontSize: 26 }}>{title}</Text>
+        {subtitle ? <Text muted style={{ textAlign: "center" }}>{subtitle}</Text> : null}
+      </View>
     </View>
   );
 }
@@ -36,6 +46,16 @@ function Picture({ icon, image, selected }: { icon?: IconName; image?: ImageSour
   );
 }
 
+/** The round check at the end of a selectable row: an empty circle, or a blue one with a tick. */
+export function Check({ selected }: { selected: boolean }) {
+  const t = useTheme();
+  return (
+    <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: selected ? t.blue : t.card, borderWidth: selected ? 0 : 1, borderColor: t.border }}>
+      {selected ? <Ionicons name="checkmark" size={16} color="#FFFFFF" /> : null}
+    </View>
+  );
+}
+
 export function OptionCard({ title, description, selected, onPress, badge, warning, children, icon, image }: {
   title: string; description?: string; selected: boolean; onPress: () => void; badge?: string; warning?: string | null; children?: ReactNode;
   icon?: IconName; image?: ImageSourcePropType;
@@ -43,24 +63,41 @@ export function OptionCard({ title, description, selected, onPress, badge, warni
   const t = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={title} onPress={onPress}>
-      <Card style={{ borderColor: selected ? t.primary : t.border, borderWidth: selected ? 2 : 1 }}>
+      <Card style={{ backgroundColor: selected ? t.tint : t.card, borderColor: selected ? t.selectedBorder : t.border, borderWidth: selected ? 1.5 : 1, borderRadius: 20 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
           <Picture icon={icon} image={image} selected={selected} />
           <View style={{ flex: 1, gap: spacing.xs }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm }}>
               <Text variant="heading" style={{ flex: 1 }}>{title}</Text>
               {badge ? (
-                <View style={{ backgroundColor: t.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
-                  <Text variant="caption" style={{ color: t.onPrimary, fontWeight: "600" }}>{badge}</Text>
+                <View style={{ backgroundColor: t.selectedBorder, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
+                  <Text variant="caption" style={{ color: "#FFFFFF", fontWeight: "600" }}>{badge}</Text>
                 </View>
               ) : null}
             </View>
             {description ? <Text muted>{description}</Text> : null}
           </View>
+          <Check selected={selected} />
         </View>
         {children}
         {warning ? <Text variant="caption" style={{ color: t.warn }}>{warning}</Text> : null}
       </Card>
+    </Pressable>
+  );
+}
+
+/** A big choice with a round picture, such as female / male. */
+export function ChoiceCard({ title, icon, selected, onPress }: { title: string; icon: IconName; selected: boolean; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={title} onPress={onPress} style={{ flex: 1 }}>
+      <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.lg, borderRadius: 20, borderWidth: selected ? 1.5 : 1, borderColor: selected ? t.selectedBorder : t.border, backgroundColor: selected ? t.tint : t.bg }}>
+        <View style={{ position: "absolute", top: spacing.sm, right: spacing.sm }}><Check selected={selected} /></View>
+        <View style={{ width: 84, height: 84, borderRadius: 42, alignItems: "center", justifyContent: "center", backgroundColor: selected ? t.selectedBorder : t.card }}>
+          <Ionicons name={icon} size={44} color={selected ? "#FFFFFF" : t.selectedBorder} />
+        </View>
+        <Text variant="heading" style={{ color: selected ? t.text : t.muted }}>{title}</Text>
+      </View>
     </Pressable>
   );
 }

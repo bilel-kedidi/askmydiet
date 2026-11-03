@@ -7,6 +7,7 @@ class Message < ApplicationRecord
 
   belongs_to :conversation
   has_many :plan_change_proposals, dependent: :nullify
+  has_many :recipes, dependent: :nullify
 
   validates :role, inclusion: { in: ROLES }
   validates :kind, inclusion: { in: KINDS }

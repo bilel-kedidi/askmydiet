@@ -60,7 +60,12 @@
     "avg": "avg {{n}} kcal",
     "workoutsCount_one": "{{count}} workout",
     "workoutsCount_other": "{{count}} workouts",
-    "workoutsLabel": "Workouts today"
+    "workoutsLabel": "Workouts today",
+    "consumed": "Consumed",
+    "onTrack": "You're on track today",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat"
   },
   "meals": {
     "logAMeal": "Log a meal",

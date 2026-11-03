@@ -30,6 +30,7 @@ de:
       workout_skipped: "%{type} als übersprungen markiert"
       weight: "Gewicht eingetragen: %{kg} kg"
       water: "Wasser eingetragen: %{ml} ml"
+      recipe: "Rezept gespeichert: %{name}"
     meal_types:
       breakfast: "Frühstück"
       lunch: "Mittagessen"

@@ -60,7 +60,12 @@
     "avg": "Ø {{n}} kcal",
     "workoutsCount_one": "{{count}} Training",
     "workoutsCount_other": "{{count}} Trainings",
-    "workoutsLabel": "Training heute"
+    "workoutsLabel": "Training heute",
+    "consumed": "Gegessen",
+    "onTrack": "Heute liegst du gut im Plan",
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett"
   },
   "meals": {
     "logAMeal": "Mahlzeit eintragen",

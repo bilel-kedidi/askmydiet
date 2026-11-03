@@ -117,5 +117,22 @@
     "deleteTitle": "Messung löschen?",
     "chartLabel": "Taillenumfang-Diagramm",
     "hint": "Auf Nabelhöhe messen, entspannt. Eine weitere Messung heute ersetzt die frühere."
+  },
+  "recipes": {
+    "title": "Rezepte",
+    "intro": "Rezepte deines Coaches bleiben hier gespeichert, auch wenn du den Chat löschst.",
+    "empty": "Noch keine Rezepte. Bitte deinen Coach um ein Rezept, dann wird es hier gespeichert.",
+    "serves": "Für {{n}} Portionen",
+    "kcal": "{{n}} kcal / Portion",
+    "protein": "{{n}} g Eiweiß",
+    "ingredients": "Zutaten",
+    "steps": "Schritte",
+    "cook": "Mit dem Kochen beginnen",
+    "view": "Rezept ansehen",
+    "delete": "Rezept löschen",
+    "deleteTitle": "Rezept löschen?",
+    "deleteBody": "Es wird aus deiner Liste entfernt.",
+    "notFound": "Dieses Rezept gibt es nicht mehr.",
+    "more": "+{{n}} weitere"
   }
 }

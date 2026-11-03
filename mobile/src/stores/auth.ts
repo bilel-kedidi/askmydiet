@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 import { api, ApiError, configureClient } from "@/api/client";
 import { queryClient } from "@/api/queryClient";
-import type { AuthResponse, User } from "@/api/types";
+import type { AuthResponse, UnitSystem, User } from "@/api/types";
 import { deviceLanguage } from "@/i18n";
 import { deviceTimeZone } from "@/lib/dates";
 import { tokenStorage } from "@/lib/tokenStorage";
@@ -15,7 +15,8 @@ type AuthState = {
   user: User | null;
   hydrate: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
-  signup: (input: { email: string; password: string; name?: string }) => Promise<void>;
+  /** `beforeStart` runs once the account exists and the token is set, but before the app switches to the signed-in screens. */
+  signup: (input: { email: string; password: string; name?: string; unitSystem?: UnitSystem; beforeStart?: () => Promise<void> }) => Promise<void>;
   logout: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   setUser: (user: User) => void;
@@ -23,11 +24,12 @@ type AuthState = {
 };
 
 export const useAuth = create<AuthState>((set) => {
-  const startSession = async ({ user, token }: AuthResponse) => {
+  const startSession = async ({ user, token }: AuthResponse, beforeStart?: () => Promise<void>) => {
     // Never show one account's cached chat, meals or plan to the next account on this device.
     queryClient.clear();
     await tokenStorage.set(token);
     configureClient({ token });
+    await beforeStart?.();
     set({ status: "signedIn", user });
     setMonitoringUser(user.id);
   };
@@ -65,9 +67,9 @@ export const useAuth = create<AuthState>((set) => {
       await startSession(await api.post<AuthResponse>("/auth/login", { email, password }, false));
     },
 
-    async signup({ email, password, name }) {
-      const body = { user: { email, password, name: name || undefined, time_zone: deviceTimeZone(), locale: deviceLanguage() } };
-      await startSession(await api.post<AuthResponse>("/auth/signup", body, false));
+    async signup({ email, password, name, unitSystem, beforeStart }) {
+      const body = { user: { email, password, name: name || undefined, time_zone: deviceTimeZone(), locale: deviceLanguage(), unit_system: unitSystem } };
+      await startSession(await api.post<AuthResponse>("/auth/signup", body, false), beforeStart);
     },
 
     async logout() {

@@ -117,5 +117,22 @@
     "deleteTitle": "Eliminare la misura?",
     "chartLabel": "Grafico del girovita",
     "hint": "Misura all'altezza dell'ombelico, rilassato. Misurare di nuovo oggi sostituisce la precedente."
+  },
+  "recipes": {
+    "title": "Ricette",
+    "intro": "Le ricette del tuo coach restano qui, anche se cancelli la chat.",
+    "empty": "Ancora nessuna ricetta. Chiedi una ricetta al tuo coach e verrà salvata qui.",
+    "serves": "Per {{n}} porzioni",
+    "kcal": "{{n}} kcal / porzione",
+    "protein": "{{n}} g di proteine",
+    "ingredients": "Ingredienti",
+    "steps": "Passaggi",
+    "cook": "Inizia a cucinare",
+    "view": "Vedi la ricetta",
+    "delete": "Elimina ricetta",
+    "deleteTitle": "Eliminare la ricetta?",
+    "deleteBody": "Verrà rimossa dalla tua lista.",
+    "notFound": "Questa ricetta non esiste più.",
+    "more": "+{{n}} altri"
   }
 }

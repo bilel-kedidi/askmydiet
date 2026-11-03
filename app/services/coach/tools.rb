@@ -89,6 +89,24 @@ module Coach
         }
       },
       {
+        name: "save_recipe",
+        description: "Show a full recipe as a card in the chat and keep it in the user's recipe list. Use it whenever you give a recipe " \
+                     "(the user asks for one, or you propose a dish to cook), instead of writing the ingredients and steps in your message. " \
+                     "Then reply with one or two short sentences (calories per serving, a tip): do not repeat the recipe.",
+        input_schema: {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "Short recipe name" },
+            servings: { type: "integer", description: "How many servings the quantities make" },
+            calories_per_serving: { type: "integer", description: "kcal per serving (estimate)" },
+            protein_g_per_serving: { type: "integer", description: "grams of protein per serving (estimate, optional)" },
+            ingredients: { type: "array", items: { type: "string" }, description: "One per entry with its quantity, e.g. '2 eggs'" },
+            steps: { type: "array", items: { type: "string" }, description: "Short preparation steps in order" }
+          },
+          required: %w[title servings ingredients steps]
+        }
+      },
+      {
         name: "flag_wellbeing_concern",
         description: "Call when the user shows signs of disordered eating (heavy restriction, purging, binge/guilt cycles, body hatred) or emotional distress. " \
                      "The app then switches to wellbeing mode. After calling it, reply with care and no numbers.",
@@ -96,7 +114,7 @@ module Coach
       }
     ].freeze
 
-    Result = Struct.new(:payload, :event, :error, :proposal, keyword_init: true)
+    Result = Struct.new(:payload, :event, :error, :proposal, :recipe, keyword_init: true)
 
     def initialize(user)
       @user = user
@@ -115,6 +133,7 @@ module Coach
       when "get_today_summary" then today_summary
       when "get_week_summary" then week_summary(input)
       when "propose_plan_change" then propose(input)
+      when "save_recipe" then save_recipe(input)
       when "flag_wellbeing_concern" then flag(input)
       else error("Unknown tool #{name}")
       end
@@ -168,6 +187,15 @@ module Coach
       Result.new(payload: { ok: true, proposal_id: proposal.id, status: "pending_user_confirmation",
                             note: "Not saved yet. Tell the user it is a suggestion they can accept in the app." },
                  event: { name: "propose_plan_change", summary: proposal.summary, proposal_id: proposal.id }, proposal: proposal)
+    end
+
+    def save_recipe(input)
+      recipe = @user.recipes.build(title: input["title"].to_s, servings: input["servings"] || 1, calories_per_serving: input["calories_per_serving"],
+                                   protein_g_per_serving: input["protein_g_per_serving"], ingredients: input["ingredients"], steps: input["steps"])
+      return error(recipe.errors.full_messages.to_sentence) unless recipe.save
+
+      Result.new(payload: { ok: true, recipe_id: recipe.id, note: "The recipe is shown to the user as a card. Do not repeat it in your reply." },
+                 event: { name: "save_recipe", summary: I18n.t("server.tools.recipe", name: recipe.title), recipe_id: recipe.id }, recipe: recipe)
     end
 
     def flag(input)

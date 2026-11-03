@@ -193,8 +193,7 @@ RSpec.describe "API v1 docs", type: :request do
   path "/api/v1/profile/goal_preview" do
     post "Preview a target weight, daily calories and target date per pace (saves nothing)" do
       tags "Profile"
-      description "Used by onboarding. With only height and weight it returns a suggested target; once sex, birth_date and activity_level are given it also returns `paces`."
-      security [ { bearer: [] } ]
+      description "Used by onboarding, before the account exists (no sign-in needed; rate limited per IP). With only height and weight it returns a suggested target; once sex, birth_date and activity_level are given it also returns `paces`."
       consumes "application/json"
       produces "application/json"
       parameter name: :body, in: :body, schema: { type: :object, required: %w[height_cm weight_kg], properties: {
@@ -675,6 +674,33 @@ RSpec.describe "API v1 docs", type: :request do
 
     delete "Delete a reminder" do
       tags "Reminders"
+      security [ { bearer: [] } ]
+      response("204", "no content") { run_test! }
+    end
+  end
+
+  path "/api/v1/recipes" do
+    get "Recipes the coach wrote in the chat, newest first (kept after the chat is cleared)" do
+      tags "Recipes"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema collection(:recipe); run_test! }
+    end
+  end
+
+  path "/api/v1/recipes/{id}" do
+    parameter name: :id, in: :path, type: :string, format: :uuid
+    let(:id) { user.recipes.create!(title: "Wraps", ingredients: [ "2 eggs" ], steps: [ "Mix" ]).id }
+
+    get "One recipe" do
+      tags "Recipes"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response("200", "ok") { schema ref(:recipe); run_test! }
+    end
+
+    delete "Delete a recipe" do
+      tags "Recipes"
       security [ { bearer: [] } ]
       response("204", "no content") { run_test! }
     end

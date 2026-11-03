@@ -1,12 +1,14 @@
 import { t } from "@/i18n";
-import { Children, type ReactNode } from "react";
+import { Children, useState, type ReactNode } from "react";
 import {
   ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { spacing, useTheme } from "./theme";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+
+import { gradient, spacing, useTheme } from "./theme";
 
 export function Screen({ children, scroll = true, padded = true, footer }: { children: ReactNode; scroll?: boolean; padded?: boolean; footer?: ReactNode }) {
   const t = useTheme();
@@ -48,8 +50,29 @@ export function Text({ variant = "body", muted, style, ...rest }: TextProps & { 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: t.card, borderColor: t.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: spacing.lg, gap: spacing.sm }, style]}>
+    <View style={[{ backgroundColor: t.card, borderColor: t.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, padding: spacing.lg, gap: spacing.sm }, style]}>
       {children}
+    </View>
+  );
+}
+
+/** Soft blue to green to yellow fill that stretches over its parent. It measures itself: percentage sizes paint only part of it on Android. */
+export function GradientFill() {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {size ? (
+        <Svg width={size.w} height={size.h}>
+          <Defs>
+            <LinearGradient id="fill" x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor={gradient.from} />
+              <Stop offset="0.55" stopColor={gradient.mid} />
+              <Stop offset="1" stopColor={gradient.to} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width={size.w} height={size.h} fill="url(#fill)" />
+        </Svg>
+      ) : null}
     </View>
   );
 }
@@ -58,8 +81,8 @@ export function Button({
   title, onPress, loading, disabled, variant = "primary",
 }: { title: string; onPress: () => void; loading?: boolean; disabled?: boolean; variant?: "primary" | "secondary" | "danger" }) {
   const t = useTheme();
-  const bg = variant === "primary" ? t.primary : variant === "danger" ? t.danger : "transparent";
-  const fg = variant === "secondary" ? t.text : variant === "primary" ? t.onPrimary : "#FFFFFF";
+  const bg = variant === "danger" ? t.danger : variant === "secondary" ? t.card : "transparent";
+  const fg = variant === "secondary" ? t.text : "#FFFFFF";
   return (
     <Pressable
       accessibilityRole="button"
@@ -67,11 +90,12 @@ export function Button({
       disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: bg, borderColor: t.border, borderWidth: variant === "secondary" ? 1 : 0, borderRadius: 12,
-        paddingVertical: 14, alignItems: "center", opacity: disabled || loading ? 0.5 : pressed ? 0.85 : 1,
+        backgroundColor: bg, borderColor: t.border, borderWidth: variant === "secondary" ? 1 : 0, borderRadius: 999, overflow: "hidden",
+        paddingVertical: 16, alignItems: "center", opacity: disabled || loading ? 0.5 : pressed ? 0.85 : 1,
       })}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: 16, fontWeight: "600" }}>{title}</RNText>}
+      {variant === "primary" ? <GradientFill /> : null}
+      {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: 16, fontWeight: "700" }}>{title}</RNText>}
     </Pressable>
   );
 }
@@ -119,10 +143,10 @@ export function Segmented<T extends string>({
               onPress={() => onChange(o.value)}
               style={{
                 paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1,
-                borderColor: selected ? t.primary : t.border, backgroundColor: selected ? t.primary : t.card,
+                borderColor: selected ? t.selectedBorder : t.border, backgroundColor: selected ? t.tint : t.card,
               }}
             >
-              <RNText style={{ color: selected ? t.onPrimary : t.text, fontWeight: "500" }}>{o.label}</RNText>
+              <RNText style={{ color: t.text, fontWeight: selected ? "700" : "500" }}>{o.label}</RNText>
             </Pressable>
           );
         })}
@@ -131,12 +155,12 @@ export function Segmented<T extends string>({
   );
 }
 
-export function ProgressBar({ value, max, over }: { value: number; max: number; over?: boolean }) {
+export function ProgressBar({ value, max, over, color }: { value: number; max: number; over?: boolean; color?: string }) {
   const t = useTheme();
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
     <View style={{ height: 10, borderRadius: 5, backgroundColor: t.track, overflow: "hidden" }}>
-      <View style={{ width: `${pct}%`, height: "100%", backgroundColor: over ? t.warn : t.primary }} />
+      <View style={{ width: `${pct}%`, height: "100%", borderRadius: 5, backgroundColor: over ? t.warn : (color ?? t.blue) }} />
     </View>
   );
 }
@@ -176,4 +200,4 @@ export function QueryState({ loading, error, onRetry }: { loading?: boolean; err
   return null;
 }
 
-export { spacing, useTheme };
+export { gradient, spacing, useTheme };

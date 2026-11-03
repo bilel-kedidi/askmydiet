@@ -60,7 +60,12 @@
     "avg": "media {{n}} kcal",
     "workoutsCount_one": "{{count}} entreno",
     "workoutsCount_other": "{{count}} entrenos",
-    "workoutsLabel": "Entrenos hoy"
+    "workoutsLabel": "Entrenos hoy",
+    "consumed": "Consumido",
+    "onTrack": "Hoy vas por buen camino",
+    "protein": "Proteínas",
+    "carbs": "Carbohidratos",
+    "fat": "Grasas"
   },
   "meals": {
     "logAMeal": "Registrar una comida",

@@ -58,7 +58,14 @@ RSpec.configure do |config|
             id: { type: :string }, role: { type: :string, enum: Message::ROLES }, kind: { type: :string, enum: Message::KINDS }, content: { type: :string },
             status: { type: :string, enum: Message::STATUSES, description: "streaming while the reply is being written; a long-silent one is reported as failed" },
             error_code: { type: :string, nullable: true }, tool_events: { type: :array, items: { type: :object } },
-            created_at: { type: :string, format: "date-time" }, proposals: { type: :array, items: { type: :object } }
+            created_at: { type: :string, format: "date-time" }, proposals: { type: :array, items: { type: :object } },
+            recipes: { type: :array, items: { "$ref" => "#/components/schemas/recipe" } }
+          } },
+          recipe: { type: :object, properties: {
+            id: { type: :string, format: :uuid }, title: { type: :string }, servings: { type: :integer },
+            calories_per_serving: { type: :integer, nullable: true }, protein_g_per_serving: { type: :integer, nullable: true },
+            ingredients: { type: :array, items: { type: :string } }, steps: { type: :array, items: { type: :string } },
+            created_at: { type: :string, format: "date-time" }
           } },
           proposal: { type: :object, properties: {
             id: { type: :string, format: :uuid }, summary: { type: :string }, status: { type: :string, enum: PlanChangeProposal::STATUSES },

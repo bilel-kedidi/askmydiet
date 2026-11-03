@@ -67,5 +67,9 @@
   "changeLater": "You can change any of this later in Settings.",
   "chartToday": "Today",
   "chartLabel": "Projected weight: from {{from}} to {{to}} by {{date}}",
-  "chartNote": "An estimate, if you follow the plan."
+  "chartNote": "An estimate, if you follow the plan.",
+  "heightTitle": "Height",
+  "weightTitle": "Weight",
+  "accountTitle": "Save your plan",
+  "accountSub": "Create your account to keep your plan and start tracking."
 }

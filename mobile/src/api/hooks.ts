@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey 
 import { api } from "./client";
 import type {
   ActivitySuggestion, HealthStatus,
-  CalorieSuggestion, CoachConversation, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Reminder, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Recipe, Reminder, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -24,6 +24,7 @@ export const keys = {
   reminders: ["reminders"] as const,
   water: ["water_logs"] as const,
   coach: ["coach"] as const,
+  recipes: ["recipes"] as const,
   subscription: ["subscription"] as const,
   health: ["health"] as const,
   activitySuggestion: ["activity_suggestion"] as const,
@@ -40,7 +41,7 @@ function useInvalidating<TVars, TData>(fn: (v: TVars) => Promise<TData>, ...affe
   });
 }
 
-export const useProfile = () => useQuery({ queryKey: keys.profile, queryFn: () => api.get<Profile>("/profile") });
+export const useProfile = (enabled = true) => useQuery({ queryKey: keys.profile, queryFn: () => api.get<Profile>("/profile"), enabled });
 
 export const useUpdateProfile = () =>
   useInvalidating((profile: Partial<Profile>) => api.patch<Profile>("/profile", { profile }), keys.profile);
@@ -164,6 +165,11 @@ export const useDecideProposal = () =>
     keys.planItems,
     keys.profile,
   );
+
+export const useRecipes = () => useQuery({ queryKey: keys.recipes, queryFn: () => api.get<Collection<Recipe>>("/recipes") });
+
+// Recipes also appear as cards inside the chat, so the chat is refreshed too.
+export const useDeleteRecipe = () => useInvalidating((id: string) => api.delete(`/recipes/${id}`), keys.recipes, keys.coach);
 
 export const useWaterToday = () => {
   const today = toISODate();

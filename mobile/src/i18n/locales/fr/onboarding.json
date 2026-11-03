@@ -67,5 +67,9 @@
   "changeLater": "Tu pourras tout modifier plus tard dans les Réglages.",
   "chartToday": "Aujourd'hui",
   "chartLabel": "Poids prévu : de {{from}} à {{to}} d'ici le {{date}}",
-  "chartNote": "Une estimation, si tu suis le plan."
+  "chartNote": "Une estimation, si tu suis le plan.",
+  "heightTitle": "Taille",
+  "weightTitle": "Poids",
+  "accountTitle": "Enregistre ton plan",
+  "accountSub": "Crée ton compte pour garder ton plan et commencer le suivi."
 }
