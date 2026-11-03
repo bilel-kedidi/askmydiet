@@ -33,3 +33,11 @@ amazon:
   # Objects stay private; the API streams them to the owner after authentication.
   upload:
     server_side_encryption: AES256
+backblaze:
+  service: S3
+  access_key_id: <%= ENV["BLACKBAZE_KEY_ID"] %>
+  secret_access_key: <%= ENV["BLACKBAZE_APPLICATION_KEY"] %>
+  region: eu-central
+  bucket: askMyDiet
+  endpoint: "https://s3.eu-central-003.backblazeb2.com"
+  force_path_style: true

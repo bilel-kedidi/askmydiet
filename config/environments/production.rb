@@ -20,7 +20,7 @@ Rails.application.configure do
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   # Private S3 bucket when configured (AWS_S3_BUCKET, AWS_REGION and credentials), local disk otherwise.
-  config.active_storage.service = ENV["AWS_S3_BUCKET"].present? ? :amazon : :local
+  config.active_storage.service = :backblaze
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
