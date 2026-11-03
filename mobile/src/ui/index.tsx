@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
 import { Children, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import {
-  ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
+  ActivityIndicator, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,10 +10,34 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { gradient, spacing, useTheme } from "./theme";
 
+/**
+ * Android draws edge to edge, so the keyboard sits on top of the page. Measure the view against the keyboard when it opens
+ * and return how much to pad the bottom by so nothing stays hidden (header and tab bar included, whatever their height).
+ */
+export function useKeyboardPadding() {
+  // measureInWindow starts below the status bar; the keyboard's position is measured from the top of the screen.
+  const statusBar = useSafeAreaInsets().top;
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const [padding, setPadding] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const show = Keyboard.addListener("keyboardDidShow", (e) => {
+      ref.current?.measureInWindow((_x: number, y: number, _w: number, h: number) => setPadding(Math.max(0, Math.round(y + statusBar + h - e.endCoordinates.screenY))));
+    });
+    const hide = Keyboard.addListener("keyboardDidHide", () => setPadding(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [statusBar]);
+  return { ref, padding };
+}
+
 export function Screen({ children, scroll = true, padded = true, footer }: { children: ReactNode; scroll?: boolean; padded?: boolean; footer?: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const keyboard = useKeyboardPadding();
   const style = { backgroundColor: t.bg, flex: 1 };
   const content = { padding: padded ? spacing.lg : 0, gap: spacing.md, paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xl };
 
@@ -47,7 +71,7 @@ export function Screen({ children, scroll = true, padded = true, footer }: { chi
       </View>
     </View>
   ) : body;
-  return Platform.OS === "android" ? <KeyboardAvoidingView style={style} behavior="padding">{page}</KeyboardAvoidingView> : page;
+  return Platform.OS === "android" ? <View ref={keyboard.ref} collapsable={false} style={[style, { paddingBottom: keyboard.padding }]}>{page}</View> : page;
 }
 
 type Variant = "title" | "heading" | "body" | "caption";

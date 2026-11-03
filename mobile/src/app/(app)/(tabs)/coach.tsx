@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
+import { FlatList, StyleSheet, TextInput, View } from "react-native";
 
 import { pollCoachReply, sendCoachMessage } from "@/api/coach";
 import { ApiError } from "@/api/client";
@@ -10,7 +10,7 @@ import { keys, useCoachConversation, useDecideProposal, useSubscription } from "
 import type { CoachMessage, ToolEvent } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
 import { coachMeter } from "@/lib/plan";
-import { Button, QueryState, Text, spacing, useTheme } from "@/ui";
+import { Button, QueryState, Text, spacing, useKeyboardPadding, useTheme } from "@/ui";
 import { LimitCard } from "@/ui/LimitCard";
 import { ProposalCard } from "@/ui/ProposalCard";
 import { RecipeCard } from "@/ui/RecipeCard";
@@ -44,6 +44,7 @@ export default function Coach() {
   // The card also shows when the app is reopened after the limit was already used up, before the user tries again.
   const limitCard = limit && limit.reason !== "burst" ? limit : meter?.reached ? { reason: "daily_messages", retryAfter: undefined, upgrade: !sub!.premium } : null;
   const abort = useRef<AbortController | null>(null);
+  const keyboard = useKeyboardPadding();
 
   // The in-flight reply is shown by `pending`, so its placeholder row is left out of the saved list.
   const rows = useMemo(() => {
@@ -109,58 +110,57 @@ export default function Coach() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
+    <View ref={keyboard.ref} collapsable={false} style={{ flex: 1, backgroundColor: t.bg, paddingBottom: keyboard.padding }}>
       {convo.data?.safety_mode ? (
         <View style={{ padding: spacing.md, backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border }}>
           <Text variant="caption">{tr("forms.coach.gentle")}</Text>
         </View>
       ) : null}
 
-      <FlatList
-        inverted
-        data={rows}
-        keyExtractor={(m) => m.id}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
-        ListHeaderComponent={
-          <View style={{ gap: spacing.md }}>
-            {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : null}
-            {limitCard ? <LimitCard kind="coach" upgrade={limitCard.upgrade} retryAfter={limitCard.retryAfter} premiumLimit={sub?.premium_limits.coach_messages_per_day} /> : null}
-            {pending ? (
-              <>
-                {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
-                {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
-                <Bubble role="assistant"><Text>{pending.assistant || "…"}</Text></Bubble>
-              </>
-            ) : null}
-          </View>
-        }
-        ListEmptyComponent={
-          <>
+      <View style={{ flex: 1 }}>
+        <FlatList
+          inverted
+          data={rows}
+          keyExtractor={(m) => m.id}
+          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+          ListHeaderComponent={
+            <View style={{ gap: spacing.md }}>
+              {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : null}
+              {limitCard ? <LimitCard kind="coach" upgrade={limitCard.upgrade} retryAfter={limitCard.retryAfter} premiumLimit={sub?.premium_limits.coach_messages_per_day} /> : null}
+              {pending ? (
+                <>
+                  {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
+                  {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
+                  <Bubble role="assistant"><Text>{pending.assistant || "…"}</Text></Bubble>
+                </>
+              ) : null}
+            </View>
+          }
+          renderItem={({ item }) => (
+            <View style={{ gap: spacing.sm }}>
+              {item.proposals.map((p) => (
+                <ProposalCard key={p.id} proposal={p} busy={decide.isPending && decide.variables?.id === p.id} onDecide={(decision) => decide.mutate({ id: p.id, decision })} />
+              ))}
+              {item.recipes.map((r) => <RecipeCard key={r.id} recipe={r} />)}
+              {item.tool_events.filter((e) => e.name !== "save_recipe").map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
+              {item.status === "failed" && !item.content ? (
+                <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
+              ) : (
+                <Bubble role={item.role}>
+                  <Text style={item.role === "user" ? { color: t.onPrimary } : undefined}>{item.content}</Text>
+                </Bubble>
+              )}
+            </View>
+          )}
+        />
+        {/* Drawn over the list, not as its empty component: an inverted list flips its empty slot differently across React Native versions. */}
+        {rows.length === 0 && !pending ? (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", padding: spacing.xl }]}>
             {convo.isPending ? <QueryState loading /> : null}
-            {convo.data && !pending ? (
-              <Text muted style={{ textAlign: "center", marginVertical: 40, transform: [{ scaleY: -1 }] }}>
-                {tr("forms.coach.empty")}
-              </Text>
-            ) : null}
-          </>
-        }
-        renderItem={({ item }) => (
-          <View style={{ gap: spacing.sm }}>
-            {item.proposals.map((p) => (
-              <ProposalCard key={p.id} proposal={p} busy={decide.isPending && decide.variables?.id === p.id} onDecide={(decision) => decide.mutate({ id: p.id, decision })} />
-            ))}
-            {item.recipes.map((r) => <RecipeCard key={r.id} recipe={r} />)}
-            {item.tool_events.filter((e) => e.name !== "save_recipe").map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
-            {item.status === "failed" && !item.content ? (
-              <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
-            ) : (
-              <Bubble role={item.role}>
-                <Text style={item.role === "user" ? { color: t.onPrimary } : undefined}>{item.content}</Text>
-              </Bubble>
-            )}
+            {convo.data ? <Text muted style={{ textAlign: "center" }}>{tr("forms.coach.empty")}</Text> : null}
           </View>
-        )}
-      />
+        ) : null}
+      </View>
 
       {meter && sub && !sub.premium && !meter.reached ? (
         <Text variant="caption" style={{ textAlign: "center", paddingVertical: spacing.xs, backgroundColor: t.card }}>{tr("forms.limit.messagesLeft", { left: meter.left })}</Text>
@@ -180,6 +180,6 @@ export default function Coach() {
           <Button title={tr("forms.coach.send")} onPress={send} disabled={!input.trim() || !!pending} />
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
