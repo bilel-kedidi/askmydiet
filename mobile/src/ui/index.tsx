@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
-import { Children, useState, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
+  ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,25 +13,41 @@ import { gradient, spacing, useTheme } from "./theme";
 export function Screen({ children, scroll = true, padded = true, footer }: { children: ReactNode; scroll?: boolean; padded?: boolean; footer?: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const style = { backgroundColor: t.bg, flex: 1 };
   const content = { padding: padded ? spacing.lg : 0, gap: spacing.md, paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xl };
+
+  // Android draws edge to edge, so the keyboard covers the page instead of pushing it up: bring the field being typed in back into view.
+  useEffect(() => {
+    if (!scroll || Platform.OS !== "android") return;
+    const sub = Keyboard.addListener("keyboardDidShow", () => {
+      setTimeout(() => {
+        const input = TextInput.State.currentlyFocusedInput();
+        const inner = scrollRef.current?.getInnerViewRef();
+        if (!input || !inner) return;
+        input.measureLayout(inner, (_x, y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true }), () => {});
+      }, 150);
+    });
+    return () => sub.remove();
+  }, [scroll]);
+
   const body = scroll ? (
-    <ScrollView style={style} contentContainerStyle={content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" showsVerticalScrollIndicator>
+    <ScrollView ref={scrollRef} style={style} contentContainerStyle={content} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator>
       {children}
     </ScrollView>
   ) : (
     <View style={[style, content]}>{children}</View>
   );
-  if (!footer) return body;
-  // A pinned action bar: the primary buttons stay reachable even on long screens or when scrolling is awkward.
-  return (
+  // The pinned action bar rides above the keyboard, so the primary buttons stay reachable.
+  const page = footer ? (
     <View style={style}>
       {body}
       <View style={{ padding: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.md, backgroundColor: t.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border }}>
         {footer}
       </View>
     </View>
-  );
+  ) : body;
+  return Platform.OS === "android" ? <KeyboardAvoidingView style={style} behavior="padding">{page}</KeyboardAvoidingView> : page;
 }
 
 type Variant = "title" | "heading" | "body" | "caption";
