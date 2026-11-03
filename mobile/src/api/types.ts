@@ -145,6 +145,7 @@ export type PlanChangeProposal = {
 export type Recipe = {
   id: string;
   title: string;
+  emoji: string | null;
   servings: number;
   calories_per_serving: number | null;
   protein_g_per_serving: number | null;

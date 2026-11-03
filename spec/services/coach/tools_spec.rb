@@ -58,6 +58,11 @@ RSpec.describe Coach::Tools do
       expect(result.event).to include(name: "save_recipe", recipe_id: result.recipe.id, summary: "Saved recipe: Wraps")
     end
 
+    it "keeps one emoji and drops anything else" do
+      expect(tools.execute("save_recipe", input.merge("emoji" => "🍰 cake")).recipe.emoji).to eq("🍰")
+      expect(tools.execute("save_recipe", input.merge("emoji" => "yum")).recipe.emoji).to be_nil
+    end
+
     it "returns validation errors to the model" do
       expect(tools.execute("save_recipe", input.merge("steps" => [])).error).to match(/Steps/)
       expect(Recipe.count).to eq(0)

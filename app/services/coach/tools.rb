@@ -97,6 +97,7 @@ module Coach
           type: "object",
           properties: {
             title: { type: "string", description: "Short recipe name" },
+            emoji: { type: "string", description: "One emoji that fits the dish, shown on the card (e.g. a cake for tiramisu)" },
             servings: { type: "integer", description: "How many servings the quantities make" },
             calories_per_serving: { type: "integer", description: "kcal per serving (estimate)" },
             protein_g_per_serving: { type: "integer", description: "grams of protein per serving (estimate, optional)" },
@@ -190,7 +191,7 @@ module Coach
     end
 
     def save_recipe(input)
-      recipe = @user.recipes.build(title: input["title"].to_s, servings: input["servings"] || 1, calories_per_serving: input["calories_per_serving"],
+      recipe = @user.recipes.build(title: input["title"].to_s, emoji: input["emoji"], servings: input["servings"] || 1, calories_per_serving: input["calories_per_serving"],
                                    protein_g_per_serving: input["protein_g_per_serving"], ingredients: input["ingredients"], steps: input["steps"])
       return error(recipe.errors.full_messages.to_sentence) unless recipe.save
 

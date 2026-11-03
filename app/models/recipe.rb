@@ -20,6 +20,12 @@ class Recipe < ApplicationRecord
     super(self.class.lines(value))
   end
 
+  # One emoji for the card; anything else the model sends (letters, several symbols) is dropped.
+  def emoji=(value)
+    first = value.to_s.strip.scan(/\X/).first
+    super(first.present? && !first.match?(/[[:alnum:]]/) ? first : nil)
+  end
+
   def self.lines(value) = Array(value).map { |line| line.to_s.strip.first(300) }.reject(&:blank?)
 
   private

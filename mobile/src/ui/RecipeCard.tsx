@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { Recipe } from "@/api/types";
-import { Button, Card, Text } from "@/ui";
+import { Button, Card, Row, Text, useTheme } from "@/ui";
 
 const PREVIEW = 3;
 
@@ -14,6 +15,16 @@ export function recipeMeta(recipe: Recipe, tr: (key: string, opts?: Record<strin
   ].filter(Boolean).join(" · ");
 }
 
+/** The dish's emoji in a soft tinted square (a plate when the coach sent none). */
+export function RecipeEmoji({ emoji, size = 56 }: { emoji: string | null; size?: number }) {
+  const t = useTheme();
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.3, alignItems: "center", justifyContent: "center", backgroundColor: t.tint }}>
+      <Text style={{ fontSize: size * 0.55 }}>{emoji ?? "🍽️"}</Text>
+    </View>
+  );
+}
+
 /** A recipe the coach wrote: title, key numbers and the first ingredients, opening the full recipe. */
 export function RecipeCard({ recipe }: { recipe: Recipe }) {
   const { t: tr } = useTranslation();
@@ -23,8 +34,13 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
 
   return (
     <Card>
-      <Text variant="heading">{recipe.title}</Text>
-      <Text variant="caption">{recipeMeta(recipe, tr)}</Text>
+      <Row style={{ justifyContent: "flex-start" }}>
+        <RecipeEmoji emoji={recipe.emoji} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="heading">{recipe.title}</Text>
+          <Text variant="caption">{recipeMeta(recipe, tr)}</Text>
+        </View>
+      </Row>
       {recipe.ingredients.slice(0, PREVIEW).map((line, i) => <Text key={i} variant="caption">• {line}</Text>)}
       {extra > 0 ? <Text variant="caption">{tr("recipes.more", { n: extra })}</Text> : null}
       <Button title={tr("recipes.cook")} onPress={open} />

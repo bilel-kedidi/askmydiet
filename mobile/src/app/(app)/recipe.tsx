@@ -1,11 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 
 import { useDeleteRecipe, useRecipes } from "@/api/hooks";
-import { Button, QueryState, Row, Screen, Text, useTheme } from "@/ui";
-import { recipeMeta } from "@/ui/RecipeCard";
+import { Button, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
+import { RecipeEmoji, recipeMeta } from "@/ui/RecipeCard";
 
 export default function RecipeDetail() {
   const t = useTheme();
@@ -42,8 +42,13 @@ export default function RecipeDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: recipe.title }} />
-      <Text variant="title">{recipe.title}</Text>
-      <Text muted>{recipeMeta(recipe, tr)}</Text>
+      <Row style={{ justifyContent: "flex-start" }}>
+        <RecipeEmoji emoji={recipe.emoji} size={72} />
+        <View style={{ flex: 1, gap: spacing.xs }}>
+          <Text variant="title">{recipe.title}</Text>
+          <Text muted>{recipeMeta(recipe, tr)}</Text>
+        </View>
+      </Row>
 
       <Text variant="heading">{tr("recipes.ingredients")}</Text>
       {recipe.ingredients.map((line, i) => <Text key={i}>• {line}</Text>)}

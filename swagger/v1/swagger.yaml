@@ -338,6 +338,9 @@ components:
           format: uuid
         title:
           type: string
+        emoji:
+          type: string
+          nullable: true
         servings:
           type: integer
         calories_per_serving:

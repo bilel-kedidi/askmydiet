@@ -62,7 +62,7 @@ RSpec.configure do |config|
             recipes: { type: :array, items: { "$ref" => "#/components/schemas/recipe" } }
           } },
           recipe: { type: :object, properties: {
-            id: { type: :string, format: :uuid }, title: { type: :string }, servings: { type: :integer },
+            id: { type: :string, format: :uuid }, title: { type: :string }, emoji: { type: :string, nullable: true }, servings: { type: :integer },
             calories_per_serving: { type: :integer, nullable: true }, protein_g_per_serving: { type: :integer, nullable: true },
             ingredients: { type: :array, items: { type: :string } }, steps: { type: :array, items: { type: :string } },
             created_at: { type: :string, format: "date-time" }
