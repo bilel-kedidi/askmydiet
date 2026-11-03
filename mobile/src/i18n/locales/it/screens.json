@@ -65,7 +65,15 @@
     "onTrack": "Oggi sei in linea",
     "protein": "Proteine",
     "carbs": "Carboidrati",
-    "fat": "Grassi"
+    "fat": "Grassi",
+    "previousWeek": "Settimana precedente",
+    "nextWeek": "Settimana successiva",
+    "pickDate": "Scegli una data",
+    "workoutsDay": "Allenamenti",
+    "planFor": "Piano per {{day}}",
+    "thatWeek": "Quella settimana",
+    "onTrackDay": "In linea",
+    "overDay": "{{n}} kcal in più — un giorno non definisce la tua settimana."
   },
   "meals": {
     "logAMeal": "Registra un pasto",

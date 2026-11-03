@@ -65,7 +65,15 @@
     "onTrack": "Heute liegst du gut im Plan",
     "protein": "Eiweiß",
     "carbs": "Kohlenhydrate",
-    "fat": "Fett"
+    "fat": "Fett",
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "pickDate": "Datum wählen",
+    "workoutsDay": "Workouts",
+    "planFor": "Plan für {{day}}",
+    "thatWeek": "Diese Woche damals",
+    "onTrackDay": "Im Plan",
+    "overDay": "{{n}} kcal drüber — ein Tag bestimmt nicht deine Woche."
   },
   "meals": {
     "logAMeal": "Mahlzeit eintragen",

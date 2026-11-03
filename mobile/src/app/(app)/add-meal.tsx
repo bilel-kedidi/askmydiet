@@ -26,7 +26,7 @@ function guessType(): MealType {
 }
 
 export default function AddMeal() {
-  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string }>();
+  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string; date?: string }>();
   const router = useRouter();
   const t = useTheme();
   const { t: tr } = useTranslation();
@@ -136,7 +136,7 @@ export default function AddMeal() {
   const save = () =>
     create.mutate(
       {
-        plan_item_id: params.plan_item_id || null, meal_type: mealType, name: name.trim(), calories: parseNumber(calories),
+        plan_item_id: params.plan_item_id || null, ...(params.date ? { eaten_on: params.date } : {}), meal_type: mealType, name: name.trim(), calories: parseNumber(calories),
         protein_g: parseNumber(protein) ?? null, carbs_g: parseNumber(carbs) ?? null, fat_g: parseNumber(fat) ?? null,
         calorie_source: result ? "estimated" : "manual",
         estimate_details: result ? { confidence: result.estimate.confidence, notes: result.estimate.notes, items: result.estimate.items } : {},

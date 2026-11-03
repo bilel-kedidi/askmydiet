@@ -65,7 +65,15 @@
     "onTrack": "Hoy vas por buen camino",
     "protein": "Proteínas",
     "carbs": "Carbohidratos",
-    "fat": "Grasas"
+    "fat": "Grasas",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "pickDate": "Elegir fecha",
+    "workoutsDay": "Entrenamientos",
+    "planFor": "Plan del {{day}}",
+    "thatWeek": "Esa semana",
+    "onTrackDay": "Dentro del objetivo",
+    "overDay": "{{n}} kcal de más — un día no define tu semana."
   },
   "meals": {
     "logAMeal": "Registrar una comida",

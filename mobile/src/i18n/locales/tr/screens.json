@@ -65,7 +65,15 @@
     "onTrack": "Bugün yolundasın",
     "protein": "Protein",
     "carbs": "Karbonhidrat",
-    "fat": "Yağ"
+    "fat": "Yağ",
+    "previousWeek": "Önceki hafta",
+    "nextWeek": "Sonraki hafta",
+    "pickDate": "Tarih seç",
+    "workoutsDay": "Antrenmanlar",
+    "planFor": "{{day}} planı",
+    "thatWeek": "O hafta",
+    "onTrackDay": "Hedef dahilinde",
+    "overDay": "{{n}} kcal fazla — tek bir gün haftanı belirlemez."
   },
   "meals": {
     "logAMeal": "Öğün ekle",

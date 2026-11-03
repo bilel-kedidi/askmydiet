@@ -593,10 +593,11 @@ RSpec.describe "API v1 docs", type: :request do
   end
 
   path "/api/v1/dashboard" do
-    get "Today: calories vs target, workouts, streak, weight progress" do
+    get "Today (or another day): calories vs target, workouts, streak, weight progress" do
       tags "Dashboard"
       security [ { bearer: [] } ]
       produces "application/json"
+      parameter name: :date, in: :query, type: :string, format: :date, required: false, description: "Defaults to the user's today"
       response "200", "ok" do
         schema type: :object, properties: {
           date: { type: :string, format: :date },

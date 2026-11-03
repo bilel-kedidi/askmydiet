@@ -24,6 +24,23 @@ RSpec.describe "Dashboard and summaries", type: :request do
       expect(json["weight"]).to include("latest_kg" => 85.0, "progress_pct" => 50.0)
     end
 
+    it "shows another day when a date is given" do
+      create(:meal_log, user: user, eaten_on: today, calories: 600)
+      create(:meal_log, user: user, eaten_on: today - 2, calories: 450)
+      create(:workout_log, user: user, performed_on: today - 2)
+
+      get "/api/v1/dashboard", params: { date: (today - 2).iso8601 }, headers: headers
+
+      expect(json["date"]).to eq((today - 2).iso8601)
+      expect(json["calories"]["consumed"]).to eq(450)
+      expect(json["workouts_done"]).to eq(1)
+    end
+
+    it "rejects a malformed date" do
+      get "/api/v1/dashboard", params: { date: "yesterday" }, headers: headers
+      expect(response).to have_http_status(:bad_request)
+    end
+
     it "adds up today's macros with each one's share of the macro calories, and counts meals without them" do
       create(:meal_log, user: user, eaten_on: today, calories: 500, protein_g: 40, carbs_g: 50, fat_g: 15)
       create(:meal_log, user: user, eaten_on: today, calories: 300, protein_g: 10, carbs_g: 20, fat_g: 10)

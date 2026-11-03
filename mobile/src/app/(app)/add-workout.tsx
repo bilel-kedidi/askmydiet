@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -11,6 +11,7 @@ export default function AddWorkout() {
   const { t: tr } = useTranslation();
   const QUICK = ["run", "walk", "strength", "cycling", "yoga"].map((k) => ({ value: tr(`forms.addWorkout.${k}`), label: tr(`forms.addWorkout.${k}`) }));
   const router = useRouter();
+  const { date } = useLocalSearchParams<{ date?: string }>(); // set when logging for another day than today
   const create = useCreateWorkout();
   const [type, setType] = useState("");
   const [duration, setDuration] = useState("");
@@ -19,7 +20,7 @@ export default function AddWorkout() {
 
   const submit = () =>
     create.mutate(
-      { workout_type: type.trim(), duration_min: parseNumber(duration) ?? null, status },
+      { workout_type: type.trim(), duration_min: parseNumber(duration) ?? null, status, ...(date ? { performed_on: date } : {}) },
       { onSuccess: () => router.back() },
     );
 

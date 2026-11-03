@@ -1774,11 +1774,20 @@ paths:
           description: no content
   "/api/v1/dashboard":
     get:
-      summary: 'Today: calories vs target, workouts, streak, weight progress'
+      summary: 'Today (or another day): calories vs target, workouts, streak, weight
+        progress'
       tags:
       - Dashboard
       security:
       - bearer: []
+      parameters:
+      - name: date
+        in: query
+        format: date
+        required: false
+        description: Defaults to the user's today
+        schema:
+          type: string
       responses:
         '200':
           description: ok

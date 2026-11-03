@@ -29,3 +29,14 @@ describe("isProfileComplete", () => {
   it("is false when the calorie target is missing", () => expect(isProfileComplete({ ...full, daily_calorie_target: null })).toBe(false));
   it("is false while loading", () => expect(isProfileComplete(undefined)).toBe(false));
 });
+
+describe("startOfWeek", () => {
+  it("returns the Monday of the week, for any day in it", () => {
+    const { startOfWeek } = require("@/lib/dates");
+    expect(startOfWeek("2026-11-02")).toBe("2026-11-02"); // Monday
+    expect(startOfWeek("2026-11-04")).toBe("2026-11-02");
+    expect(startOfWeek("2026-11-08")).toBe("2026-11-02"); // Sunday belongs to the week before
+    expect(startOfWeek("2026-11-09")).toBe("2026-11-09");
+    expect(startOfWeek("2026-01-01")).toBe("2025-12-29"); // across the year end
+  });
+});

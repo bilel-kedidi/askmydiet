@@ -55,10 +55,13 @@ export const useCalorieSuggestion = () =>
       api.post<CalorieSuggestion>("/profile/calorie_suggestion", { weekly_loss_kg: weeklyLossKg }),
   });
 
-export const useDashboard = () => useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>("/dashboard") });
+/** Today, or another day (YYYY-MM-DD). */
+export const useDashboard = (date?: string) =>
+  useQuery({ queryKey: [...keys.dashboard, date ?? "today"], queryFn: () => api.get<Dashboard>("/dashboard", { date }) });
 
-export const useWeeklySummary = () =>
-  useQuery({ queryKey: keys.weekly, queryFn: () => api.get<WeeklySummary>("/summaries/weekly") });
+/** The Monday to Sunday week that contains `weekOf` (default: this week). */
+export const useWeeklySummary = (weekOf?: string) =>
+  useQuery({ queryKey: [...keys.weekly, weekOf ?? "this"], queryFn: () => api.get<WeeklySummary>("/summaries/weekly", { week_of: weekOf }) });
 
 export const usePlan = (date: string) =>
   useQuery({ queryKey: keys.plan(date), queryFn: () => api.get<{ date: string; data: PlanEntry[] }>("/plan", { date }) });
@@ -171,16 +174,14 @@ export const useRecipes = () => useQuery({ queryKey: keys.recipes, queryFn: () =
 // Recipes also appear as cards inside the chat, so the chat is refreshed too.
 export const useDeleteRecipe = () => useInvalidating((id: string) => api.delete(`/recipes/${id}`), keys.recipes, keys.coach);
 
-export const useWaterToday = () => {
-  const today = toISODate();
-  return useQuery({
-    queryKey: [...keys.water, today],
-    queryFn: () => api.get<Collection<WaterLog>>("/water_logs", { from: today, to: today }),
+export const useWaterOn = (date: string = toISODate()) =>
+  useQuery({
+    queryKey: [...keys.water, date],
+    queryFn: () => api.get<Collection<WaterLog>>("/water_logs", { from: date, to: date }),
   });
-};
 
 export const useAddWater = () =>
-  useInvalidating((amount_ml: number) => api.post<WaterLog>("/water_logs", { water_log: { amount_ml } }), keys.water);
+  useInvalidating(({ amount_ml, logged_on }: { amount_ml: number; logged_on?: string }) => api.post<WaterLog>("/water_logs", { water_log: { amount_ml, logged_on } }), keys.water);
 
 export const useDeleteWater = () => useInvalidating((id: string) => api.delete(`/water_logs/${id}`), keys.water);
 

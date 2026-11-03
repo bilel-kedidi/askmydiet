@@ -65,7 +65,15 @@
     "onTrack": "Tu es dans les clous aujourd'hui",
     "protein": "Protéines",
     "carbs": "Glucides",
-    "fat": "Lipides"
+    "fat": "Lipides",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "pickDate": "Choisir une date",
+    "workoutsDay": "Séances",
+    "planFor": "Plan du {{day}}",
+    "thatWeek": "Cette semaine-là",
+    "onTrackDay": "Dans l'objectif",
+    "overDay": "{{n}} kcal de plus — un jour ne définit pas ta semaine."
   },
   "meals": {
     "logAMeal": "Ajouter un repas",
