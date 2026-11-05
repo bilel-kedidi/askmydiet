@@ -79,10 +79,14 @@
     "logAMeal": "Registrar una comida",
     "none": "No hay comidas registradas en los últimos 7 días.",
     "deleteTitle": "¿Eliminar la comida?",
-    "longPressHint": "Mantén pulsado para eliminar",
     "estimated": "estimado",
-    "longPressNote": "Mantén pulsada una comida para eliminarla.",
-    "logAgain": "Registrar de nuevo"
+    "logAgain": "Registrar de nuevo",
+    "moveTo": "Mover a",
+    "moveHint": "Mantén pulsada una comida para moverla a otra categoría.",
+    "add": "Añadir a {{type}}",
+    "emptyTitle": "Aún no has registrado nada",
+    "emptyBody": "Registra tu primera comida del día o repite una favorita.",
+    "ofTarget": "de {{n}} kcal"
   },
   "weight": {
     "logWeight": "Registrar peso",

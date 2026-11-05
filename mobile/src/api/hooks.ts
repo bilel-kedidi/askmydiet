@@ -93,6 +93,9 @@ export const useMealsOn = (date: string) =>
 export const useCreateMeal = () =>
   useInvalidating((meal_log: Partial<MealLog> & { photo_signed_id?: string | null }) => api.post<MealLog>("/meal_logs", { meal_log }), keys.meals);
 
+export const useUpdateMeal = () =>
+  useInvalidating(({ id, ...meal_log }: Partial<MealLog> & { id: string }) => api.patch<MealLog>(`/meal_logs/${id}`, { meal_log }), keys.meals);
+
 export const useDeleteMeal = () => useInvalidating((id: string) => api.delete(`/meal_logs/${id}`), keys.meals);
 
 export const useWorkouts = (days = 14) =>

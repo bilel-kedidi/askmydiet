@@ -79,10 +79,14 @@
     "logAMeal": "Log a meal",
     "none": "No meals logged in the last 7 days.",
     "deleteTitle": "Delete meal?",
-    "longPressHint": "Long press to delete",
     "estimated": "estimated",
-    "longPressNote": "Long-press a meal to delete it.",
-    "logAgain": "Log again"
+    "logAgain": "Log again",
+    "moveTo": "Move to",
+    "moveHint": "Long press a meal to move it to another category.",
+    "add": "Add to {{type}}",
+    "emptyTitle": "Nothing logged yet",
+    "emptyBody": "Log your first meal of the day or log a favorite again.",
+    "ofTarget": "of {{n}} kcal"
   },
   "weight": {
     "logWeight": "Log weight",

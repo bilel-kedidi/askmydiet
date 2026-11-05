@@ -79,10 +79,14 @@
     "logAMeal": "Öğün ekle",
     "none": "Son 7 günde kayıtlı öğün yok.",
     "deleteTitle": "Öğün silinsin mi?",
-    "longPressHint": "Silmek için uzun bas",
     "estimated": "tahmini",
-    "longPressNote": "Bir öğünü silmek için üzerine uzun bas.",
-    "logAgain": "Tekrar ekle"
+    "logAgain": "Tekrar ekle",
+    "moveTo": "Taşı:",
+    "moveHint": "Bir öğünü başka kategoriye taşımak için uzun bas.",
+    "add": "{{type}} ekle",
+    "emptyTitle": "Henüz bir şey kaydedilmedi",
+    "emptyBody": "Günün ilk öğününü kaydet ya da bir favoriyi tekrar ekle.",
+    "ofTarget": "/ {{n}} kcal"
   },
   "weight": {
     "logWeight": "Kilo ekle",

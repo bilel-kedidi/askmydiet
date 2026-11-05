@@ -79,10 +79,14 @@
     "logAMeal": "Mahlzeit eintragen",
     "none": "In den letzten 7 Tagen wurde nichts eingetragen.",
     "deleteTitle": "Mahlzeit löschen?",
-    "longPressHint": "Lange drücken zum Löschen",
     "estimated": "geschätzt",
-    "longPressNote": "Drücke lange auf eine Mahlzeit, um sie zu löschen.",
-    "logAgain": "Erneut eintragen"
+    "logAgain": "Erneut eintragen",
+    "moveTo": "Verschieben nach",
+    "moveHint": "Drücke lange auf eine Mahlzeit, um sie in eine andere Kategorie zu verschieben.",
+    "add": "{{type}} hinzufügen",
+    "emptyTitle": "Noch nichts erfasst",
+    "emptyBody": "Erfasse deine erste Mahlzeit des Tages oder wähle einen Favoriten.",
+    "ofTarget": "von {{n}} kcal"
   },
   "weight": {
     "logWeight": "Gewicht eintragen",

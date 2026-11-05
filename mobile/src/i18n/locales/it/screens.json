@@ -79,10 +79,14 @@
     "logAMeal": "Registra un pasto",
     "none": "Nessun pasto registrato negli ultimi 7 giorni.",
     "deleteTitle": "Eliminare il pasto?",
-    "longPressHint": "Tieni premuto per eliminare",
     "estimated": "stimato",
-    "longPressNote": "Tieni premuto su un pasto per eliminarlo.",
-    "logAgain": "Registra di nuovo"
+    "logAgain": "Registra di nuovo",
+    "moveTo": "Sposta in",
+    "moveHint": "Tieni premuto su un pasto per spostarlo in un'altra categoria.",
+    "add": "Aggiungi a {{type}}",
+    "emptyTitle": "Ancora nulla registrato",
+    "emptyBody": "Registra il primo pasto della giornata o ripeti un preferito.",
+    "ofTarget": "su {{n}} kcal"
   },
   "weight": {
     "logWeight": "Registra il peso",

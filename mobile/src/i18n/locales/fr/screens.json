@@ -79,10 +79,14 @@
     "logAMeal": "Ajouter un repas",
     "none": "Aucun repas enregistré ces 7 derniers jours.",
     "deleteTitle": "Supprimer le repas ?",
-    "longPressHint": "Appui long pour supprimer",
     "estimated": "estimé",
-    "longPressNote": "Appuie longuement sur un repas pour le supprimer.",
-    "logAgain": "Ajouter à nouveau"
+    "logAgain": "Ajouter à nouveau",
+    "moveTo": "Déplacer vers",
+    "moveHint": "Appuie longuement sur un repas pour le changer de catégorie.",
+    "add": "Ajouter : {{type}}",
+    "emptyTitle": "Rien d'enregistré pour l'instant",
+    "emptyBody": "Enregistre ton premier repas du jour ou un de tes favoris.",
+    "ofTarget": "sur {{n}} kcal"
   },
   "weight": {
     "logWeight": "Ajouter un poids",
