@@ -2,15 +2,17 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Image, Pressable, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { ActivityIndicator, Image, Pressable, TextInput, View } from "react-native";
 
 import { estimateMeal } from "@/api/meals";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { keys, useCreateMeal, useSubscription } from "@/api/hooks";
+import { keys, useCreateMeal, useMeals, useSubscription } from "@/api/hooks";
 import { ApiError } from "@/api/client";
 import type { MealEstimateResponse, MealType } from "@/api/types";
 import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
+import { favoriteMeals, type Favorite } from "@/lib/meals";
 import { pickMealPhoto } from "@/lib/photo";
 import { lookupBarcode, ProductNotFound, scaleProduct, searchProducts, type Product } from "@/lib/barcode";
 import { estimateMeter } from "@/lib/plan";
@@ -20,12 +22,18 @@ import { LimitCard } from "@/ui/LimitCard";
 const TYPE_VALUES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 type Mode = "photo" | "describe" | "search" | "scan" | "manual";
 
+function AiTag() {
+  const t = useTheme();
+  return <Text variant="caption" style={{ color: t.primary }}>{"  "}{useTranslation().t("forms.addMeal.aiTag")}</Text>;
+}
+
 function guessType(): MealType {
   const h = new Date().getHours();
   return h < 11 ? "breakfast" : h < 15 ? "lunch" : h < 18 ? "snack" : "dinner";
 }
 
 export default function AddMeal() {
+  const AI = <AiTag />;
   const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string; date?: string }>();
   const router = useRouter();
   const t = useTheme();
@@ -35,7 +43,7 @@ export default function AddMeal() {
   const qc = useQueryClient();
   const prefilled = !!params.name; // came from a plan item: just confirm
 
-  const [mode, setMode] = useState<Mode>(prefilled ? "manual" : "photo");
+  const [mode, setMode] = useState<Mode>(prefilled ? "manual" : "search");
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<MealEstimateResponse | null>(null);
@@ -65,6 +73,7 @@ export default function AddMeal() {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<Product[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const recent = favoriteMeals(useMeals(30).data?.data ?? [], 4);
 
   const applyGrams = (p: Product, value: string) => {
     setGrams(value);
@@ -112,6 +121,16 @@ export default function AddMeal() {
     } finally {
       setSearching(false);
     }
+  };
+
+  const useRecent = (f: Favorite) => {
+    setMode("manual");
+    setName(f.name);
+    setCalories(String(f.calories));
+    setProtein(numStr(f.protein_g));
+    setCarbs(numStr(f.carbs_g));
+    setFat(numStr(f.fat_g));
+    setMealType(f.meal_type);
   };
 
   const reset = (m: Mode) => {
@@ -176,8 +195,11 @@ export default function AddMeal() {
 
   return (
     <Screen>
-      {!prefilled ? (
-        <Segmented<Mode> value={mode} onChange={reset} options={[{ value: "photo", label: tr("forms.addMeal.photo") }, { value: "describe", label: tr("forms.addMeal.describe") }, { value: "search", label: tr("forms.addMeal.search") }, { value: "scan", label: tr("forms.addMeal.scan") }, { value: "manual", label: tr("forms.addMeal.manual") }]} />
+      {!prefilled && mode !== "search" ? (
+        <Pressable accessibilityRole="button" onPress={() => reset("search")} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start" }}>
+          <Ionicons name="chevron-back" size={18} color={t.primary as string} />
+          <Text style={{ color: t.primary }}>{tr("forms.addMeal.backToSearch")}</Text>
+        </Pressable>
       ) : null}
 
       {mode === "photo" && !result ? (
@@ -199,24 +221,84 @@ export default function AddMeal() {
 
       {mode === "search" && !product ? (
         <>
-          <TextField label={tr("forms.addMeal.searchLabel")} value={query} onChangeText={setQuery} placeholder={tr("forms.addMeal.searchPlaceholder")} returnKeyType="search" onSubmitEditing={() => void search()} autoCapitalize="none" />
-          {searching ? (
-            <Card><View style={{ flexDirection: "row", gap: spacing.md, alignItems: "center" }}><ActivityIndicator /><Text muted>{tr("forms.addMeal.searching")}</Text></View></Card>
+          <View style={{ alignSelf: "flex-start", paddingVertical: 4, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: t.selectedBorder, backgroundColor: t.tint }}>
+            <Text variant="caption">{tr("forms.addMeal.addingTo", { type: tr(`screens.mealType.${mealType}`) })}</Text>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
+            <Ionicons name="search-outline" size={20} color={t.muted as string} />
+            <TextInput
+              accessibilityLabel={tr("forms.addMeal.searchPlaceholder")}
+              placeholder={tr("forms.addMeal.searchPlaceholder")}
+              placeholderTextColor={t.muted}
+              value={query}
+              onChangeText={(v) => { setQuery(v); if (!v.trim()) setFound(null); }}
+              returnKeyType="search"
+              onSubmitEditing={() => void search()}
+              autoCapitalize="none"
+              style={{ flex: 1, color: t.text, fontSize: 16, paddingVertical: 12 }}
+            />
+            {searching ? <ActivityIndicator /> : query ? (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => { setQuery(""); setFound(null); }}>
+                <Ionicons name="close-circle" size={20} color={t.muted as string} />
+              </Pressable>
+            ) : null}
+          </View>
+          {found === null ? (
+            <>
+              <View style={{ flexDirection: "row", gap: spacing.sm }}>
+              <Pressable accessibilityRole="button" onPress={() => reset("scan")} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
+                <Ionicons name="barcode-outline" size={24} color={t.primary as string} />
+                <Text>{tr("forms.addMeal.scan")}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => reset("photo")} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
+                <Ionicons name="camera-outline" size={24} color={t.primary as string} />
+                <Text>{tr("forms.addMeal.photo")}{AI}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => reset("describe")} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
+                <Ionicons name="sparkles-outline" size={24} color={t.primary as string} />
+                <Text>{tr("forms.addMeal.describe")}{AI}</Text>
+              </Pressable>
+              </View>
+              {recent.length ? (
+                <View style={{ gap: spacing.xs }}>
+                  <Text variant="caption">{tr("forms.addMeal.recent")}</Text>
+                  <Card>
+                    {recent.map((f) => (
+                      <Pressable key={`${f.name}|${f.calories}`} accessibilityRole="button" onPress={() => useRecent(f)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, paddingVertical: 6 }}>
+                        <Text style={{ flex: 1 }}>{f.name}</Text>
+                        <Text variant="caption">{f.calories} {tr("screens.kcal")}</Text>
+                      </Pressable>
+                    ))}
+                  </Card>
+                </View>
+              ) : null}
+              <Pressable accessibilityRole="button" onPress={() => reset("manual")} style={{ alignItems: "center", paddingVertical: spacing.sm }}>
+                <Text variant="caption">{tr("forms.addMeal.cantFind")}</Text>
+              </Pressable>
+            </>
+          ) : found.length ? (
+            <>
+              <Text variant="caption">{tr("forms.addMeal.resultsCount", { n: found.length })}</Text>
+              <Card>
+                {found.map((p, k) => (
+                  <Pressable key={`${p.name}|${k}`} accessibilityRole="button" accessibilityLabel={`${p.name}, ${Math.round(p.per100.kcal)} ${tr("screens.kcal")}`} onPress={() => choose(p)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, paddingVertical: 6 }}>
+                    <Text style={{ flex: 1 }}>{p.name}</Text>
+                    <Text variant="caption">{Math.round(p.per100.kcal)} {tr("forms.addMeal.per100")}</Text>
+                  </Pressable>
+                ))}
+              </Card>
+              <Pressable accessibilityRole="button" onPress={() => { setText(query); reset("describe"); }} style={{ alignItems: "center", paddingVertical: spacing.sm }}>
+                <Text variant="caption">{tr("forms.addMeal.estimateWithAi")}</Text>
+              </Pressable>
+            </>
           ) : (
-            <Button title={tr("forms.addMeal.searchButton")} onPress={() => void search()} disabled={query.trim().length < 2} />
+            <>
+              <Text muted>{tr("forms.addMeal.noResults")}</Text>
+              <Pressable accessibilityRole="button" onPress={() => { setText(query); reset("describe"); }} style={{ alignItems: "center", paddingVertical: spacing.sm }}>
+                <Text variant="caption">{tr("forms.addMeal.estimateWithAi")}</Text>
+              </Pressable>
+            </>
           )}
-          {found && !searching && !found.length ? <Text muted>{tr("forms.addMeal.noResults")}</Text> : null}
-          {found?.length ? (
-            <Card>
-              {found.map((p, k) => (
-                <Pressable key={`${p.name}|${k}`} accessibilityRole="button" accessibilityLabel={`${p.name}, ${Math.round(p.per100.kcal)} ${tr("screens.kcal")}`} onPress={() => choose(p)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, paddingVertical: 6 }}>
-                  <Text style={{ flex: 1 }}>{p.name}</Text>
-                  <Text variant="caption">{Math.round(p.per100.kcal)} {tr("forms.addMeal.per100")}</Text>
-                </Pressable>
-              ))}
-              <Text variant="caption">{tr("forms.addMeal.searchSource")}</Text>
-            </Card>
-          ) : null}
         </>
       ) : null}
 
