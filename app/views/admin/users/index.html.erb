@@ -7,13 +7,14 @@
   <button type="submit">Filter</button>
 </form>
 <table>
-  <tr><th>Email</th><th>Name</th><th>Plan</th><th>Confirmed</th><th>Joined</th></tr>
+  <tr><th>Email</th><th>Name</th><th>Plan</th><th>Confirmed</th><th>Coach cost (this month)</th><th>Joined</th></tr>
   <% @users.each do |u| %>
     <tr>
       <td><a href="<%= admin_user_path(u) %>"><%= u.email %></a><%= " (admin)" if u.admin? %></td>
       <td><%= u.name %></td>
       <td><span class="badge <%= u.effective_plan %>"><%= u.effective_plan %></span></td>
       <td><%= u.email_confirmed? ? "yes" : "no" %></td>
+      <td><%= number_to_currency(@month_cost.fetch(u.id, 0) / CoachCostReport::MICROS, precision: 4) %></td>
       <td><%= u.created_at.to_date %></td>
     </tr>
   <% end %>

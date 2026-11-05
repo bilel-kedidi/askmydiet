@@ -31,7 +31,7 @@ class CoachInvite < ApplicationRecord
 
       link = CoachLink.find_by(user: user)
       unless link&.nutritionist_id == nutritionist_id
-        link&.destroy!
+        link&.tap { |l| l.ended_by = "switched" }&.destroy!
         CoachLink.create!(user: user, nutritionist: nutritionist)
       end
       update!(redeemed_at: Time.current)

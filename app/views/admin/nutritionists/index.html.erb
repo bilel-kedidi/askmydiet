@@ -1,0 +1,24 @@
+<h1>Nutritionists <span class="muted">(<%= @nutritionists.size %>)</span></h1>
+<p><a href="<%= new_admin_nutritionist_path %>">+ Add a nutritionist</a></p>
+
+<h2>Billing for <%= month.strftime("%B %Y") %></h2>
+<%= render "month_picker" %>
+<table>
+  <tr><th>Nutritionist</th><th>Plan</th><th>Clients now</th><th>Billable this month</th><th>Fee / client</th><th>To invoice</th><th>AI cost</th></tr>
+  <% @nutritionists.each do |n| %>
+    <% b = @billing[n] %>
+    <tr>
+      <td><a href="<%= admin_nutritionist_path(n, month: month.strftime("%Y-%m")) %>"><%= n.name %></a><br><span class="muted"><%= n.email %></span></td>
+      <td><span class="badge"><%= n.plan %></span><%= " (expired)" unless n.active? %></td>
+      <td><%= @clients_now.fetch(n.id, 0) %> / <%= n.client_limit %></td>
+      <td><%= b.clients %></td>
+      <td><%= number_to_currency(b.fee) %></td>
+      <td><b><%= number_to_currency(b.total) %></b></td>
+      <td><%= number_to_currency(b.ai_cost, precision: 4) %></td>
+    </tr>
+  <% end %>
+  <% if @nutritionists.any? %>
+    <tr><th colspan="5">Total</th><th><%= number_to_currency(@billing.values.sum(&:total)) %></th><th><%= number_to_currency(@billing.values.sum(&:ai_cost), precision: 4) %></th></tr>
+  <% end %>
+</table>
+<p class="muted">A client is billable for the month if they were linked at any point in it, even if the nutritionist removed them since.</p>

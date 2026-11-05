@@ -1,0 +1,51 @@
+<p><a href="<%= admin_nutritionists_path(month: month.strftime("%Y-%m")) %>">&larr; Nutritionists</a></p>
+<h1><%= @nutritionist.name %> <span class="badge"><%= @nutritionist.plan %></span></h1>
+
+<div class="card">
+  <table>
+    <tr><th>Email</th><td><%= @nutritionist.email %></td></tr>
+    <tr><th>Plan</th><td><%= @nutritionist.plan %> (<%= @nutritionist.client_limit %> clients), <%= @nutritionist.active? ? "active" : "expired" %>, expires <%= @nutritionist.plan_expires_at&.to_date || "never" %></td></tr>
+    <tr><th>Clients now</th><td><%= @nutritionist.coach_links.count %> / <%= @nutritionist.client_limit %></td></tr>
+    <tr><th>Fee per client</th><td><%= number_to_currency(@billing.fee) %> / month</td></tr>
+    <tr><th>Joined</th><td><%= @nutritionist.created_at.to_date %></td></tr>
+  </table>
+  <p><a href="<%= edit_admin_nutritionist_path(@nutritionist) %>">Edit</a></p>
+</div>
+
+<h2>Invoice for <%= month.strftime("%B %Y") %></h2>
+<%= render "month_picker" %>
+<% if @billing.lines.empty? %>
+  <div class="card muted">No client was linked in this month.</div>
+<% else %>
+  <table>
+    <tr><th>Client</th><th>Linked from</th><th>Linked until</th><th>Days</th><th>Fee</th><th>AI cost</th></tr>
+    <% @billing.lines.each do |l| %>
+      <tr>
+        <td>
+          <% if l.user_id %><a href="<%= admin_user_path(l.user_id) %>"><%= l.name.presence || l.email %></a><% else %><%= l.name.presence || l.email %> <span class="badge">account deleted</span><% end %>
+          <br><span class="muted"><%= l.email %></span>
+        </td>
+        <td><%= l.started_at.to_date %></td>
+        <td><%= l.ended_at ? "#{l.ended_at.to_date} (#{l.ended_by.to_s.humanize.downcase})" : "still linked" %></td>
+        <td><%= l.days %></td>
+        <td><%= number_to_currency(@billing.fee) %></td>
+        <td><%= number_to_currency(l.ai_cost_usd, precision: 4) %></td>
+      </tr>
+    <% end %>
+    <tr><th colspan="4"><%= @billing.clients %> client<%= "s" unless @billing.clients == 1 %></th><th><%= number_to_currency(@billing.total) %></th><th><%= number_to_currency(@billing.ai_cost, precision: 4) %></th></tr>
+  </table>
+  <p><a href="<%= admin_nutritionist_path(@nutritionist, month: month.strftime("%Y-%m"), format: :csv) %>">Download CSV for the invoice</a></p>
+<% end %>
+
+<h2>Relationship history</h2>
+<table>
+  <tr><th>Client</th><th>Linked</th><th>Ended</th><th>Ended by</th></tr>
+  <% @history.each do |e| %>
+    <tr>
+      <td><%= e.user_name.presence || e.user_email %> <span class="muted"><%= e.user_email %></span></td>
+      <td><%= e.started_at.to_date %></td>
+      <td><%= e.ended_at&.to_date || "still linked" %></td>
+      <td><%= e.ended_by.to_s.humanize.downcase.presence || "-" %></td>
+    </tr>
+  <% end %>
+</table>

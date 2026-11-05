@@ -16,6 +16,31 @@
   </table>
 </div>
 
+<h2>Coach cost by month</h2>
+<% if @monthly_cost.empty? %>
+  <div class="card muted">No coach usage in the last 6 months.</div>
+<% else %>
+  <table>
+    <tr><th>Month</th><th>Cost</th></tr>
+    <% @monthly_cost.sort.reverse_each do |month, usd| %><tr><td><%= month.strftime("%B %Y") %></td><td><%= number_to_currency(usd, precision: 4) %></td></tr><% end %>
+  </table>
+<% end %>
+
+<h2>Nutritionist</h2>
+<% if @engagements.empty? %>
+  <div class="card muted">Never linked to a nutritionist.</div>
+<% else %>
+  <table>
+    <tr><th>Nutritionist</th><th>Linked</th><th>Ended</th><th>Ended by</th></tr>
+    <% @engagements.each do |e| %>
+      <tr>
+        <td><a href="<%= admin_nutritionist_path(e.nutritionist) %>"><%= e.nutritionist.name %></a></td>
+        <td><%= e.started_at.to_date %></td><td><%= e.ended_at&.to_date || "still linked" %></td><td><%= e.ended_by.to_s.humanize.downcase.presence || "-" %></td>
+      </tr>
+    <% end %>
+  </table>
+<% end %>
+
 <h2>Plan</h2>
 <div class="card">
   <%= form_with url: plan_admin_user_path(@user), method: :patch, class: "inline" do |f| %>

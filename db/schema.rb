@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_04_110001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -53,6 +53,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_110001) do
     t.index ["message_id"], name: "index_coach_checkins_on_message_id"
     t.index ["user_id", "kind", "local_date"], name: "index_coach_checkins_on_user_id_and_kind_and_local_date", unique: true
     t.index ["user_id"], name: "index_coach_checkins_on_user_id"
+  end
+
+  create_table "coach_engagements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "nutritionist_id", null: false
+    t.uuid "user_id"
+    t.string "user_email", null: false
+    t.string "user_name"
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.string "ended_by"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["nutritionist_id", "started_at"], name: "index_coach_engagements_on_nutritionist_id_and_started_at"
+    t.index ["nutritionist_id"], name: "index_coach_engagements_on_nutritionist_id"
+    t.index ["user_id"], name: "index_coach_engagements_on_user_id"
   end
 
   create_table "coach_invites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -170,6 +185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_110001) do
     t.datetime "plan_expires_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "client_fee_cents", default: 0, null: false
     t.index ["email"], name: "index_nutritionists_on_email", unique: true
   end
 
@@ -354,6 +370,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_110001) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "coach_checkins", "messages", on_delete: :nullify
   add_foreign_key "coach_checkins", "users"
+  add_foreign_key "coach_engagements", "nutritionists"
+  add_foreign_key "coach_engagements", "users", on_delete: :nullify
   add_foreign_key "coach_invites", "nutritionists"
   add_foreign_key "coach_links", "nutritionists"
   add_foreign_key "coach_links", "users"

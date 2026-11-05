@@ -7,6 +7,7 @@ class Nutritionist < ApplicationRecord
   has_secure_password
   has_many :coach_invites, dependent: :destroy
   has_many :coach_links, dependent: :destroy
+  has_many :coach_engagements, dependent: :restrict_with_error
   has_many :clients, through: :coach_links, source: :user
 
   normalizes :email, with: ->(email) { email.strip.downcase }
@@ -15,6 +16,7 @@ class Nutritionist < ApplicationRecord
   validates :name, presence: true
   validates :password, length: { minimum: 10 }, allow_nil: true
   validates :plan, inclusion: { in: PLANS.keys }
+  validates :client_fee_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   # A lapsed plan stops new invites and ends the premium access it sponsored; no expiry means open-ended.
   def active? = plan_expires_at.nil? || plan_expires_at.future?

@@ -12,6 +12,7 @@ Rails.application.routes.draw do
     delete "logout", to: "sessions#destroy"
 
     root to: "dashboard#show"
+    resources :nutritionists, only: %i[index show new create edit update]
     resources :users, only: %i[index show destroy] do
       member do
         patch :plan

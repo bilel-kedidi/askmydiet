@@ -13,12 +13,16 @@ module Admin
       scope = scope.where(plan: params[:plan]) if params[:plan].in?(PlanLimits::PLANS)
       @page = [ params[:page].to_i, 1 ].max
       @total = scope.count
-      @users = scope.offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
+      @users = scope.offset((@page - 1) * PER_PAGE).limit(PER_PAGE).to_a
+      @month_cost = CoachUsage.where(user_id: @users.map(&:id), created_at: Time.current.beginning_of_month..).group(:user_id).sum(:cost_micros)
     end
 
     def show
       @usage = @user.coach_usages.where(created_at: 30.days.ago..)
       @usage_cost = @usage.sum(:cost_micros) / CoachCostReport::MICROS
+      @monthly_cost = CoachUsage.where(user_id: @user.id, created_at: 5.months.ago.beginning_of_month..).group(Arel.sql("DATE_TRUNC('month', created_at)")).sum(:cost_micros)
+        .to_h { |m, micros| [ m.to_date, micros / CoachCostReport::MICROS ] }
+      @engagements = CoachEngagement.where(user_id: @user.id).includes(:nutritionist).order(started_at: :desc)
       @counts = { meals: @user.meal_logs.count, workouts: @user.workout_logs.count, weigh_ins: @user.weigh_ins.count,
                   sessions: @user.sessions.active.count }
     end

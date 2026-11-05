@@ -13,6 +13,7 @@
     <% if current_admin %>
       <a href="<%= admin_root_path %>">Dashboard</a>
       <a href="<%= admin_users_path %>">Users</a>
+      <a href="<%= admin_nutritionists_path %>">Nutritionists</a>
       <span class="muted"><%= current_admin.email %></span>
       <%= button_to "Sign out", admin_logout_path, method: :delete %>
     <% end %>

@@ -40,8 +40,10 @@ module Pro
     end
 
     def destroy
-      client.coach_link.destroy!
-      redirect_to pro_root_path, notice: "#{client.name || client.email} was unlinked and no longer shares data with you."
+      link = client.coach_link
+      link.ended_by = "nutritionist"
+      link.destroy!
+      redirect_to pro_root_path, notice: "#{client.name || client.email} was removed from your clients and no longer shares data with you."
     end
   end
 end

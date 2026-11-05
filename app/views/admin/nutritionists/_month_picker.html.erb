@@ -1,0 +1,5 @@
+<form class="inline" method="get">
+  <a href="?month=<%= (month - 1.month).strftime("%Y-%m") %>">&larr;</a>
+  <input type="month" name="month" value="<%= month.strftime("%Y-%m") %>" onchange="this.form.submit()">
+  <a href="?month=<%= (month + 1.month).strftime("%Y-%m") %>">&rarr;</a>
+</form>
