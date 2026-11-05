@@ -131,5 +131,11 @@
     "burst": "Çok hızlı mesaj gönderiyorsun. Birazdan tekrar dene.",
     "messagesLeft": "Bugün kalan mesaj: {{left}}",
     "estimatesLeft": "Bugün kalan tahmin: {{left}}"
+  },
+  "measure": {
+    "less": "Azalt",
+    "more": "Artır",
+    "last": "Son: {{value}} · {{when}}",
+    "toGo": "Hedef {{goal}} · {{left}} kaldı"
   }
 }

@@ -131,5 +131,11 @@
     "burst": "Stai inviando messaggi troppo velocemente. Riprova tra un momento.",
     "messagesLeft": "Messaggi rimasti oggi: {{left}}",
     "estimatesLeft": "Stime rimaste oggi: {{left}}"
+  },
+  "measure": {
+    "less": "Diminuisci",
+    "more": "Aumenta",
+    "last": "Ultimo: {{value}} · {{when}}",
+    "toGo": "Obiettivo {{goal}} · mancano {{left}}"
   }
 }

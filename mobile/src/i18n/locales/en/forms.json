@@ -131,5 +131,11 @@
     "burst": "You're sending messages too fast. Try again in a moment.",
     "messagesLeft": "Messages left today: {{left}}",
     "estimatesLeft": "Estimates left today: {{left}}"
+  },
+  "measure": {
+    "less": "Decrease",
+    "more": "Increase",
+    "last": "Last: {{value}} · {{when}}",
+    "toGo": "Goal {{goal}} · {{left}} to go"
   }
 }
