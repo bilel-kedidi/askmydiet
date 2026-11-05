@@ -52,7 +52,17 @@
     "scanned": "Scansionato · {{kcal}} kcal per 100 g",
     "amountGrams": "Quantità mangiata (g o ml)",
     "servingHint": "Una porzione è {{g}} g",
-    "scanAnother": "Scansiona un altro"
+    "scanAnother": "Scansiona un altro",
+    "search": "Cerca",
+    "searchLabel": "Cerca un alimento",
+    "searchPlaceholder": "es. riso basmati, petto di pollo",
+    "searchButton": "Cerca",
+    "searching": "Ricerca…",
+    "noResults": "Nessun risultato. Prova un'altra parola o usa Descrivi per una stima con IA.",
+    "per100": "kcal / 100 g",
+    "searchSource": "Dati di Open Food Facts.",
+    "picked": "Selezionato · {{kcal}} kcal per 100 g",
+    "backToResults": "Torna ai risultati"
   },
   "addWeight": {
     "weight": "Peso ({{unit}})",

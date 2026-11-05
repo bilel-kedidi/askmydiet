@@ -52,7 +52,17 @@
     "scanned": "Scanned · {{kcal}} kcal per 100 g",
     "amountGrams": "Amount eaten (g or ml)",
     "servingHint": "One serving is {{g}} g",
-    "scanAnother": "Scan another"
+    "scanAnother": "Scan another",
+    "search": "Search",
+    "searchLabel": "Search a food",
+    "searchPlaceholder": "e.g. basmati rice, chicken breast",
+    "searchButton": "Search",
+    "searching": "Searching…",
+    "noResults": "Nothing found. Try another word, or use Describe for an AI estimate.",
+    "per100": "kcal / 100 g",
+    "searchSource": "Data from Open Food Facts.",
+    "picked": "Selected · {{kcal}} kcal per 100 g",
+    "backToResults": "Back to results"
   },
   "addWeight": {
     "weight": "Weight ({{unit}})",

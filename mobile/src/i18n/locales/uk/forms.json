@@ -52,7 +52,17 @@
     "scanned": "Відскановано · {{kcal}} ккал на 100 г",
     "amountGrams": "З'їдена кількість (г або мл)",
     "servingHint": "Одна порція — {{g}} г",
-    "scanAnother": "Сканувати ще"
+    "scanAnother": "Сканувати ще",
+    "search": "Пошук",
+    "searchLabel": "Знайти продукт",
+    "searchPlaceholder": "напр. рис басматі, куряче філе",
+    "searchButton": "Шукати",
+    "searching": "Пошук…",
+    "noResults": "Нічого не знайдено. Спробуй інше слово або скористайся «Опис» для оцінки ШІ.",
+    "per100": "ккал / 100 г",
+    "searchSource": "Дані Open Food Facts.",
+    "picked": "Вибрано · {{kcal}} ккал на 100 г",
+    "backToResults": "Назад до результатів"
   },
   "addWeight": {
     "weight": "Вага ({{unit}})",

@@ -52,7 +52,17 @@
     "scanned": "Scanné · {{kcal}} kcal pour 100 g",
     "amountGrams": "Quantité mangée (g ou ml)",
     "servingHint": "Une portion fait {{g}} g",
-    "scanAnother": "Scanner un autre"
+    "scanAnother": "Scanner un autre",
+    "search": "Chercher",
+    "searchLabel": "Chercher un aliment",
+    "searchPlaceholder": "ex. riz basmati, blanc de poulet",
+    "searchButton": "Chercher",
+    "searching": "Recherche…",
+    "noResults": "Rien trouvé. Essaie un autre mot, ou utilise Décrire pour une estimation par IA.",
+    "per100": "kcal / 100 g",
+    "searchSource": "Données Open Food Facts.",
+    "picked": "Sélectionné · {{kcal}} kcal pour 100 g",
+    "backToResults": "Retour aux résultats"
   },
   "addWeight": {
     "weight": "Poids ({{unit}})",

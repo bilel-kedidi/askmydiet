@@ -52,7 +52,17 @@
     "scanned": "Gescannt · {{kcal}} kcal pro 100 g",
     "amountGrams": "Gegessene Menge (g oder ml)",
     "servingHint": "Eine Portion sind {{g}} g",
-    "scanAnother": "Weiteres scannen"
+    "scanAnother": "Weiteres scannen",
+    "search": "Suchen",
+    "searchLabel": "Lebensmittel suchen",
+    "searchPlaceholder": "z. B. Basmatireis, Hähnchenbrust",
+    "searchButton": "Suchen",
+    "searching": "Suche…",
+    "noResults": "Nichts gefunden. Versuche ein anderes Wort oder nutze Beschreiben für eine KI-Schätzung.",
+    "per100": "kcal / 100 g",
+    "searchSource": "Daten von Open Food Facts.",
+    "picked": "Ausgewählt · {{kcal}} kcal pro 100 g",
+    "backToResults": "Zurück zu den Ergebnissen"
   },
   "addWeight": {
     "weight": "Gewicht ({{unit}})",

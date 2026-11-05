@@ -52,7 +52,17 @@
     "scanned": "Tarandı · 100 g başına {{kcal}} kcal",
     "amountGrams": "Yenen miktar (g veya ml)",
     "servingHint": "Bir porsiyon {{g}} g",
-    "scanAnother": "Başka tara"
+    "scanAnother": "Başka tara",
+    "search": "Ara",
+    "searchLabel": "Yiyecek ara",
+    "searchPlaceholder": "örn. basmati pirinç, tavuk göğsü",
+    "searchButton": "Ara",
+    "searching": "Aranıyor…",
+    "noResults": "Sonuç bulunamadı. Başka bir kelime dene ya da YZ tahmini için Tarif et'i kullan.",
+    "per100": "kcal / 100 g",
+    "searchSource": "Veriler Open Food Facts'ten.",
+    "picked": "Seçildi · 100 g başına {{kcal}} kcal",
+    "backToResults": "Sonuçlara dön"
   },
   "addWeight": {
     "weight": "Kilo ({{unit}})",

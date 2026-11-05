@@ -14,25 +14,44 @@ export type Product = {
 type Nutriments = Record<string, unknown>;
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 
-/** Turns an Open Food Facts response into a Product, or null when the product is unknown or has no calories. */
-export function parseProduct(json: unknown): Product | null {
-  const p = (json as { status?: number; product?: { product_name?: string; brands?: string; nutriments?: Nutriments; serving_quantity?: unknown } } | null);
-  if (!p || p.status !== 1 || !p.product) return null;
-  const n = p.product.nutriments ?? {};
+type RawProduct = { product_name?: string; brands?: string | string[]; nutriments?: Nutriments; serving_quantity?: unknown };
+
+/** Turns one Open Food Facts product into a Product, or null when it has no name or no calories. */
+function toProduct(raw: RawProduct): Product | null {
+  const n = raw.nutriments ?? {};
   let kcal = num(n["energy-kcal_100g"]);
   if (kcal === null) {
     const kj = num(n["energy-kj_100g"]);
     kcal = kj === null ? null : kj / 4.184;
   }
-  const name = (p.product.product_name ?? "").trim();
+  const name = (raw.product_name ?? "").trim();
   if (kcal === null || !name) return null;
-  const brand = (p.product.brands ?? "").split(",")[0].trim();
-  const serving = num(p.product.serving_quantity);
+  const brand = (Array.isArray(raw.brands) ? (raw.brands[0] ?? "") : (raw.brands ?? "").split(",")[0]).trim();
+  const serving = num(raw.serving_quantity);
   return {
     name: brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name,
     per100: { kcal, protein_g: num(n["proteins_100g"]), carbs_g: num(n["carbohydrates_100g"]), fat_g: num(n["fat_100g"]) },
     servingG: serving !== null && serving > 0 ? serving : null,
   };
+}
+
+/** Turns an Open Food Facts barcode response into a Product, or null when the product is unknown or has no calories. */
+export function parseProduct(json: unknown): Product | null {
+  const p = json as { status?: number; product?: RawProduct } | null;
+  return !p || p.status !== 1 || !p.product ? null : toProduct(p.product);
+}
+
+/** Turns an Open Food Facts search-a-licious response into Products, dropping entries without a name or calories and repeats. */
+export function parseSearch(json: unknown): Product[] {
+  const list = (json as { hits?: RawProduct[] } | null)?.hits;
+  const seen = new Set<string>();
+  return (Array.isArray(list) ? list : []).flatMap((raw) => {
+    const p = raw && typeof raw === "object" ? toProduct(raw) : null;
+    const key = p ? `${p.name.toLowerCase()}|${Math.round(p.per100.kcal)}` : "";
+    if (!p || seen.has(key)) return [];
+    seen.add(key);
+    return [p];
+  });
 }
 
 const round = (v: number, digits = 0) => Math.round(v * 10 ** digits) / 10 ** digits;
@@ -53,4 +72,14 @@ export async function lookupBarcode(code: string, signal?: AbortSignal): Promise
   const product = parseProduct(await res.json());
   if (!product) throw new ProductNotFound();
   return product;
+}
+
+const SEARCH = "https://search.openfoodfacts.org/search";
+
+/** Looks foods up by name. Same open database as the barcode scan, so it costs nothing and needs no AI. */
+export async function searchProducts(query: string, signal?: AbortSignal): Promise<Product[]> {
+  const q = new URLSearchParams({ q: query.trim(), page_size: "20", fields: FIELDS });
+  const res = await fetch(`${SEARCH}?${q}`, { signal, headers: { Accept: "application/json", "User-Agent": "CoachDiet/1.0 (https://askmydiet.com)" } });
+  if (!res.ok) throw new Error(`search failed (${res.status})`);
+  return parseSearch(await res.json());
 }
