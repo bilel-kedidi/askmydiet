@@ -184,7 +184,7 @@ export default function Today() {
       ) : null}
 
       <ButtonRow>
-        <Button title={tr("screens.today.logMeal")} onPress={() => router.push({ pathname: "/add-meal", params: dayParams })} />
+        <Button title={tr("screens.today.logMeal")} onPress={() => (dayParams ? router.push({ pathname: "/add-meal", params: dayParams }) : router.push("/meals"))} />
         <Button title={tr("screens.today.logWorkout")} variant="secondary" onPress={() => router.push({ pathname: "/add-workout", params: dayParams })} />
       </ButtonRow>
 
