@@ -1,9 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 
-import { api } from "./client";
+import { ApiError, api } from "./client";
+import { offlineQueue } from "@/lib/offlineQueue";
+import { uploadProgressPhoto } from "./meals";
 import type {
   ActivitySuggestion, HealthStatus,
-  CalorieSuggestion, CoachConversation, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, PlanChangeProposal, PlanItem, Profile, Recipe, Reminder, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PlanItem, Profile, Recipe, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -25,6 +27,8 @@ export const keys = {
   water: ["water_logs"] as const,
   coach: ["coach"] as const,
   recipes: ["recipes"] as const,
+  savedFoods: ["saved_foods"] as const,
+  progressPhotos: ["progress_photos"] as const,
   subscription: ["subscription"] as const,
   health: ["health"] as const,
   activitySuggestion: ["activity_suggestion"] as const,
@@ -90,8 +94,17 @@ export const useMeals = (days = 7) =>
 export const useMealsOn = (date: string) =>
   useQuery({ queryKey: [...keys.meals, "on", date], queryFn: () => api.get<Collection<MealLog>>("/meal_logs", { from: date, to: date }) });
 
+/** Saves a meal; with no connection it is kept on the device and sent later (see OfflineSync), and the result is null. */
 export const useCreateMeal = () =>
-  useInvalidating((meal_log: Partial<MealLog> & { photo_signed_id?: string | null }) => api.post<MealLog>("/meal_logs", { meal_log }), keys.meals);
+  useInvalidating(async (meal_log: Partial<MealLog> & { photo_signed_id?: string | null }) => {
+    try {
+      return await api.post<MealLog>("/meal_logs", { meal_log });
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 0)) throw e;
+      await offlineQueue.add(meal_log);
+      return null;
+    }
+  }, keys.meals);
 
 export const useUpdateMeal = () =>
   useInvalidating(({ id, ...meal_log }: Partial<MealLog> & { id: string }) => api.patch<MealLog>(`/meal_logs/${id}`, { meal_log }), keys.meals);
@@ -176,6 +189,20 @@ export const useRecipes = () => useQuery({ queryKey: keys.recipes, queryFn: () =
 
 // Recipes also appear as cards inside the chat, so the chat is refreshed too.
 export const useDeleteRecipe = () => useInvalidating((id: string) => api.delete(`/recipes/${id}`), keys.recipes, keys.coach);
+
+export const useSavedFoods = () => useQuery({ queryKey: keys.savedFoods, queryFn: () => api.get<Collection<SavedFood>>("/saved_foods") });
+
+export const useCreateSavedFood = () =>
+  useInvalidating((saved_food: Omit<SavedFood, "id">) => api.post<SavedFood>("/saved_foods", { saved_food }), keys.savedFoods);
+
+export const useDeleteSavedFood = () => useInvalidating((id: string) => api.delete(`/saved_foods/${id}`), keys.savedFoods);
+
+export const useProgressPhotos = () => useQuery({ queryKey: keys.progressPhotos, queryFn: () => api.get<Collection<ProgressPhoto>>("/progress_photos") });
+
+export const useUploadProgressPhoto = () =>
+  useInvalidating((v: { photoUri: string; takenOn?: string; note?: string }) => uploadProgressPhoto(v), keys.progressPhotos);
+
+export const useDeleteProgressPhoto = () => useInvalidating((id: string) => api.delete(`/progress_photos/${id}`), keys.progressPhotos);
 
 export const useWaterOn = (date: string = toISODate()) =>
   useQuery({

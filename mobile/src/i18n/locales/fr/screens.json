@@ -73,7 +73,9 @@
     "planFor": "Plan du {{day}}",
     "thatWeek": "Cette semaine-là",
     "onTrackDay": "Dans l'objectif",
-    "overDay": "{{n}} kcal de plus — un jour ne définit pas ta semaine."
+    "overDay": "{{n}} kcal de plus — un jour ne définit pas ta semaine.",
+    "bestStreak": "Record : {{days}}",
+    "streakBadge": "🔥 Badge de série : {{days}}"
   },
   "meals": {
     "logAMeal": "Ajouter un repas",
@@ -138,6 +140,33 @@
     "deleteChatTitle": "Supprimer la discussion avec le coach ?",
     "deleteChatBody": "Cela supprime définitivement toute ta conversation avec le coach.",
     "deleteChatBtn": "Supprimer la discussion",
-    "cantDeleteChat": "Impossible de supprimer la discussion"
+    "cantDeleteChat": "Impossible de supprimer la discussion",
+    "exportData": "Exporter mes données",
+    "exportHint": "Une copie de tout ce que tu as saisi, en fichier JSON à enregistrer ou envoyer.",
+    "cantExport": "Impossible d’exporter tes données"
+  },
+  "progressPhotos": {
+    "title": "Photos de progression",
+    "add": "Ajouter une photo",
+    "empty": "Prenez une photo toutes les deux semaines, avec la même lumière et la même pose, pour voir ce que la balance ne montre pas.",
+    "compare": "Avant et maintenant",
+    "hint": "Maintenez une photo appuyée pour la supprimer.",
+    "deleteTitle": "Supprimer cette photo ?",
+    "takePhoto": "Prendre une photo",
+    "choosePhoto": "Choisir une photo",
+    "note": "Note (facultatif)",
+    "save": "Enregistrer la photo",
+    "private": "Vous seul voyez ces photos.",
+    "photoFail": "Impossible d’envoyer la photo. Réessayez."
+  },
+  "upsell": {
+    "streakTitle": "🔥 {{days}} d’affilée !",
+    "progressTitle": "🎯 {{pct}} % de ton objectif atteint !",
+    "body": "Passe à Premium : jusqu’à {{n}} estimations par photo par jour, des bilans rédigés pour toi et plus encore.",
+    "cta": "Voir Premium"
+  },
+  "offline": {
+    "pending_one": "{{count}} repas sera synchronisé dès que vous serez en ligne",
+    "pending_other": "{{count}} repas seront synchronisés dès que vous serez en ligne"
   }
 }

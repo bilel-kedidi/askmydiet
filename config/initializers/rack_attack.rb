@@ -7,6 +7,7 @@ class Rack::Attack
     signup: [ Integer(ENV.fetch("THROTTLE_SIGNUP_PER_HOUR", 10)), 1.hour ],
     login_ip: [ Integer(ENV.fetch("THROTTLE_LOGIN_PER_5_MIN", 20)), 5.minutes ],
     login_email: [ 8, 5.minutes ],
+    export: [ 5, 1.hour ], # builds the whole data export
     mail: [ 5, 1.hour ], # password reset and email confirmation, both send email
     preview: [ Integer(ENV.fetch("THROTTLE_PREVIEW_PER_5_MIN", 120)), 5.minutes ] # public goal preview, used before sign-up
   }.freeze
@@ -53,6 +54,10 @@ class Rack::Attack
 
   throttle("mail/email", limit: LIMITS[:mail][0], period: LIMITS[:mail][1]) do |req|
     email_of(req) if req.post? && MAIL_PATHS.include?(req.path)
+  end
+
+  throttle("export/ip", limit: LIMITS[:export][0], period: LIMITS[:export][1]) do |req|
+    client_ip(req) if req.get? && req.path == "/api/v1/account/export"
   end
 
   self.throttled_responder = lambda do |request|

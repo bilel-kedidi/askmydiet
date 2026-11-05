@@ -1,6 +1,9 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Switch } from "react-native";
+import { Alert, Share, Switch } from "react-native";
+
+import { api } from "@/api/client";
 
 import { useCoachLink, useDeleteCoachHistory, useLeaveCoach, useProfile, useSubscription, useUpdateAccount } from "@/api/hooks";
 import { coachMeter, estimateMeter, leftToday } from "@/lib/plan";
@@ -22,6 +25,19 @@ export default function Settings() {
   const { data: p } = useProfile();
   const coachLink = useCoachLink().data;
   const leaveCoach = useLeaveCoach();
+
+  const [exporting, setExporting] = useState(false);
+  const exportData = async () => {
+    setExporting(true);
+    try {
+      const data = await api.get<unknown>("/account/export");
+      await Share.share({ title: "askmydiet-export.json", message: JSON.stringify(data, null, 2) });
+    } catch {
+      Alert.alert(tr("screens.settings.cantExport"), tr("screens.tryAgain"));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const confirmDelete = () =>
     Alert.alert(tr("screens.settings.deleteAccountTitle"), tr("screens.settings.deleteAccountBody"), [
@@ -104,6 +120,8 @@ export default function Settings() {
       <Button title={tr("screens.settings.dailyPlan")} variant="secondary" onPress={() => router.push("/plan")} />
       <LegalLinks />
       <Button title={tr("screens.settings.logOut")} variant="secondary" onPress={() => void logout()} />
+      <Button title={tr("screens.settings.exportData")} variant="secondary" onPress={() => void exportData()} loading={exporting} />
+      <Text variant="caption">{tr("screens.settings.exportHint")}</Text>
       <Button title={tr("screens.settings.deleteAccount")} variant="danger" onPress={confirmDelete} />
     </Screen>
   );

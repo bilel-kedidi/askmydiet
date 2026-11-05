@@ -109,6 +109,30 @@ RSpec.describe "Dashboard and summaries", type: :request do
       expect(json["streak_days"]).to eq(4)
     end
 
+    it "reports the best streak ever and the milestone badge reached" do
+      (1..7).each { |n| create(:meal_log, user: user, eaten_on: today - n) }
+      [ 20, 21, 22 ].each { |n| create(:meal_log, user: user, eaten_on: today - n) }
+
+      get "/api/v1/dashboard", headers: headers
+      expect(json).to include("streak_days" => 7, "best_streak_days" => 7, "streak_milestone" => 7)
+    end
+
+    it "keeps the best streak after the current one is broken" do
+      (10..14).each { |n| create(:meal_log, user: user, eaten_on: today - n) }
+
+      get "/api/v1/dashboard", headers: headers
+      expect(json).to include("streak_days" => 0, "best_streak_days" => 5, "streak_milestone" => nil)
+    end
+
+    it "tells the app when the user is in wellbeing mode" do
+      get "/api/v1/dashboard", headers: headers
+      expect(json["wellbeing_mode"]).to be(false)
+
+      user.enter_coach_safety_mode!
+      get "/api/v1/dashboard", headers: headers
+      expect(json["wellbeing_mode"]).to be(true)
+    end
+
     it "breaks the streak after a missed day" do
       create(:meal_log, user: user, eaten_on: today - 2)
       get "/api/v1/dashboard", headers: headers

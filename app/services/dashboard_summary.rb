@@ -18,6 +18,9 @@ class DashboardSummary
       activity: activity,
       workouts_done: @user.workout_logs.done.where(performed_on: @date).count,
       streak_days: streak,
+      best_streak_days: best_streak,
+      streak_milestone: streak_milestone,
+      wellbeing_mode: @user.coach_safety_mode?,
       weight: {
         latest_kg: latest&.weight_kg&.to_f,
         start_kg: profile&.start_weight_kg&.to_f,
@@ -44,7 +47,31 @@ class DashboardSummary
     count
   end
 
+  STREAK_MILESTONES = [ 7, 14, 30, 60, 100, 200, 365 ].freeze
+
+  # Longest run of consecutive logged days up to the shown date (never lower than the current streak).
+  def best_streak
+    days = logged_days
+    best = run = 0
+    previous = nil
+    days.each do |d|
+      run = previous && d == previous + 1 ? run + 1 : 1
+      best = [ best, run ].max
+      previous = d
+    end
+    [ best, streak ].max
+  end
+
+  # The badge the current streak has reached: the highest milestone at or below it, or nil before the first.
+  def streak_milestone
+    STREAK_MILESTONES.reverse.find { |m| streak >= m }
+  end
+
   private
+
+  def logged_days
+    @user.meal_logs.where(eaten_on: ..@date).distinct.order(:eaten_on).pluck(:eaten_on)
+  end
 
   # Grams eaten today and each macro's share of the calories those grams account for. Meals logged without macros
   # (typed in by hand) are counted separately so the app can say the totals are partial.

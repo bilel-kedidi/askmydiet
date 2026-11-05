@@ -66,7 +66,18 @@
     "aiTag": "YZ",
     "estimateWithAi": "Hiçbiri uymuyor mu? YZ ile tahmin et",
     "backToSearch": "Arama",
-    "resultsCount": "{{n}} sonuç · Open Food Facts"
+    "resultsCount": "{{n}} sonuç · Open Food Facts",
+    "myFoods": "Yiyeceklerim",
+    "quickAdd": "Hızlı ekle",
+    "quickAddName": "Hızlı ekleme",
+    "copyYesterday": "Dünkü {{type}} öğününü kopyala",
+    "saveToMyFoods": "Yiyeceklerime kaydet",
+    "savedToMyFoods": "Yiyeceklerime kaydedildi",
+    "noSavedFoods": "Henüz kayıtlı bir şey yok. Bir öğünü elle ekleyip Yiyeceklerime kaydet’e dokun.",
+    "deleteFood": "{{name}} öğesini sil",
+    "snapTitle": "Öğününün fotoğrafını çek",
+    "snapBody": "Yapay zekâ fotoğraftan kalori ve makroları tahmin eder",
+    "snapLeft": "Bugün {{left}} hakkın kaldı"
   },
   "addWeight": {
     "weight": "Kilo ({{unit}})",

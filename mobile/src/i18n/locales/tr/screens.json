@@ -73,7 +73,9 @@
     "planFor": "{{day}} planı",
     "thatWeek": "O hafta",
     "onTrackDay": "Hedef dahilinde",
-    "overDay": "{{n}} kcal fazla — tek bir gün haftanı belirlemez."
+    "overDay": "{{n}} kcal fazla — tek bir gün haftanı belirlemez.",
+    "bestStreak": "En iyi: {{days}}",
+    "streakBadge": "🔥 Seri rozeti: {{days}}"
   },
   "meals": {
     "logAMeal": "Öğün ekle",
@@ -138,6 +140,33 @@
     "deleteChatTitle": "Koç sohbeti silinsin mi?",
     "deleteChatBody": "Bu işlem koçla olan tüm konuşmanı kalıcı olarak siler.",
     "deleteChatBtn": "Sohbeti sil",
-    "cantDeleteChat": "Sohbet silinemedi"
+    "cantDeleteChat": "Sohbet silinemedi",
+    "exportData": "Verilerimi dışa aktar",
+    "exportHint": "Girdiğin her şeyin, kaydedebileceğin ya da gönderebileceğin bir JSON dosyası olarak kopyası.",
+    "cantExport": "Verilerin dışa aktarılamadı"
+  },
+  "progressPhotos": {
+    "title": "İlerleme fotoğrafları",
+    "add": "Fotoğraf ekle",
+    "empty": "Tartının göstermediği değişimleri görmek için iki haftada bir, aynı ışık ve pozda fotoğraf çek.",
+    "compare": "Önce ve şimdi",
+    "hint": "Silmek için bir fotoğrafa basılı tut.",
+    "deleteTitle": "Bu fotoğraf silinsin mi?",
+    "takePhoto": "Fotoğraf çek",
+    "choosePhoto": "Fotoğraf seç",
+    "note": "Not (isteğe bağlı)",
+    "save": "Fotoğrafı kaydet",
+    "private": "Bu fotoğrafları yalnızca sen görebilirsin.",
+    "photoFail": "Fotoğraf yüklenemedi. Tekrar dene."
+  },
+  "upsell": {
+    "streakTitle": "🔥 Üst üste {{days}}!",
+    "progressTitle": "🎯 Hedefinin %{{pct}}’ine ulaştın!",
+    "body": "Premium ile günde {{n}} fotoğraf tahmini, sana özel yazılmış değerlendirmeler ve daha fazlası.",
+    "cta": "Premium’u gör"
+  },
+  "offline": {
+    "pending_one": "{{count}} öğün, tekrar çevrimiçi olduğunda eşitlenecek",
+    "pending_other": "{{count}} öğün, tekrar çevrimiçi olduğunda eşitlenecek"
   }
 }

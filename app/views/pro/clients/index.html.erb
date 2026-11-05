@@ -24,6 +24,17 @@
   </table>
 <% end %>
 
+<% if @alerts.any? %>
+  <div class="card">
+    <h2 style="margin-top:0">Needs attention</h2>
+    <ul>
+      <% @clients.select { |c| @alerts[c.id] }.each do |c| %>
+        <li><a href="<%= pro_client_path(c) %>"><%= c.name.presence || c.email %></a>: <%= @alerts[c.id].map(&:text).join("; ") %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
 <h2>Your clients</h2>
 <% if @clients.empty? %>
   <p class="muted">No clients yet.</p>

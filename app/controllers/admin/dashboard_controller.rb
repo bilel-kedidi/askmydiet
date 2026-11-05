@@ -7,6 +7,7 @@ module Admin
       @users_premium = User.where(plan: "premium").where("plan_expires_at IS NULL OR plan_expires_at > ?", Time.current).count
       @users_new = User.where(created_at: @days.days.ago..).count
       @meals = MealLog.where(created_at: @days.days.ago..).count
+      @cohorts = CohortReport.new.call
     end
   end
 end

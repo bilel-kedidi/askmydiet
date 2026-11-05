@@ -25,6 +25,8 @@ class User < ApplicationRecord
   has_many :conversations, dependent: :destroy
   has_many :plan_change_proposals, dependent: :destroy
   has_many :recipes, dependent: :destroy
+  has_many :saved_foods, dependent: :destroy
+  has_many :progress_photos, dependent: :destroy
   has_many :coach_usages, dependent: :destroy
   has_many :coach_checkins, dependent: :destroy
   has_many :waist_measurements, dependent: :destroy

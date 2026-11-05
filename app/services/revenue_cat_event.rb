@@ -30,6 +30,7 @@ class RevenueCatEvent
     expires_at = @event[:expiration_at_ms].present? ? Time.zone.at(@event[:expiration_at_ms].to_i / 1000.0) : nil
 
     if GRANTING.include?(type)
+      user.trial_converted_at ||= at if user.trial_ends_at.present? # first purchase after a trial, for the admin cohort report
       user.apply_entitlement!(plan: "premium", expires_at: expires_at)
     elsif KEEPING.include?(type)
       user.apply_entitlement!(plan: "premium", expires_at: expires_at) if expires_at && user.plan == "premium"

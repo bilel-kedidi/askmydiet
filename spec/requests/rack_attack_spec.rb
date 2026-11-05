@@ -27,6 +27,14 @@ RSpec.describe "Rack::Attack throttles", type: :request do
     expect(response).to have_http_status(:too_many_requests)
   end
 
+  it "throttles the data export per IP" do
+    user = create(:user)
+    5.times { get "/api/v1/account/export", headers: auth_headers(user), env: { "REMOTE_ADDR" => "10.1.1.1" } }
+    expect(response).to have_http_status(:ok)
+    get "/api/v1/account/export", headers: auth_headers(user), env: { "REMOTE_ADDR" => "10.1.1.1" }
+    expect(response).to have_http_status(:too_many_requests)
+  end
+
   it "throttles signups per IP" do
     10.times { |i| post "/api/v1/auth/signup", params: { user: { email: "n#{i}@example.com", password: "password123" } }, env: { "REMOTE_ADDR" => "10.0.0.5" } }
     post "/api/v1/auth/signup", params: { user: { email: "late@example.com", password: "password123" } }, env: { "REMOTE_ADDR" => "10.0.0.5" }

@@ -41,3 +41,6 @@ en:
       workout: "Workout time"
       weigh_in: "Time to weigh in"
       water: "Time for a glass of water"
+    trial:
+      ending_title: "Your free trial ends soon"
+      ending_body: "Keep your coach, photo estimates and weekly check-ins by subscribing in the app. You can cancel any time."

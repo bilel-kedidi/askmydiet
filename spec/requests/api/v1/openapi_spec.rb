@@ -603,6 +603,9 @@ RSpec.describe "API v1 docs", type: :request do
           date: { type: :string, format: :date },
           calories: { type: :object, properties: { consumed: { type: :integer }, target: { type: :integer, nullable: true }, remaining: { type: :integer, nullable: true } } },
           workouts_done: { type: :integer }, streak_days: { type: :integer, description: "Consecutive days with a meal logged" },
+          best_streak_days: { type: :integer, description: "Longest run of logged days so far" },
+          wellbeing_mode: { type: :boolean, description: "True while the user is in wellbeing mode (no targets, no upsells)" },
+          streak_milestone: { type: :integer, nullable: true, description: "Highest streak badge reached (7, 14, 30, 60, 100, 200, 365), or null" },
           weight: { type: :object, properties: { latest_kg: { type: :number, nullable: true }, start_kg: { type: :number, nullable: true },
                                                  target_kg: { type: :number, nullable: true }, progress_pct: { type: :number, nullable: true } } }
         }

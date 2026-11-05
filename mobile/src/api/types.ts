@@ -57,6 +57,16 @@ export type PlanItem = {
 
 export type PlanEntry = PlanItem & { status: "pending" | "done" | "skipped" };
 
+export type SavedFood = {
+  id: string;
+  name: string;
+  serving: string | null;
+  calories: number;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+};
+
 export type MealLog = {
   id: string;
   plan_item_id: string | null;
@@ -100,6 +110,9 @@ export type Dashboard = {
   activity: { steps: number; active_kcal: number | null } | null;
   workouts_done: number;
   streak_days: number;
+  best_streak_days: number;
+  streak_milestone: number | null;
+  wellbeing_mode: boolean;
   weight: { latest_kg: number | null; start_kg: number | null; target_kg: number | null; goal_type: GoalType | null; progress_pct: number | null };
 };
 
@@ -261,3 +274,5 @@ export type ActivitySuggestion = {
   current_calorie_target: number;
   suggested_calorie_target: number;
 };
+
+export type ProgressPhoto = { id: string; taken_on: string; note: string | null; photo_path: string };

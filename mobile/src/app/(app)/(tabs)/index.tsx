@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
-import { useActivitySuggestion, useAddWater, useCreateWorkout, useDashboard, useDeleteWater, useDismissActivitySuggestion, usePlan, useUpdateProfile, useWaterOn, useWeeklySummary } from "@/api/hooks";
+import { useActivitySuggestion, useSubscription, useAddWater, useCreateWorkout, useDashboard, useDeleteWater, useDismissActivitySuggestion, usePlan, useUpdateProfile, useWaterOn, useWeeklySummary } from "@/api/hooks";
 import { ACTIVITY_OPTIONS } from "@/lib/goal";
 import type { PlanEntry } from "@/api/types";
 import { formatDay, formatLongDay, startOfWeek, toISODate } from "@/lib/dates";
@@ -13,6 +13,8 @@ import { api } from "@/api/client";
 import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
 import { Ring } from "@/ui/Ring";
 import { CalendarButton, WeekStrip } from "@/ui/WeekStrip";
+import { usePendingMeals } from "@/ui/OfflineSync";
+import { UpsellCard } from "@/ui/UpsellCard";
 
 export default function Today() {
   const { t: tr } = useTranslation();
@@ -29,6 +31,8 @@ export default function Today() {
   const dash = useDashboard(date);
   const plan = usePlan(date);
   const week = useWeeklySummary(date);
+  const subscription = useSubscription().data;
+  const pendingMeals = usePendingMeals();
   const logWorkout = useCreateWorkout();
   const waterToday = useWaterOn(date);
   const addWater = useAddWater();
@@ -87,6 +91,7 @@ export default function Today() {
           )}
         </Card>
       ) : null}
+      {pendingMeals > 0 ? <Card><Text muted>{tr("screens.offline.pending", { count: pendingMeals })}</Text></Card> : null}
       <QueryState loading={dash.isPending} error={dash.error} onRetry={dash.refetch} />
 
       {d ? (
@@ -164,10 +169,15 @@ export default function Today() {
           ) : null}
 
           <Row style={{ alignItems: "stretch" }}>
-            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.streak")}</Text><Text variant="heading">{tr("screens.today.streakDays", { count: d.streak_days })}</Text></Card>
+            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.streak")}</Text><Text variant="heading">{tr("screens.today.streakDays", { count: d.streak_days })}</Text>{d.best_streak_days > d.streak_days ? <Text variant="caption">{tr("screens.today.bestStreak", { days: tr("screens.today.streakDays", { count: d.best_streak_days }) })}</Text> : null}</Card>
             <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card>
             <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card>
           </Row>
+
+          {d.streak_milestone ? (
+            <Card><Text variant="heading">{tr("screens.today.streakBadge", { days: tr("screens.today.streakDays", { count: d.streak_milestone }) })}</Text></Card>
+          ) : null}
+          {isToday ? <UpsellCard dashboard={d} subscription={subscription} /> : null}
 
           {d.weight.goal_type === "maintain" ? (
             <Card>

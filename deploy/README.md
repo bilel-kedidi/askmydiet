@@ -134,3 +134,14 @@ Notes
 - nginx sets `X-Forwarded-For` to the real peer address, so the Rack::Attack throttles see each user's own IP.
 - The coach needs outbound HTTPS to `api.anthropic.com`. If you use a local model (`ollama:...`), set `OLLAMA_HOST` to a private machine.
 - Rails also enforces HTTPS (`force_ssl`) and trusts the proxy header, so never expose port 3100 publicly (it is bound to 127.0.0.1).
+
+## Backups and account deletion
+
+The Privacy Policy promises that a deleted account is gone from backups within 30 days. To keep that true:
+
+- `backup.sh` keeps 14 days on the server. Whatever copies them off the server (OVH Object Storage or another machine) must also
+  delete after at most 14 days (a lifecycle rule on the bucket, or the same `find -mtime +14`). Do not keep monthly or yearly archives.
+- After restoring a backup, delete again every account that was deleted since that backup was taken (users can ask you for the list,
+  or compare with the `coach_engagements`/support emails); otherwise a deleted user comes back.
+- Keep the backup folder readable only by the `askmydiet` user, and encrypt the off-server copy.
+

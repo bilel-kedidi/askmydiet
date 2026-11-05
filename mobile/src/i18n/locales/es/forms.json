@@ -66,7 +66,18 @@
     "aiTag": "IA",
     "estimateWithAi": "¿Nada encaja? Estimar con IA",
     "backToSearch": "Búsqueda",
-    "resultsCount": "{{n}} resultados · Open Food Facts"
+    "resultsCount": "{{n}} resultados · Open Food Facts",
+    "myFoods": "Mis alimentos",
+    "quickAdd": "Rápido",
+    "quickAddName": "Añadido rápido",
+    "copyYesterday": "Copiar {{type}} de ayer",
+    "saveToMyFoods": "Guardar en Mis alimentos",
+    "savedToMyFoods": "Guardado en Mis alimentos",
+    "noSavedFoods": "Aún no hay nada guardado. Añade una comida a mano y toca Guardar en Mis alimentos.",
+    "deleteFood": "Eliminar {{name}}",
+    "snapTitle": "Fotografía tu comida",
+    "snapBody": "La IA estima calorías y macros a partir de una foto",
+    "snapLeft": "{{left}} restantes hoy"
   },
   "addWeight": {
     "weight": "Peso ({{unit}})",

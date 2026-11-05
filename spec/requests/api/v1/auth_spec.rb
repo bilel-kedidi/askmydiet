@@ -125,7 +125,51 @@ RSpec.describe "Auth", type: :request do
     end
   end
 
+  describe "GET /api/v1/account/export" do
+    it "returns the user's own data, and nobody else's" do
+      user = create(:user, name: "Sam")
+      create(:meal_log, user: user, name: "Lentil soup")
+      create(:weigh_in, user: user, weight_kg: 80)
+      user.saved_foods.create!(name: "Mum's couscous", calories: 420)
+      Conversation.current_for(user).messages.create!(role: "user", content: "Hello coach")
+      create(:meal_log, user: create(:user), name: "Secret cake")
+
+      get "/api/v1/account/export", headers: auth_headers(user)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers["Cache-Control"]).to include("no-store")
+      expect(json["account"]).to include("email" => user.email, "name" => "Sam")
+      expect(json["meals"].map { |m| m["name"] }).to eq([ "Lentil soup" ])
+      expect(json["weigh_ins"].size).to eq(1)
+      expect(json["saved_foods"].first).to include("name" => "Mum's couscous")
+      expect(json["coach_messages"].map { |m| m["content"] }).to eq([ "Hello coach" ])
+      expect(response.body).not_to include("Secret cake")
+      expect(response.body).not_to include("password")
+    end
+
+    it "requires a signed-in user" do
+      get "/api/v1/account/export"
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe "DELETE /api/v1/account" do
+    it "also deletes saved foods and progress photos with their files" do
+      user = create(:user)
+      user.saved_foods.create!(name: "Soup", calories: 100)
+      photo = user.progress_photos.new(taken_on: user.today)
+      photo.photo.attach(io: StringIO.new(ImageHelpers::PNG), filename: "p.png", content_type: "image/png")
+      photo.save!
+
+      perform_enqueued_jobs do
+        delete "/api/v1/account", headers: auth_headers(user)
+      end
+
+      expect(SavedFood.where(user_id: user.id)).to be_empty
+      expect(ProgressPhoto.where(user_id: user.id)).to be_empty
+      expect(ActiveStorage::Blob.count).to eq(0)
+    end
+
     it "deletes the user and all their data" do
       user = create(:user)
       create(:meal_log, user: user)

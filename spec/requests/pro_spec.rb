@@ -40,6 +40,16 @@ RSpec.describe "Nutritionist area", type: :request do
       expect(response.body).not_to include("Not Mine")
     end
 
+    it "puts clients that need attention at the top" do
+      client.coach_link.update!(created_at: 10.days.ago)
+      create(:meal_log, user: stranger_client = create(:user, name: "Quiet Quentin"), eaten_on: Date.current - 6)
+      CoachLink.create!(user: stranger_client, nutritionist: nutritionist, created_at: 10.days.ago)
+
+      get "/pro"
+      expect(response.body).to include("Needs attention").and include("Quiet Quentin")
+      expect(response.body.scan("Needs attention").size).to eq(1)
+    end
+
     it "creates an invitation and shows its QR code" do
       expect { post "/pro/invites", params: { label: "Sam" } }.to change(CoachInvite, :count).by(1)
       follow_redirect!

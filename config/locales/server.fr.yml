@@ -41,3 +41,6 @@ fr:
       workout: "C'est l'heure de ta séance"
       weigh_in: "C'est l'heure de te peser"
       water: "C'est l'heure d'un verre d'eau"
+    trial:
+      ending_title: "Ton essai gratuit se termine bientôt"
+      ending_body: "Garde ton coach, les estimations par photo et les bilans hebdomadaires en t'abonnant dans l'app. Résiliable à tout moment."

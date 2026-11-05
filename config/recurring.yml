@@ -21,6 +21,10 @@ production:
     class: CoachCheckinsJob
     queue: default
     schedule: every 15 minutes
+  trial_ending:
+    class: TrialEndingJob
+    queue: default
+    schedule: every hour at minute 20
   purge_unattached_blobs:
     class: PurgeUnattachedBlobsJob
     queue: default

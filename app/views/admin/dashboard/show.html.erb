@@ -14,6 +14,20 @@
   <div class="card stat"><b><%= @meals %></b><span class="muted">meals logged in period</span></div>
 </div>
 
+<h2>Signup cohorts</h2>
+<% pct = ->(n, of) { of.zero? ? "–" : "#{(n * 100.0 / of).round}%" } %>
+<table>
+  <tr><th>Week of</th><th>Signups</th><th>Logged a meal</th><th>Back in week 2</th><th>Back in week 5</th><th>Trials</th><th>Bought after trial</th><th>Paying now</th></tr>
+  <% @cohorts.each do |c| %>
+    <tr>
+      <td><%= c[:week] %></td><td><%= c[:signups] %></td><td><%= pct.(c[:activated], c[:signups]) %></td>
+      <td><%= pct.(c[:d7_retained], c[:d7_eligible]) %></td><td><%= pct.(c[:d30_retained], c[:d30_eligible]) %></td>
+      <td><%= c[:trials] %></td><td><%= pct.(c[:converted], c[:trials]) %></td><td><%= c[:paying] %></td>
+    </tr>
+  <% end %>
+</table>
+<p class="muted">Back in week 2 / 5: logged a meal 7–13 / 30–36 days after signing up (only users old enough). Purchases after a trial are tracked from <%= Date.new(2026, 11, 5) %>; earlier ones show as not converted.</p>
+
 <h2>Coach (AI) cost, last <%= @days %> days</h2>
 <% if @report[:plans].empty? %>
   <div class="card muted">No coach usage recorded in this period.</div>

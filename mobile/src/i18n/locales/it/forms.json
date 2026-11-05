@@ -66,7 +66,18 @@
     "aiTag": "IA",
     "estimateWithAi": "Niente va bene? Stima con l'IA",
     "backToSearch": "Ricerca",
-    "resultsCount": "{{n}} risultati · Open Food Facts"
+    "resultsCount": "{{n}} risultati · Open Food Facts",
+    "myFoods": "I miei alimenti",
+    "quickAdd": "Rapido",
+    "quickAddName": "Aggiunta rapida",
+    "copyYesterday": "Copia {{type}} di ieri",
+    "saveToMyFoods": "Salva in I miei alimenti",
+    "savedToMyFoods": "Salvato in I miei alimenti",
+    "noSavedFoods": "Ancora niente di salvato. Aggiungi un pasto a mano e tocca Salva in I miei alimenti.",
+    "deleteFood": "Elimina {{name}}",
+    "snapTitle": "Fotografa il pasto",
+    "snapBody": "L’IA stima calorie e macro da una foto",
+    "snapLeft": "{{left}} rimaste oggi"
   },
   "addWeight": {
     "weight": "Peso ({{unit}})",

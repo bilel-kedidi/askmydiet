@@ -41,3 +41,6 @@ tr:
       workout: "Antrenman zamanı"
       weigh_in: "Tartılma zamanı"
       water: "Bir bardak su zamanı"
+    trial:
+      ending_title: "Ücretsiz deneme süren yakında bitiyor"
+      ending_body: "Uygulamadan abone olarak koçunu, fotoğraftan tahminleri ve haftalık değerlendirmeleri korumaya devam et. İstediğin zaman iptal edebilirsin."

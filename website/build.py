@@ -6,7 +6,7 @@ import sys, pathlib, html
 
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://askmydiet.com"
-UPDATED = {"en": "Last updated: 2 November 2026", "fr": "Dernière mise à jour : 2 novembre 2026"}
+UPDATED = {"en": "Last updated: 5 November 2026", "fr": "Dernière mise à jour : 5 novembre 2026"}
 TODOS = []
 
 
@@ -150,7 +150,8 @@ page("index.html", "Ask My Diet: your AI diet and fitness coach", "Ask My Diet :
 
 # ---------------------------------------------------------------- privacy
 CONTACT = '<a href="mailto:privacy@askmydiet.com">privacy@askmydiet.com</a>'
-CONTROLLER = f"{todo('Legal name of the person or company')}, {todo('postal address')}"
+CONTROLLER_FR = "Kaizen Talent Labs Ltd, société privée à responsabilité limitée par actions immatriculée en Angleterre et au Pays de Galles, siège social : 65 London Wall, Londres EC2M 5TU, Royaume-Uni"
+CONTROLLER = "Kaizen Talent Labs Ltd, a private company limited by shares registered in England and Wales, registered office: 65 London Wall, London EC2M 5TU, United Kingdom"
 
 PRIVACY_EN = f'''
 <div class="notice"><b>Short version.</b> We collect what you enter (meals, weight, goals) to run your plan and coach. We send your messages and photos to an AI provider to write replies and estimates. We do not sell your data, and your health data is never used for advertising. You can delete your chat or your whole account in the app.</div>
@@ -163,11 +164,11 @@ PRIVACY_EN = f'''
 <tr><th>Data</th><th>Why</th></tr>
 <tr><td>Account: email, password (stored hashed), name, language, time zone, units</td><td>Create and secure your account, send password and confirmation emails, show the app in your language</td></tr>
 <tr><td>Profile: sex, birth date, height, weight, goal, activity level, calorie target</td><td>Compute a safe calorie target and plan</td></tr>
-<tr><td>Logs: meals (with calories and macros), meal photos, weigh-ins, waist, workouts, water, reminders</td><td>Show your progress and run the coach</td></tr>
+<tr><td>Logs: meals (with calories and macros), meal photos, foods you save, progress photos, weigh-ins, waist, workouts, water, reminders</td><td>Show your progress and run the coach</td></tr>
 <tr><td>Coach chat messages and the actions the coach takes</td><td>Answer you and log what you tell it</td></tr>
 <tr><td>Health data from Apple Health or Health Connect (steps, workouts, weight) if you connect it</td><td>Show your activity and save weigh-ins; shared with the coach only if you switch that on</td></tr>
 <tr><td>Subscription status (from the App Store or Google Play via RevenueCat)</td><td>Give you the Premium plan</td></tr>
-<tr><td>Device push token, app version, platform</td><td>Send reminders, check the app is supported</td></tr>
+<tr><td>Device push token, app version, platform</td><td>Send reminders and a notice before your free trial ends, check the app is supported</td></tr>
 <tr><td>Crash and error reports (no personal content)</td><td>Fix bugs</td></tr>
 <tr><td>If you link a nutritionist: that link and the data below</td><td>Let them follow you</td></tr>
 </table>
@@ -176,7 +177,7 @@ PRIVACY_EN = f'''
 <h2>3. Who receives it</h2>
 <ul>
 <li><b>AI provider (Anthropic).</b> Your coach messages, the context needed to answer (goal, recent meals, plan) and meal photos or descriptions are sent to Anthropic to write replies and calorie estimates. Your steps and workouts are included only if you turn on "Share activity with the coach". Under the provider's commercial terms this content is not used to train its models.</li>
-<li><b>Hosting and database</b> provider: {todo('hosting provider and country')}.</li>
+<li><b>Hosting and database</b> provider: OVHcloud, France.</li>
 <li><b>Expo</b> (push notifications), <b>RevenueCat</b> (subscriptions), <b>Sentry</b> (crash reports, no personal content), the App Store and Google Play (payments).</li>
 <li><b>Open Food Facts.</b> If you scan a barcode, the phone sends only the barcode number to openfoodfacts.org.</li>
 <li><b>Your nutritionist,</b> only if you link one with their invite: they can see your meals, weight, waist, workouts and activity. Your chat with the coach stays private. You can unlink at any time.</li>
@@ -188,13 +189,13 @@ PRIVACY_EN = f'''
 <p>Some providers (for example the AI provider) are in the United States. Where required, transfers rely on the European Commission's standard contractual clauses or an adequacy decision.</p>
 
 <h2>5. How long we keep it</h2>
-<p>Until you delete it. Deleting your account permanently removes your profile, logs, photos, chat and links. You can also delete only your coach chat, any meal, or disconnect Health to delete what was imported from it. Backups are overwritten within {todo('number of days')} days. We may keep minimal records the law requires, such as billing data held by the stores.</p>
+<p>Until you delete it. Deleting your account permanently removes your profile, logs, photos, chat and links. You can also delete only your coach chat, any meal, or disconnect Health to delete what was imported from it. Backups are overwritten within 30 days. We may keep minimal records the law requires, such as billing data held by the stores.</p>
 
 <h2>6. Your rights</h2>
-<p>You can access, correct, delete, restrict or export your data, object to processing, and withdraw consent. Most of this is possible in the app (edit profile, delete meals, delete chat, delete account). For anything else, email {CONTACT}; we answer within one month. You can complain to your data protection authority ({todo('your supervisory authority, e.g. CNIL in France')}).</p>
+<p>You can access, correct, delete, restrict or export your data, object to processing, and withdraw consent. Most of this is possible in the app (edit profile, delete meals, delete chat, export your data as a file, delete account). For anything else, email {CONTACT}; we answer within one month. You can complain to your data protection authority (the Information Commissioner's Office (ICO) in the UK, or your local authority).</p>
 
 <h2>7. Security</h2>
-<p>Data is sent over HTTPS, passwords are hashed, meal photos are private to your account and access is limited. No system is perfectly secure; tell us at {CONTACT} if you find a problem.</p>
+<p>Data is sent over HTTPS, passwords are hashed, meal and progress photos are private to your account and access is limited. No system is perfectly secure; tell us at {CONTACT} if you find a problem.</p>
 
 <h2>8. Age</h2>
 <p>The app is for people aged 18 or over. We do not knowingly collect data from children.</p>
@@ -210,18 +211,18 @@ PRIVACY_FR = f'''
 <div class="notice"><b>En bref.</b> Nous collectons ce que tu saisis (repas, poids, objectifs) pour faire fonctionner ton plan et le coach. Nous envoyons tes messages et photos à un fournisseur d'IA pour rédiger les réponses et les estimations. Nous ne vendons pas tes données, et tes données de santé ne servent jamais à la publicité. Tu peux supprimer ta discussion ou tout ton compte dans l'app.</div>
 
 <h2>1. Qui sommes-nous</h2>
-<p>Ask My Diet (l'« app ») est exploitée par {CONTROLLER} (« nous »). Nous sommes responsable du traitement de tes données personnelles. Contact : {CONTACT}.</p>
+<p>Ask My Diet (l'« app ») est exploitée par {CONTROLLER_FR} (« nous »). Nous sommes responsable du traitement de tes données personnelles. Contact : {CONTACT}.</p>
 
 <h2>2. Ce que nous collectons</h2>
 <table>
 <tr><th>Données</th><th>Pourquoi</th></tr>
 <tr><td>Compte : e-mail, mot de passe (stocké haché), nom, langue, fuseau horaire, unités</td><td>Créer et sécuriser ton compte, envoyer les e-mails de mot de passe et de confirmation, afficher l'app dans ta langue</td></tr>
 <tr><td>Profil : sexe, date de naissance, taille, poids, objectif, niveau d'activité, cible calorique</td><td>Calculer une cible calorique et un plan sûrs</td></tr>
-<tr><td>Suivi : repas (avec calories et macros), photos de repas, pesées, tour de taille, séances, eau, rappels</td><td>Afficher ta progression et faire fonctionner le coach</td></tr>
+<tr><td>Suivi : repas (avec calories et macros), photos de repas, aliments enregistrés, photos de progression, pesées, tour de taille, séances, eau, rappels</td><td>Afficher ta progression et faire fonctionner le coach</td></tr>
 <tr><td>Messages de la discussion avec le coach et actions qu'il effectue</td><td>Te répondre et noter ce que tu lui dis</td></tr>
 <tr><td>Données de santé d'Apple Santé ou Health Connect (pas, séances, poids) si tu les connectes</td><td>Afficher ton activité et enregistrer tes pesées ; partagées avec le coach seulement si tu l'actives</td></tr>
 <tr><td>Statut d'abonnement (de l'App Store ou Google Play via RevenueCat)</td><td>T'accorder l'offre Premium</td></tr>
-<tr><td>Jeton de notification, version de l'app, plateforme</td><td>Envoyer les rappels, vérifier que l'app est prise en charge</td></tr>
+<tr><td>Jeton de notification, version de l'app, plateforme</td><td>Envoyer les rappels et un message avant la fin de l'essai gratuit, vérifier que l'app est prise en charge</td></tr>
 <tr><td>Rapports de plantage et d'erreur (sans contenu personnel)</td><td>Corriger les bugs</td></tr>
 <tr><td>Si tu te lies à un nutritionniste : ce lien et les données ci-dessous</td><td>Lui permettre de te suivre</td></tr>
 </table>
@@ -230,7 +231,7 @@ PRIVACY_FR = f'''
 <h2>3. Qui les reçoit</h2>
 <ul>
 <li><b>Fournisseur d'IA (Anthropic).</b> Tes messages au coach, le contexte nécessaire pour répondre (objectif, repas récents, plan) et les photos ou descriptions de repas lui sont envoyés pour rédiger les réponses et les estimations de calories. Tes pas et séances ne sont inclus que si tu actives « Partager l'activité avec le coach ». Selon les conditions commerciales du fournisseur, ce contenu n'est pas utilisé pour entraîner ses modèles.</li>
-<li><b>Hébergeur et base de données</b> : {todo('hosting provider and country')}.</li>
+<li><b>Hébergeur et base de données</b> : OVHcloud, France.</li>
 <li><b>Expo</b> (notifications), <b>RevenueCat</b> (abonnements), <b>Sentry</b> (rapports de plantage, sans contenu personnel), l'App Store et Google Play (paiements).</li>
 <li><b>Open Food Facts.</b> Si tu scannes un code-barres, le téléphone envoie uniquement le numéro du code-barres à openfoodfacts.org.</li>
 <li><b>Ton nutritionniste,</b> seulement si tu te lies à lui avec son invitation : il voit tes repas, ton poids, ton tour de taille, tes séances et ton activité. Ta discussion avec le coach reste privée. Tu peux te délier à tout moment.</li>
@@ -242,13 +243,13 @@ PRIVACY_FR = f'''
 <p>Certains prestataires (par exemple le fournisseur d'IA) sont aux États-Unis. Lorsque c'est requis, les transferts reposent sur les clauses contractuelles types de la Commission européenne ou une décision d'adéquation.</p>
 
 <h2>5. Durée de conservation</h2>
-<p>Jusqu'à ce que tu les supprimes. Supprimer ton compte efface définitivement ton profil, ton suivi, tes photos, ta discussion et tes liens. Tu peux aussi supprimer seulement ta discussion avec le coach, un repas, ou déconnecter la santé pour supprimer ce qui en a été importé. Les sauvegardes sont écrasées sous {todo('number of days')} jours. Nous pouvons conserver les enregistrements minimaux exigés par la loi, comme les données de facturation détenues par les stores.</p>
+<p>Jusqu'à ce que tu les supprimes. Supprimer ton compte efface définitivement ton profil, ton suivi, tes photos, ta discussion et tes liens. Tu peux aussi supprimer seulement ta discussion avec le coach, un repas, ou déconnecter la santé pour supprimer ce qui en a été importé. Les sauvegardes sont écrasées sous 30 jours. Nous pouvons conserver les enregistrements minimaux exigés par la loi, comme les données de facturation détenues par les stores.</p>
 
 <h2>6. Tes droits</h2>
-<p>Tu peux accéder à tes données, les corriger, les supprimer, les limiter ou les exporter, t'opposer au traitement et retirer ton consentement. La plupart de ces actions sont possibles dans l'app (modifier le profil, supprimer des repas, supprimer la discussion, supprimer le compte). Pour le reste, écris à {CONTACT} ; nous répondons sous un mois. Tu peux saisir ton autorité de protection des données ({todo('your supervisory authority, e.g. CNIL in France')}).</p>
+<p>Tu peux accéder à tes données, les corriger, les supprimer, les limiter ou les exporter, t'opposer au traitement et retirer ton consentement. La plupart de ces actions sont possibles dans l'app (modifier le profil, supprimer des repas, supprimer la discussion, exporter tes données dans un fichier, supprimer le compte). Pour le reste, écris à {CONTACT} ; nous répondons sous un mois. Tu peux saisir ton autorité de protection des données (the Information Commissioner's Office (ICO) in the UK, or your local authority).</p>
 
 <h2>7. Sécurité</h2>
-<p>Les données transitent en HTTPS, les mots de passe sont hachés, les photos de repas sont privées et les accès sont limités. Aucun système n'est parfaitement sûr ; signale-nous tout problème à {CONTACT}.</p>
+<p>Les données transitent en HTTPS, les mots de passe sont hachés, les photos de repas et de progression sont privées et les accès sont limités. Aucun système n'est parfaitement sûr ; signale-nous tout problème à {CONTACT}.</p>
 
 <h2>8. Âge</h2>
 <p>L'app est réservée aux personnes de 18 ans ou plus. Nous ne collectons pas sciemment de données d'enfants.</p>
@@ -299,7 +300,7 @@ TERMS_EN = f'''
 <p>The service is provided "as is". To the extent the law allows, we are not liable for indirect losses, or for decisions you take based on the app's information. Nothing here limits liability that cannot be limited by law, including for death or personal injury caused by negligence, or your rights as a consumer.</p>
 
 <h2>10. Changes and law</h2>
-<p>We may update these terms and will tell you in the app before important changes apply. These terms are governed by the law of {todo('country')}, and the courts of {todo('city / country')} have jurisdiction, without removing the protection of mandatory consumer law in your country.</p>
+<p>We may update these terms and will tell you in the app before important changes apply. These terms are governed by the law of England and Wales, and the courts of England and Wales have jurisdiction, without removing the protection of mandatory consumer law in your country.</p>
 
 <h2>11. Contact</h2>
 <p>{SUP}</p>
@@ -308,7 +309,7 @@ TERMS_FR = f'''
 <div class="notice warn"><b>Pas un avis médical.</b> Ask My Diet donne des informations générales sur la nutrition et le sport. Ce n'est ni un médecin ni un diététicien. Si tu as une maladie, es enceinte, prends un traitement, ou as ou penses avoir un trouble alimentaire, parles-en d'abord à un professionnel. Si tu es en danger, appelle le numéro d'urgence de ton pays.</div>
 
 <h2>1. Accord</h2>
-<p>Ces conditions sont conclues entre toi et {CONTROLLER} (« nous »). En créant un compte ou en utilisant l'app, tu les acceptes ainsi que notre <a href="/privacy/">politique de confidentialité</a>.</p>
+<p>Ces conditions sont conclues entre toi et {CONTROLLER_FR} (« nous »). En créant un compte ou en utilisant l'app, tu les acceptes ainsi que notre <a href="/privacy/">politique de confidentialité</a>.</p>
 
 <h2>2. Qui peut utiliser le service</h2>
 <p>Tu dois avoir 18 ans ou plus. Donne des informations exactes, garde ton mot de passe en sécurité et préviens-nous si tu penses que quelqu'un d'autre a accédé à ton compte.</p>
@@ -337,7 +338,7 @@ TERMS_FR = f'''
 <p>Le service est fourni « tel quel ». Dans la mesure permise par la loi, nous ne sommes pas responsables des pertes indirectes, ni des décisions que tu prends à partir des informations de l'app. Rien ici ne limite une responsabilité qui ne peut pas l'être par la loi, notamment en cas de décès ou de dommage corporel causé par une négligence, ni tes droits de consommateur.</p>
 
 <h2>10. Modifications et droit applicable</h2>
-<p>Nous pouvons mettre à jour ces conditions et te préviendrons dans l'app avant l'application des changements importants. Ces conditions sont régies par le droit de {todo('country')}, et les tribunaux de {todo('city / country')} sont compétents, sans retirer la protection du droit impératif de la consommation de ton pays.</p>
+<p>Nous pouvons mettre à jour ces conditions et te préviendrons dans l'app avant l'application des changements importants. Ces conditions sont régies par le droit anglais (Angleterre et Pays de Galles), et les tribunaux d'Angleterre et du Pays de Galles sont compétents, sans retirer la protection du droit impératif de la consommation de ton pays.</p>
 
 <h2>11. Contact</h2>
 <p>{SUP}</p>
@@ -353,7 +354,7 @@ DEL_EN = f'''
 <h2>What is deleted</h2>
 <p>Immediately and permanently: your profile, meals and photos, weigh-ins, workouts, water, reminders, coach chat, health data imported from Apple Health or Health Connect, and any link to a nutritionist. This cannot be undone.</p>
 <h2>What is not</h2>
-<p>An active subscription is not cancelled by deleting the account: cancel it in the App Store or Google Play subscription settings. The stores keep their own billing records. Backups are overwritten within {todo('number of days')} days.</p>
+<p>An active subscription is not cancelled by deleting the account: cancel it in the App Store or Google Play subscription settings. The stores keep their own billing records. Backups are overwritten within 30 days.</p>
 <h2>Can't open the app?</h2>
 <p>Email {SUP} from the address you signed up with and ask us to delete your account. We reply within one month.</p>
 <p>If you only want to delete the coach conversation, use <b>Settings → Delete coach chat history</b>.</p>
@@ -364,7 +365,7 @@ DEL_FR = f'''
 <h2>Ce qui est supprimé</h2>
 <p>Immédiatement et définitivement : ton profil, tes repas et photos, tes pesées, séances, l'eau, les rappels, la discussion avec le coach, les données de santé importées d'Apple Santé ou Health Connect, et tout lien avec un nutritionniste. C'est irréversible.</p>
 <h2>Ce qui ne l'est pas</h2>
-<p>Un abonnement actif n'est pas résilié par la suppression du compte : résilie-le dans les réglages d'abonnement de l'App Store ou de Google Play. Les stores conservent leurs propres enregistrements de facturation. Les sauvegardes sont écrasées sous {todo('number of days')} jours.</p>
+<p>Un abonnement actif n'est pas résilié par la suppression du compte : résilie-le dans les réglages d'abonnement de l'App Store ou de Google Play. Les stores conservent leurs propres enregistrements de facturation. Les sauvegardes sont écrasées sous 30 jours.</p>
 <h2>Tu ne peux pas ouvrir l'app ?</h2>
 <p>Écris à {SUP} depuis l'adresse avec laquelle tu t'es inscrit et demande la suppression de ton compte. Nous répondons sous un mois.</p>
 <p>Si tu veux seulement supprimer la discussion avec le coach, utilise <b>Réglages → Supprimer l'historique du coach</b>.</p>

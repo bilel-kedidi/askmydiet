@@ -66,7 +66,18 @@
     "aiTag": "KI",
     "estimateWithAi": "Nichts passt? Mit KI schätzen",
     "backToSearch": "Suche",
-    "resultsCount": "{{n}} Ergebnisse · Open Food Facts"
+    "resultsCount": "{{n}} Ergebnisse · Open Food Facts",
+    "myFoods": "Meine Lebensmittel",
+    "quickAdd": "Schnell",
+    "quickAddName": "Schnell hinzugefügt",
+    "copyYesterday": "Gestern kopieren: {{type}}",
+    "saveToMyFoods": "In Meinen Lebensmitteln speichern",
+    "savedToMyFoods": "In Meinen Lebensmitteln gespeichert",
+    "noSavedFoods": "Noch nichts gespeichert. Füge eine Mahlzeit von Hand hinzu und tippe auf In Meinen Lebensmitteln speichern.",
+    "deleteFood": "{{name}} löschen",
+    "snapTitle": "Mahlzeit fotografieren",
+    "snapBody": "KI schätzt Kalorien und Makros anhand eines Fotos",
+    "snapLeft": "Heute noch {{left}}"
   },
   "addWeight": {
     "weight": "Gewicht ({{unit}})",

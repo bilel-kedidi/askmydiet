@@ -4,6 +4,9 @@ Things that need your accounts, a device or a real person, so they can't be done
 Details for each integration are in the README.
 
 ## 1. Legal pages and monitoring
+- [ ] Fill the placeholders in the website text (legal name, address, country, hosting provider, backup retention days, supervisory
+      authority): `python3 website/build.py --check` lists what is left. The Privacy Policy already covers progress photos, saved
+      foods, the trial-ending notice and the in-app data export.
 - [ ] Publish a Privacy Policy and Terms of Use. The app links to `https://askmydiet.com/privacy` and `/terms` by default
       (Settings, sign-up, paywall); set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` in `mobile/eas.json` if they live elsewhere.
       The policy must say the coach and meal estimates send text and photos to an AI provider, and that health data (if connected)
@@ -30,6 +33,10 @@ webhook to `/api/v1/webhooks/revenuecat`). Then:
 - [ ] Meal estimates from photos on a phone camera (not simulator images), plus the barcode scanner on a few packaged foods.
 - [ ] Limits: use up the free coach messages and estimates; the limit card shows the reset time and the Premium button.
 - [ ] Push reminders arrive (needs a development or production build, not Expo Go).
+- [ ] Progress photos: take one with the camera and one from the library, check the before/after view, long-press to delete.
+- [ ] Offline meals: turn on airplane mode, save a meal (Today shows "will sync"), turn it off and check it appears within 30 s.
+- [ ] Trial-ending push: in a production-like build, `TrialEndingJob.perform_now` for a test user whose `trial_ends_at` is under 24 h away; tapping the push opens the paywall.
+- [ ] Settings: "Export my data" opens the share sheet with the JSON; "Delete account" removes the account and signs out.
 
 ## 4. Store submission
 - [ ] Google Play health declaration; Apple HealthKit disclosure and Paid Apps agreement.

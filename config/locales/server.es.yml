@@ -41,3 +41,6 @@ es:
       workout: "Hora de entrenar"
       weigh_in: "Hora de pesarte"
       water: "Hora de un vaso de agua"
+    trial:
+      ending_title: "Tu prueba gratuita termina pronto"
+      ending_body: "Conserva tu coach, las estimaciones por foto y los resúmenes semanales suscribiéndote en la app. Cancela cuando quieras."

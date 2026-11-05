@@ -73,7 +73,9 @@
     "planFor": "Plan für {{day}}",
     "thatWeek": "Diese Woche damals",
     "onTrackDay": "Im Plan",
-    "overDay": "{{n}} kcal drüber — ein Tag bestimmt nicht deine Woche."
+    "overDay": "{{n}} kcal drüber — ein Tag bestimmt nicht deine Woche.",
+    "bestStreak": "Rekord: {{days}}",
+    "streakBadge": "🔥 Serien-Abzeichen: {{days}}"
   },
   "meals": {
     "logAMeal": "Mahlzeit eintragen",
@@ -138,6 +140,33 @@
     "deleteChatTitle": "Coach-Chat löschen?",
     "deleteChatBody": "Deine gesamte Unterhaltung mit dem Coach wird dauerhaft gelöscht.",
     "deleteChatBtn": "Chat löschen",
-    "cantDeleteChat": "Chat konnte nicht gelöscht werden"
+    "cantDeleteChat": "Chat konnte nicht gelöscht werden",
+    "exportData": "Meine Daten exportieren",
+    "exportHint": "Eine Kopie von allem, was du eingegeben hast, als JSON-Datei zum Speichern oder Senden.",
+    "cantExport": "Daten konnten nicht exportiert werden"
+  },
+  "progressPhotos": {
+    "title": "Fortschrittsfotos",
+    "add": "Foto hinzufügen",
+    "empty": "Mach alle paar Wochen ein Foto bei gleichem Licht und gleicher Pose, um Veränderungen zu sehen, die die Waage nicht zeigt.",
+    "compare": "Damals und heute",
+    "hint": "Halte ein Foto gedrückt, um es zu löschen.",
+    "deleteTitle": "Dieses Foto löschen?",
+    "takePhoto": "Foto aufnehmen",
+    "choosePhoto": "Foto auswählen",
+    "note": "Notiz (optional)",
+    "save": "Foto speichern",
+    "private": "Nur du siehst diese Fotos.",
+    "photoFail": "Das Foto konnte nicht hochgeladen werden. Versuche es erneut."
+  },
+  "upsell": {
+    "streakTitle": "🔥 {{days}} in Folge!",
+    "progressTitle": "🎯 {{pct}} % deines Ziels geschafft!",
+    "body": "Mit Premium: bis zu {{n}} Foto-Schätzungen pro Tag, persönlich geschriebene Check-ins und mehr.",
+    "cta": "Premium ansehen"
+  },
+  "offline": {
+    "pending_one": "{{count}} Mahlzeit wird synchronisiert, sobald du wieder online bist",
+    "pending_other": "{{count}} Mahlzeiten werden synchronisiert, sobald du wieder online bist"
   }
 }

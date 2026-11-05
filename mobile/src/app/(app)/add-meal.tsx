@@ -8,9 +8,10 @@ import { ActivityIndicator, Image, Pressable, TextInput, View } from "react-nati
 import { estimateMeal } from "@/api/meals";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { keys, useCreateMeal, useMeals, useSubscription } from "@/api/hooks";
+import { keys, useCreateMeal, useCreateSavedFood, useDeleteSavedFood, useMeals, useMealsOn, useSavedFoods, useSubscription } from "@/api/hooks";
 import { ApiError } from "@/api/client";
-import type { MealEstimateResponse, MealType } from "@/api/types";
+import type { MealEstimateResponse, MealType, SavedFood } from "@/api/types";
+import { addDays, toISODate } from "@/lib/dates";
 import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
 import { favoriteMeals, type Favorite } from "@/lib/meals";
 import { pickMealPhoto } from "@/lib/photo";
@@ -20,7 +21,7 @@ import { Button, ButtonRow, Card, ErrorText, Screen, Segmented, Text, TextField,
 import { LimitCard } from "@/ui/LimitCard";
 
 const TYPE_VALUES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
-type Mode = "photo" | "describe" | "search" | "scan" | "manual";
+type Mode = "photo" | "describe" | "search" | "scan" | "manual" | "foods";
 
 function AiTag() {
   const t = useTheme();
@@ -74,6 +75,15 @@ export default function AddMeal() {
   const [found, setFound] = useState<Product[] | null>(null);
   const [searching, setSearching] = useState(false);
   const recent = favoriteMeals(useMeals(30).data?.data ?? [], 4);
+
+  // My foods (saved by the user) and the previous day's meals for one-tap copying.
+  const savedFoods = useSavedFoods().data?.data ?? [];
+  const saveFood = useCreateSavedFood();
+  const deleteFood = useDeleteSavedFood();
+  const [savedNow, setSavedNow] = useState(false);
+  const eatenOn = params.date ?? toISODate();
+  const yesterday = (useMealsOn(addDays(eatenOn, -1)).data?.data ?? []).filter((m) => m.meal_type === mealType);
+  const [copying, setCopying] = useState(false);
 
   const applyGrams = (p: Product, value: string) => {
     setGrams(value);
@@ -133,7 +143,46 @@ export default function AddMeal() {
     setMealType(f.meal_type);
   };
 
+  const useSaved = (f: SavedFood) => {
+    setMode("manual");
+    setName(f.name);
+    setCalories(String(f.calories));
+    setProtein(numStr(f.protein_g));
+    setCarbs(numStr(f.carbs_g));
+    setFat(numStr(f.fat_g));
+  };
+
+  const quickAdd = () => {
+    reset("manual");
+    setName(tr("forms.addMeal.quickAddName"));
+  };
+
+  const copyYesterday = async () => {
+    if (copying) return;
+    setCopying(true);
+    try {
+      for (const m of yesterday) {
+        await create.mutateAsync({
+          meal_type: m.meal_type, name: m.name, calories: m.calories, protein_g: m.protein_g, carbs_g: m.carbs_g, fat_g: m.fat_g,
+          calorie_source: m.calorie_source, ...(params.date ? { eaten_on: params.date } : {}),
+        });
+      }
+      router.back();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  const saveToMyFoods = () =>
+    saveFood.mutate(
+      { name: name.trim(), serving: null, calories: parseNumber(calories) ?? 0, protein_g: parseNumber(protein) ?? null, carbs_g: parseNumber(carbs) ?? null, fat_g: parseNumber(fat) ?? null },
+      { onSuccess: () => setSavedNow(true) },
+    );
+
   const reset = (m: Mode) => {
+    setSavedNow(false);
     setMode(m);
     setFound(null);
     setProduct(null);
@@ -245,20 +294,38 @@ export default function AddMeal() {
           </View>
           {found === null ? (
             <>
+              <Pressable accessibilityRole="button" onPress={() => { reset("photo"); if (!meter?.reached) void pick("camera"); }} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: 14, backgroundColor: t.tint, borderWidth: 1, borderColor: t.selectedBorder }}>
+                <Ionicons name="camera" size={28} color={t.primary as string} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: "700" }}>{tr("forms.addMeal.snapTitle")}{AI}</Text>
+                  <Text variant="caption">{tr("forms.addMeal.snapBody")}</Text>
+                </View>
+                {meter && sub && !sub.premium ? <Text variant="caption">{meter.reached ? tr("forms.limit.estimatesLeft", { left: 0 }) : tr("forms.addMeal.snapLeft", { left: meter.left })}</Text> : null}
+              </Pressable>
               <View style={{ flexDirection: "row", gap: spacing.sm }}>
               <Pressable accessibilityRole="button" onPress={() => reset("scan")} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
                 <Ionicons name="barcode-outline" size={24} color={t.primary as string} />
                 <Text>{tr("forms.addMeal.scan")}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => reset("photo")} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
-                <Ionicons name="camera-outline" size={24} color={t.primary as string} />
-                <Text>{tr("forms.addMeal.photo")}{AI}</Text>
-              </Pressable>
+
               <Pressable accessibilityRole="button" onPress={() => reset("describe")} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
                 <Ionicons name="sparkles-outline" size={24} color={t.primary as string} />
                 <Text>{tr("forms.addMeal.describe")}{AI}</Text>
               </Pressable>
               </View>
+              <View style={{ flexDirection: "row", gap: spacing.sm }}>
+                <Pressable accessibilityRole="button" onPress={() => reset("foods")} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
+                  <Ionicons name="bookmark-outline" size={24} color={t.primary as string} />
+                  <Text>{tr("forms.addMeal.myFoods")}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" onPress={quickAdd} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 12, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
+                  <Ionicons name="flash-outline" size={24} color={t.primary as string} />
+                  <Text>{tr("forms.addMeal.quickAdd")}</Text>
+                </Pressable>
+              </View>
+              {yesterday.length ? (
+                <Button title={tr("forms.addMeal.copyYesterday", { type: tr(`screens.mealType.${mealType}`).toLowerCase() })} variant="secondary" onPress={() => void copyYesterday()} loading={copying} />
+              ) : null}
               {recent.length ? (
                 <View style={{ gap: spacing.xs }}>
                   <Text variant="caption">{tr("forms.addMeal.recent")}</Text>
@@ -300,6 +367,26 @@ export default function AddMeal() {
             </>
           )}
         </>
+      ) : null}
+
+      {mode === "foods" ? (
+        savedFoods.length ? (
+          <Card>
+            {savedFoods.map((f) => (
+              <View key={f.id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                <Pressable accessibilityRole="button" onPress={() => useSaved(f)} style={{ flex: 1, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, paddingVertical: 6 }}>
+                  <Text style={{ flex: 1 }}>{f.name}</Text>
+                  <Text variant="caption">{f.calories} {tr("screens.kcal")}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={tr("forms.addMeal.deleteFood", { name: f.name })} hitSlop={8} onPress={() => deleteFood.mutate(f.id)}>
+                  <Ionicons name="trash-outline" size={18} color={t.muted as string} />
+                </Pressable>
+              </View>
+            ))}
+          </Card>
+        ) : (
+          <Card><Text muted>{tr("forms.addMeal.noSavedFoods")}</Text></Card>
+        )
       ) : null}
 
       {mode === "scan" && !product ? (
@@ -377,6 +464,9 @@ export default function AddMeal() {
           </View>
           {create.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(create.error)}</ErrorText> : null}
           {fe.photo ? <ErrorText>{fe.photo}</ErrorText> : null}
+          {!prefilled && name.trim() && parseNumber(calories) !== undefined ? (
+            savedNow ? <Text variant="caption">{tr("forms.addMeal.savedToMyFoods")}</Text> : <Button title={tr("forms.addMeal.saveToMyFoods")} variant="secondary" onPress={saveToMyFoods} loading={saveFood.isPending} />
+          ) : null}
           <ButtonRow>
             {result ? <Button title={tr("forms.tryAgain")} variant="secondary" onPress={() => { setResult(null); setError(null); }} /> : <View />}
             <Button title={tr("forms.addMeal.saveMeal")} onPress={save} loading={create.isPending} disabled={!name.trim() || parseNumber(calories) === undefined} />

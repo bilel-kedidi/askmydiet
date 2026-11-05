@@ -10,6 +10,7 @@ import { registerForPush } from "@/lib/push";
 import { LocaleSync } from "@/i18n/LocaleSync";
 import { notifications } from "@/lib/notifications";
 import { PurchasesBridge } from "@/purchases/PurchasesBridge";
+import { OfflineSync } from "@/ui/OfflineSync";
 import { Centered, QueryState, useTheme } from "@/ui";
 
 export default function AppLayout() {
@@ -26,12 +27,14 @@ export default function AppLayout() {
     if (complete) registerForPush().catch(() => {});
   }, [complete]);
 
-  // Tapping a coach check-in opens the chat.
+  // Tapping a coach check-in opens the chat; the trial-ending reminder opens the paywall.
   useEffect(() => {
     const Notifications = notifications();
     if (!Notifications) return;
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-      if (response.notification.request.content.data?.type === "coach_checkin") router.push("/coach");
+      const type = response.notification.request.content.data?.type;
+      if (type === "coach_checkin") router.push("/coach");
+      else if (type === "trial_ending") router.push("/paywall");
     });
     return () => sub.remove();
   }, [router]);
@@ -43,6 +46,7 @@ export default function AppLayout() {
   return (
     <>
     <PurchasesBridge />
+    <OfflineSync />
     <LocaleSync />
     <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -51,6 +55,8 @@ export default function AppLayout() {
       <Stack.Screen name="add-workout" options={{ title: "Log workout", presentation: "modal" }} />
       <Stack.Screen name="add-weight" options={{ title: "Log weight", presentation: "modal" }} />
       <Stack.Screen name="add-waist" options={{ title: tr("waist.title"), presentation: "modal" }} />
+      <Stack.Screen name="progress-photos" options={{ title: tr("screens.progressPhotos.title") }} />
+      <Stack.Screen name="add-progress-photo" options={{ title: tr("screens.progressPhotos.add"), presentation: "modal" }} />
       <Stack.Screen name="join" options={{ title: tr("coachLink.title"), presentation: "modal" }} />
       <Stack.Screen name="nutrition" options={{ title: tr("nutrition.title") }} />
       <Stack.Screen name="plan" options={{ title: "Daily plan" }} />

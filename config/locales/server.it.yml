@@ -41,3 +41,6 @@ it:
       workout: "È ora dell'allenamento"
       weigh_in: "È ora di pesarti"
       water: "È ora di un bicchiere d'acqua"
+    trial:
+      ending_title: "La prova gratuita sta per finire"
+      ending_body: "Mantieni il coach, le stime da foto e i check-in settimanali abbonandoti nell'app. Puoi annullare quando vuoi."

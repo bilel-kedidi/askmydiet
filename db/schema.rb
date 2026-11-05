@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_140001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -235,6 +235,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_100001) do
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
+  create_table "progress_photos", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "taken_on", null: false
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "taken_on"], name: "index_progress_photos_on_user_id_and_taken_on"
+    t.index ["user_id"], name: "index_progress_photos_on_user_id"
+  end
+
   create_table "recipes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.uuid "message_id"
@@ -264,6 +274,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_100001) do
     t.datetime "updated_at", null: false
     t.index ["enabled", "local_time"], name: "index_reminders_on_enabled_and_local_time"
     t.index ["user_id"], name: "index_reminders_on_user_id"
+  end
+
+  create_table "saved_foods", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.string "serving"
+    t.integer "calories", null: false
+    t.decimal "protein_g", precision: 6, scale: 1
+    t.decimal "carbs_g", precision: 6, scale: 1
+    t.decimal "fat_g", precision: 6, scale: 1
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_saved_foods_on_user_id_and_name"
+    t.index ["user_id"], name: "index_saved_foods_on_user_id"
   end
 
   create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -307,6 +331,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_100001) do
     t.string "locale", default: "en", null: false
     t.boolean "admin", default: false, null: false
     t.datetime "trial_ends_at"
+    t.datetime "trial_ending_notified_at"
+    t.datetime "trial_converted_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
@@ -387,9 +413,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_100001) do
   add_foreign_key "plan_change_proposals", "users"
   add_foreign_key "plan_items", "users"
   add_foreign_key "profiles", "users"
+  add_foreign_key "progress_photos", "users"
   add_foreign_key "recipes", "messages", on_delete: :nullify
   add_foreign_key "recipes", "users"
   add_foreign_key "reminders", "users"
+  add_foreign_key "saved_foods", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "waist_measurements", "users"
   add_foreign_key "water_logs", "users"

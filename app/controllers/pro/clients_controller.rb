@@ -3,10 +3,11 @@ module Pro
     RANGES = [ 7, 30, 90 ].freeze
 
     def index
-      @clients = current_nutritionist.clients.includes(:profile).order(:name, :email).to_a
+      @clients = current_nutritionist.clients.includes(:profile, :coach_link).order(:name, :email).to_a
       ids = @clients.map(&:id)
       @last_meal = MealLog.where(user_id: ids).group(:user_id).maximum(:eaten_on)
       @latest_weight = WeighIn.where(user_id: ids).select("DISTINCT ON (user_id) user_id, weight_kg").order(:user_id, measured_on: :desc).to_h { |w| [ w.user_id, w.weight_kg ] }
+      @alerts = ClientAlerts.new(@clients).call
       @invites = current_nutritionist.pending_invites.order(:created_at)
     end
 

@@ -49,6 +49,7 @@ export default function Weight() {
     <Screen>
       <Button title={tr("screens.weight.logWeight")} onPress={() => router.push("/add-weight")} />
       <Button title={tr("waist.log")} variant="secondary" onPress={() => router.push("/add-waist")} />
+      <Button title={tr("screens.progressPhotos.title")} variant="secondary" onPress={() => router.push("/progress-photos")} />
       <Card>
         <Text variant="heading">{tr("energy.title")}</Text>
         {verdicts.length === 0 ? <Text muted>{tr("energy.none")}</Text> : null}

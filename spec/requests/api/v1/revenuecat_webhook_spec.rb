@@ -32,6 +32,21 @@ RSpec.describe "POST /api/v1/webhooks/revenuecat", type: :request do
     expect(user.plan_expires_at).to be_within(2.seconds).of(Time.zone.at(expiry_ms / 1000))
   end
 
+  it "records the first purchase after a trial, once" do
+    user.start_trial!
+    send_event("INITIAL_PURCHASE", at: 2.minutes.ago)
+    converted = user.reload.trial_converted_at
+    expect(converted).to be_present
+
+    send_event("RENEWAL", at: 1.minute.ago)
+    expect(user.reload.trial_converted_at).to eq(converted)
+  end
+
+  it "does not mark a purchase without a trial as a conversion" do
+    send_event("INITIAL_PURCHASE")
+    expect(user.reload.trial_converted_at).to be_nil
+  end
+
   it "extends on renewal and keeps access after a cancellation until expiry" do
     send_event("INITIAL_PURCHASE", at: 2.minutes.ago)
     later_ms = expiry_ms + 30.days.in_milliseconds

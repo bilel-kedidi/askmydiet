@@ -73,7 +73,9 @@
     "planFor": "Plan del {{day}}",
     "thatWeek": "Esa semana",
     "onTrackDay": "Dentro del objetivo",
-    "overDay": "{{n}} kcal de más — un día no define tu semana."
+    "overDay": "{{n}} kcal de más — un día no define tu semana.",
+    "bestStreak": "Récord: {{days}}",
+    "streakBadge": "🔥 Insignia de racha: {{days}}"
   },
   "meals": {
     "logAMeal": "Registrar una comida",
@@ -138,6 +140,33 @@
     "deleteChatTitle": "¿Eliminar el chat con el coach?",
     "deleteChatBody": "Esto elimina para siempre toda tu conversación con el coach.",
     "deleteChatBtn": "Eliminar chat",
-    "cantDeleteChat": "No se pudo eliminar el chat"
+    "cantDeleteChat": "No se pudo eliminar el chat",
+    "exportData": "Exportar mis datos",
+    "exportHint": "Una copia de todo lo que has introducido, en un archivo JSON para guardar o enviar.",
+    "cantExport": "No se pudieron exportar tus datos"
+  },
+  "progressPhotos": {
+    "title": "Fotos de progreso",
+    "add": "Añadir una foto",
+    "empty": "Haz una foto cada dos semanas, con la misma luz y pose, para ver cambios que la báscula no muestra.",
+    "compare": "Antes y ahora",
+    "hint": "Mantén pulsada una foto para eliminarla.",
+    "deleteTitle": "¿Eliminar esta foto?",
+    "takePhoto": "Hacer foto",
+    "choosePhoto": "Elegir foto",
+    "note": "Nota (opcional)",
+    "save": "Guardar foto",
+    "private": "Solo tú puedes ver estas fotos.",
+    "photoFail": "No se pudo subir la foto. Inténtalo de nuevo."
+  },
+  "upsell": {
+    "streakTitle": "🔥 ¡{{days}} seguidos!",
+    "progressTitle": "🎯 ¡{{pct}} % de tu objetivo!",
+    "body": "Con Premium: hasta {{n}} estimaciones por foto al día, resúmenes escritos para ti y más.",
+    "cta": "Ver Premium"
+  },
+  "offline": {
+    "pending_one": "{{count}} comida se sincronizará cuando vuelvas a tener conexión",
+    "pending_other": "{{count}} comidas se sincronizarán cuando vuelvas a tener conexión"
   }
 }

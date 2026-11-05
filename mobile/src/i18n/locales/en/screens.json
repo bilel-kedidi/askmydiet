@@ -73,7 +73,9 @@
     "planFor": "Plan for {{day}}",
     "thatWeek": "That week",
     "onTrackDay": "On track",
-    "overDay": "{{n}} kcal over — one day doesn't define your week."
+    "overDay": "{{n}} kcal over — one day doesn't define your week.",
+    "bestStreak": "Best: {{days}}",
+    "streakBadge": "🔥 Streak badge: {{days}}"
   },
   "meals": {
     "logAMeal": "Log a meal",
@@ -138,6 +140,33 @@
     "deleteChatTitle": "Delete coach chat?",
     "deleteChatBody": "This permanently deletes your whole conversation with the coach.",
     "deleteChatBtn": "Delete chat",
-    "cantDeleteChat": "Couldn't delete chat"
+    "cantDeleteChat": "Couldn't delete chat",
+    "exportData": "Export my data",
+    "exportHint": "A copy of everything you entered, as a JSON file you can save or send.",
+    "cantExport": "Couldn’t export your data"
+  },
+  "progressPhotos": {
+    "title": "Progress photos",
+    "add": "Add a photo",
+    "empty": "Take a photo every couple of weeks, in the same light and pose, to see changes the scale can’t show.",
+    "compare": "Then and now",
+    "hint": "Press and hold a photo to delete it.",
+    "deleteTitle": "Delete this photo?",
+    "takePhoto": "Take photo",
+    "choosePhoto": "Choose photo",
+    "note": "Note (optional)",
+    "save": "Save photo",
+    "private": "Only you can see these photos.",
+    "photoFail": "Couldn’t upload the photo. Try again."
+  },
+  "upsell": {
+    "streakTitle": "🔥 {{days}} in a row!",
+    "progressTitle": "🎯 {{pct}}% of the way to your goal!",
+    "body": "Go Premium for up to {{n}} photo estimates a day, check-ins written for you and more.",
+    "cta": "See Premium"
+  },
+  "offline": {
+    "pending_one": "{{count}} meal will sync when you’re back online",
+    "pending_other": "{{count}} meals will sync when you’re back online"
   }
 }

@@ -45,7 +45,9 @@ Rails.application.routes.draw do
       post "auth/email_confirmation", to: "email_confirmations#create"
       patch "auth/email_confirmation", to: "email_confirmations#update"
 
-      resource :account, only: %i[show update destroy]
+      resource :account, only: %i[show update destroy] do
+        get :export
+      end
       resource :profile, only: %i[show update]
       post "profile/calorie_suggestion", to: "calorie_suggestions#create"
       post "profile/goal_preview", to: "goal_previews#create"
@@ -90,6 +92,10 @@ Rails.application.routes.draw do
       post "coach/proposals/:id/accept", to: "coach_proposals#accept"
       post "coach/proposals/:id/reject", to: "coach_proposals#reject"
       resources :recipes, only: %i[index show destroy]
+      resources :saved_foods, only: %i[index create update destroy]
+      resources :progress_photos, only: %i[index create destroy] do
+        get :photo, on: :member
+      end
       delete "devices/:token", to: "devices#destroy"
     end
   end
