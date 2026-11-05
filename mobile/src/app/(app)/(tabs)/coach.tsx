@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, StyleSheet, TextInput, View } from "react-native";
+import { Animated, FlatList, StyleSheet, TextInput, View } from "react-native";
 
 import { pollCoachReply, sendCoachMessage } from "@/api/coach";
 import { ApiError } from "@/api/client";
@@ -24,6 +24,29 @@ function Bubble({ role, children }: { role: "user" | "assistant"; children: Reac
   return (
     <View style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: mine ? t.primary : t.card, borderColor: t.border, borderWidth: mine ? 0 : 1, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14 }}>
       {children}
+    </View>
+  );
+}
+
+// Three dots that pulse in turn while the coach has not written anything yet.
+function TypingDots() {
+  const t = useTheme();
+  const dots = useRef([0, 1, 2].map(() => new Animated.Value(0.3))).current;
+  useEffect(() => {
+    const loops = dots.map((v, i) =>
+      Animated.loop(Animated.sequence([
+        Animated.delay(i * 160),
+        Animated.timing(v, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0.3, duration: 300, useNativeDriver: true }),
+        Animated.delay((2 - i) * 160),
+      ])),
+    );
+    loops.forEach((l) => l.start());
+    return () => loops.forEach((l) => l.stop());
+  }, [dots]);
+  return (
+    <View accessibilityRole="progressbar" style={{ flexDirection: "row", gap: 5, paddingVertical: 6 }}>
+      {dots.map((v, i) => <Animated.View key={i} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.muted, opacity: v }} />)}
     </View>
   );
 }
@@ -131,7 +154,7 @@ export default function Coach() {
                 <>
                   {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
                   {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
-                  <Bubble role="assistant"><Text>{pending.assistant || "…"}</Text></Bubble>
+                  <Bubble role="assistant">{pending.assistant ? <Text>{pending.assistant}</Text> : <TypingDots />}</Bubble>
                 </>
               ) : null}
             </View>

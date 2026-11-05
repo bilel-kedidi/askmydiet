@@ -91,7 +91,7 @@ export default function Today() {
 
       {d ? (
         <>
-          <Pressable accessibilityRole="button" accessibilityHint={tr("nutrition.hint")} onPress={() => router.push("/nutrition")}>
+          <Pressable accessibilityRole="button" accessibilityHint={tr("nutrition.hint")} onPress={() => router.push({ pathname: "/nutrition", params: dayParams })}>
             <Card>
               <Row>
                 <View style={{ flex: 1, gap: spacing.xs }}>

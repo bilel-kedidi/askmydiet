@@ -16,7 +16,7 @@ module Coach
     end
 
     # Streams text deltas to the block; returns the final Response (content blocks can be replayed as-is).
-    def stream(system:, messages:, tools: [], model: DEFAULT_MODEL, max_tokens: 4096, effort: EFFORT, &block)
+    def stream(system:, messages:, tools: [], model: DEFAULT_MODEL, max_tokens: 16_000, effort: EFFORT, &block)
       return ollama.stream(system: system, messages: messages, tools: tools, model: local_name(model), max_tokens: max_tokens, &block) if local?(model)
 
       params = base_params(system, messages, tools, model, max_tokens, effort)

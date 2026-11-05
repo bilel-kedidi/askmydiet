@@ -17,7 +17,8 @@ module Api
           usage: { coach_messages_today: usage[:messages_today], estimates_today: usage[:estimates_today] },
           features: { ai_checkins: limits.ai_checkins },
           ads_enabled: current_user.show_ads?,
-          upgrade_available: !current_user.premium?,
+          trial: current_user.trial?,
+          upgrade_available: !current_user.premium? || current_user.trial?,
           premium_limits: premium_summary
         }
       end

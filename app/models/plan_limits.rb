@@ -3,11 +3,11 @@
 class PlanLimits
   PLANS = %w[free premium].freeze
 
-  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, :ads, :coach_model, :estimate_model, keyword_init: true) do
+  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, :ads,   :coach_model, :estimate_model, :trial, keyword_init: true) do
     def premium? = plan == "premium"
   end
 
-  def self.for(user) = for_plan(user.effective_plan)
+  def self.for(user) = user.trial? ? trial : for_plan(user.effective_plan)
 
   def self.for_plan(plan)
     case plan
@@ -26,6 +26,17 @@ class PlanLimits
                  estimates_per_day: int("FREE_MEAL_ESTIMATES_PER_DAY", 1),
                  daily_cost_micros: int("FREE_DAILY_COST_MICROS", 300_000)) # $0.30
     end
+  end
+
+  # The signup trial: premium features and the full coach model, but small daily caps and the cheap model for photo
+  # analysis, so an abusive or unconverted trial stays cheap (about $0.30 a day at most).
+  def self.trial
+    Limits.new(plan: "premium", trial: true, ai_checkins: true, ads: false,
+               coach_model: ENV.fetch("COACH_MODEL", "claude-sonnet-5-5"),
+               estimate_model: ENV.fetch("TRIAL_MEAL_ESTIMATE_MODEL", "claude-haiku-5-5"),
+               coach_messages_per_day: int("TRIAL_COACH_MESSAGES_PER_DAY", 10),
+               estimates_per_day: int("TRIAL_MEAL_ESTIMATES_PER_DAY", 5),
+               daily_cost_micros: int("TRIAL_DAILY_COST_MICROS", 300_000))
   end
 
   def self.int(name, default) = Integer(ENV.fetch(name, default))

@@ -84,9 +84,17 @@ class User < ApplicationRecord
     end
   end
 
+  # The signup free trial: premium for TrialClaim::DURATION, with the tighter TRIAL limits in PlanLimits. Any real
+  # entitlement (purchase, sponsorship by a nutritionist) replaces it.
+  def start_trial!
+    update!(plan: "premium", plan_expires_at: TrialClaim::DURATION.from_now, trial_ends_at: TrialClaim::DURATION.from_now)
+  end
+
+  def trial? = trial_ends_at&.future? && !sponsored? && premium? || false
+
   # The one place a plan changes. Called by the (future) subscription webhook or by `rake plan:set`; never by user input.
   def apply_entitlement!(plan:, expires_at: nil)
-    update!(plan: plan, plan_expires_at: plan == "premium" ? expires_at : nil)
+    update!(plan: plan, plan_expires_at: plan == "premium" ? expires_at : nil, trial_ends_at: nil)
   end
 
   def coach_safety_mode?

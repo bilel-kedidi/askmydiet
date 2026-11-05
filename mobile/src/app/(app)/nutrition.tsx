@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 
 import { useDashboard, useMealsOn } from "@/api/hooks";
@@ -10,12 +11,14 @@ import { AuthImage } from "@/ui/AuthImage";
 const ORDER = ["breakfast", "lunch", "dinner", "snack"];
 const grams = (n: number | null | undefined) => (n == null ? "–" : String(Math.round(n * 10) / 10));
 
-// What was eaten today, and how the protein / carbs / fat add up. Opened from the calories card on Today.
+// What was eaten on the chosen day (today by default), and how the protein / carbs / fat add up. Opened from the calories card on Today.
 export default function Nutrition() {
   const { t: tr } = useTranslation();
   const theme = useTheme();
-  const dash = useDashboard();
-  const meals = useMealsOn(toISODate());
+  const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
+  const date = dateParam || toISODate();
+  const dash = useDashboard(dateParam || undefined);
+  const meals = useMealsOn(date);
   const d = dash.data;
   const m = d?.macros;
   const colors = { protein: theme.primary, carbs: theme.warn, fat: "#3B82F6" }; // not red: fat is not "bad"

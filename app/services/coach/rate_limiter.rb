@@ -57,7 +57,7 @@ module Coach
 
     private
 
-    def upgradable? = !limits.premium?
+    def upgradable? = !limits.premium? || limits.trial == true
     def estimate_usage = CoachUsage.where(user: @user, purpose: "meal_estimate")
 
     def zone = ActiveSupport::TimeZone[@user.time_zone] || ActiveSupport::TimeZone["UTC"]

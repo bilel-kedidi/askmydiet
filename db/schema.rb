@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_03_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_04_110001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -262,6 +262,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_100001) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "trial_claims", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "device_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["device_digest"], name: "index_trial_claims_on_device_digest", unique: true
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.citext "email", null: false
     t.string "password_digest", null: false
@@ -283,6 +290,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_100001) do
     t.datetime "plan_event_at"
     t.string "locale", default: "en", null: false
     t.boolean "admin", default: false, null: false
+    t.datetime "trial_ends_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 

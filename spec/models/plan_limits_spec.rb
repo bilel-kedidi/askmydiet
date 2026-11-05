@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe PlanLimits do
+  include ActiveSupport::Testing::TimeHelpers
+
   it "gives free plans small limits and premium plans larger ones" do
     free = described_class.for_plan("free")
     premium = described_class.for_plan("premium")
@@ -19,6 +21,25 @@ RSpec.describe PlanLimits do
     allow(ENV).to receive(:fetch).with("COACH_MODEL", anything).and_return("claude-fable-5-1")
     expect(described_class.for_plan("free").coach_model).to eq("claude-sonnet-5-5")
     expect(described_class.for_plan("premium").coach_model).to eq("claude-fable-5-1")
+  end
+
+  it "gives trial users premium features with small caps and a cheap photo model" do
+    user = create(:user).tap(&:start_trial!)
+
+    expect(described_class.for(user)).to have_attributes(trial: true, ads: false, coach_messages_per_day: 10, estimates_per_day: 5,
+                                                         daily_cost_micros: 300_000, estimate_model: "claude-haiku-5-5", coach_model: "claude-sonnet-5-5")
+  end
+
+  it "ends the trial limits when the trial lapses or a real plan is applied" do
+    user = create(:user).tap(&:start_trial!)
+    expect(described_class.for(user).trial).to be(true)
+
+    user.apply_entitlement!(plan: "premium", expires_at: 1.month.from_now)
+    expect(described_class.for(user).trial).to be_falsey
+    expect(described_class.for(user).coach_messages_per_day).to eq(50)
+
+    lapsed = create(:user).tap(&:start_trial!)
+    travel_to(4.days.from_now) { expect(described_class.for(lapsed).plan).to eq("free") }
   end
 
   it "treats unknown plans as free" do

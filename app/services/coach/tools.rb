@@ -7,19 +7,19 @@ module Coach
     DEFINITIONS = [
       {
         name: "log_meal",
-        description: "Log a meal or snack the user says they ate. Only use for food the user actually reported.",
+        description: "Log a meal or snack the user says they ate. Only use for food the user actually reported. Always estimate protein, carbs and fat in grams too: the dashboard shows them.",
         input_schema: {
           type: "object",
           properties: {
             name: { type: "string", description: "What was eaten" },
             calories: { type: "integer", description: "kcal; estimate if unknown" },
-            protein_g: { type: "number", description: "grams of protein (optional estimate)" },
-            carbs_g: { type: "number", description: "grams of carbohydrates (optional estimate)" },
-            fat_g: { type: "number", description: "grams of fat (optional estimate)" },
+            protein_g: { type: "number", description: "grams of protein (estimate if unknown)" },
+            carbs_g: { type: "number", description: "grams of carbohydrates (estimate if unknown)" },
+            fat_g: { type: "number", description: "grams of fat (estimate if unknown)" },
             meal_type: { type: "string", enum: MealLog::MEAL_TYPES },
             date: DATE
           },
-          required: %w[name calories meal_type]
+          required: %w[name calories protein_g carbs_g fat_g meal_type]
         }
       },
       {

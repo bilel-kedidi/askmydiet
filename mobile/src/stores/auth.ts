@@ -5,6 +5,7 @@ import { queryClient } from "@/api/queryClient";
 import type { AuthResponse, UnitSystem, User } from "@/api/types";
 import { deviceLanguage } from "@/i18n";
 import { deviceTimeZone } from "@/lib/dates";
+import { deviceId } from "@/lib/deviceId";
 import { tokenStorage } from "@/lib/tokenStorage";
 import { setMonitoringUser } from "@/lib/monitoring";
 
@@ -68,7 +69,7 @@ export const useAuth = create<AuthState>((set) => {
     },
 
     async signup({ email, password, name, unitSystem, beforeStart }) {
-      const body = { user: { email, password, name: name || undefined, time_zone: deviceTimeZone(), locale: deviceLanguage(), unit_system: unitSystem } };
+      const body = { device_id: await deviceId(), user: { email, password, name: name || undefined, time_zone: deviceTimeZone(), locale: deviceLanguage(), unit_system: unitSystem } };
       await startSession(await api.post<AuthResponse>("/auth/signup", body, false), beforeStart);
     },
 
