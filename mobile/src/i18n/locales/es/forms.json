@@ -65,6 +65,7 @@
     "strength": "Fuerza",
     "cycling": "Ciclismo",
     "yoga": "Yoga",
+    "openGym": "Gimnasio libre",
     "workout": "Entreno",
     "duration": "Duración (min)",
     "save": "Guardar entreno"
@@ -75,7 +76,13 @@
     "meal": "Comida",
     "workout": "Entreno",
     "paused": "en pausa",
-    "min": "{{n}} min"
+    "min": "{{n}} min",
+    "emptyDay": "Un día libre",
+    "emptyDayBody": "No hay nada planificado para este día. Añade un elemento para empezar.",
+    "emptyTitle": "Crea tu semana",
+    "emptyBody": "Empieza con una sugerencia. Podrás cambiar la hora y los días después.",
+    "planned": "Planificado: {{n}}",
+    "kcalPlanned": "~{{n}} kcal"
   },
   "planItem": {
     "deleteTitle": "¿Eliminar el elemento del plan?",

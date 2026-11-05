@@ -65,6 +65,7 @@
     "strength": "Musculation",
     "cycling": "Vélo",
     "yoga": "Yoga",
+    "openGym": "Salle en accès libre",
     "workout": "Séance",
     "duration": "Durée (min)",
     "save": "Enregistrer la séance"
@@ -75,7 +76,13 @@
     "meal": "Repas",
     "workout": "Séance",
     "paused": "en pause",
-    "min": "{{n}} min"
+    "min": "{{n}} min",
+    "emptyDay": "Journée libre",
+    "emptyDayBody": "Rien n'est prévu ce jour-là. Ajoute un élément pour commencer.",
+    "emptyTitle": "Construis ta semaine",
+    "emptyBody": "Pars d'une suggestion. Tu pourras changer l'heure et les jours ensuite.",
+    "planned": "Prévu : {{n}}",
+    "kcalPlanned": "~{{n}} kcal"
   },
   "planItem": {
     "deleteTitle": "Supprimer l'élément du plan ?",

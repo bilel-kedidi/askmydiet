@@ -65,6 +65,7 @@
     "strength": "Krafttraining",
     "cycling": "Radfahren",
     "yoga": "Yoga",
+    "openGym": "Offenes Training",
     "workout": "Training",
     "duration": "Dauer (Min.)",
     "save": "Training speichern"
@@ -75,7 +76,13 @@
     "meal": "Mahlzeit",
     "workout": "Training",
     "paused": "pausiert",
-    "min": "{{n}} Min."
+    "min": "{{n}} Min.",
+    "emptyDay": "Ein freier Tag",
+    "emptyDayBody": "Für diesen Tag ist nichts geplant. Füge einen Eintrag hinzu.",
+    "emptyTitle": "Plane deine Woche",
+    "emptyBody": "Starte mit einem Vorschlag. Zeit und Tage kannst du danach ändern.",
+    "planned": "Geplant: {{n}}",
+    "kcalPlanned": "~{{n}} kcal"
   },
   "planItem": {
     "deleteTitle": "Planeintrag löschen?",

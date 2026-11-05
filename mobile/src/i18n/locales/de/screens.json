@@ -100,7 +100,15 @@
     "deleteTitle": "Training löschen?",
     "skipped": "Übersprungen",
     "min": "{{n}} Min.",
-    "done": "Erledigt"
+    "done": "Erledigt",
+    "thisWeek": "Diese Woche",
+    "sessions": "Einheiten",
+    "minutes": "Minuten",
+    "kcalBurned": "kcal verbrannt",
+    "emptyTitle": "Noch keine Workouts",
+    "emptyBody": "Erfasse dein erstes Training, um deine Woche zu sehen.",
+    "logAgain": "Erneut erfassen",
+    "weekOf": "Woche ab {{date}}"
   },
   "settings": {
     "account": "Konto",

@@ -65,6 +65,7 @@
     "strength": "Güç",
     "cycling": "Bisiklet",
     "yoga": "Yoga",
+    "openGym": "Serbest spor salonu",
     "workout": "Antrenman",
     "duration": "Süre (dk)",
     "save": "Antrenmanı kaydet"
@@ -75,7 +76,13 @@
     "meal": "Öğün",
     "workout": "Antrenman",
     "paused": "duraklatıldı",
-    "min": "{{n}} dk"
+    "min": "{{n}} dk",
+    "emptyDay": "Boş bir gün",
+    "emptyDayBody": "Bu gün için planlanmış bir şey yok. Başlamak için bir öğe ekle.",
+    "emptyTitle": "Haftanı oluştur",
+    "emptyBody": "Bir öneriyle başla. Saati ve günleri sonra değiştirebilirsin.",
+    "planned": "Planlanan: {{n}}",
+    "kcalPlanned": "~{{n}} kcal"
   },
   "planItem": {
     "deleteTitle": "Plan öğesi silinsin mi?",

@@ -11,7 +11,7 @@ import { DayPicker } from "@/ui/DayPicker";
 
 export default function PlanItemForm() {
   const { t: tr } = useTranslation();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, kind: presetKind, title: presetTitle, time: presetTime, day: presetDay } = useLocalSearchParams<{ id?: string; kind?: string; title?: string; time?: string; day?: string }>(); // the preset params prefill a new item from the Daily plan shortcuts
   const router = useRouter();
   const items = usePlanItems();
   const create = useCreatePlanItem();
@@ -19,10 +19,10 @@ export default function PlanItemForm() {
   const del = useDeletePlanItem();
   const existing = id ? items.data?.data.find((i) => i.id === id) : undefined;
 
-  const [kind, setKind] = useState<PlanKind>(existing?.kind ?? "meal");
-  const [title, setTitle] = useState(existing?.title ?? "");
-  const [time, setTime] = useState(existing?.time_of_day ?? "");
-  const [days, setDays] = useState<number[]>(existing?.days_of_week ?? [0, 1, 2, 3, 4, 5, 6]);
+  const [kind, setKind] = useState<PlanKind>(existing?.kind ?? (presetKind === "workout" ? "workout" : "meal"));
+  const [title, setTitle] = useState(existing?.title ?? presetTitle ?? "");
+  const [time, setTime] = useState(existing?.time_of_day ?? presetTime ?? "");
+  const [days, setDays] = useState<number[]>(existing?.days_of_week ?? (presetDay != null ? [Number(presetDay)] : [0, 1, 2, 3, 4, 5, 6]));
   const [calories, setCalories] = useState(numStr(existing?.target_calories));
   const [duration, setDuration] = useState(numStr(existing?.target_duration_min));
   const [active, setActive] = useState(existing?.active ?? true);

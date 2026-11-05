@@ -9,12 +9,12 @@ import { Button, ErrorText, Screen, Segmented, TextField } from "@/ui";
 
 export default function AddWorkout() {
   const { t: tr } = useTranslation();
-  const QUICK = ["run", "walk", "strength", "cycling", "yoga"].map((k) => ({ value: tr(`forms.addWorkout.${k}`), label: tr(`forms.addWorkout.${k}`) }));
+  const QUICK = ["run", "walk", "strength", "cycling", "yoga", "openGym"].map((k) => ({ value: tr(`forms.addWorkout.${k}`), label: tr(`forms.addWorkout.${k}`) }));
   const router = useRouter();
-  const { date } = useLocalSearchParams<{ date?: string }>(); // set when logging for another day than today
+  const { date, type: presetType, duration: presetDuration } = useLocalSearchParams<{ date?: string; type?: string; duration?: string }>(); // date is set when logging for another day than today; type/duration prefill from the Workouts shortcuts
   const create = useCreateWorkout();
-  const [type, setType] = useState("");
-  const [duration, setDuration] = useState("");
+  const [type, setType] = useState(presetType ?? "");
+  const [duration, setDuration] = useState(presetDuration ?? "");
   const [status, setStatus] = useState<WorkoutStatus>("done");
   const fe = fieldErrors(create.error);
 

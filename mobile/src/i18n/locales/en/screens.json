@@ -100,7 +100,15 @@
     "deleteTitle": "Delete workout?",
     "skipped": "Skipped",
     "min": "{{n}} min",
-    "done": "Done"
+    "done": "Done",
+    "thisWeek": "This week",
+    "sessions": "sessions",
+    "minutes": "minutes",
+    "kcalBurned": "kcal burned",
+    "emptyTitle": "No workouts yet",
+    "emptyBody": "Log your first session to see your week add up.",
+    "logAgain": "Log again",
+    "weekOf": "Week of {{date}}"
   },
   "settings": {
     "account": "Account",

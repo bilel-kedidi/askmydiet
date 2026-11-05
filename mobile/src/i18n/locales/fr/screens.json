@@ -100,7 +100,15 @@
     "deleteTitle": "Supprimer la séance ?",
     "skipped": "Ignorée",
     "min": "{{n}} min",
-    "done": "Fait"
+    "done": "Fait",
+    "thisWeek": "Cette semaine",
+    "sessions": "séances",
+    "minutes": "minutes",
+    "kcalBurned": "kcal brûlées",
+    "emptyTitle": "Aucun entraînement pour l'instant",
+    "emptyBody": "Enregistre ta première séance pour voir ta semaine se remplir.",
+    "logAgain": "Enregistrer à nouveau",
+    "weekOf": "Semaine du {{date}}"
   },
   "settings": {
     "account": "Compte",

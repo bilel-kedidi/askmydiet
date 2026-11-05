@@ -100,7 +100,15 @@
     "deleteTitle": "¿Eliminar el entreno?",
     "skipped": "Omitido",
     "min": "{{n}} min",
-    "done": "Hecho"
+    "done": "Hecho",
+    "thisWeek": "Esta semana",
+    "sessions": "sesiones",
+    "minutes": "minutos",
+    "kcalBurned": "kcal quemadas",
+    "emptyTitle": "Aún no hay entrenamientos",
+    "emptyBody": "Registra tu primera sesión para ver cómo avanza tu semana.",
+    "logAgain": "Registrar de nuevo",
+    "weekOf": "Semana del {{date}}"
   },
   "settings": {
     "account": "Cuenta",

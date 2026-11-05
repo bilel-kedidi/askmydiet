@@ -65,6 +65,7 @@
     "strength": "Strength",
     "cycling": "Cycling",
     "yoga": "Yoga",
+    "openGym": "Open gym",
     "workout": "Workout",
     "duration": "Duration (min)",
     "save": "Save workout"
@@ -75,7 +76,13 @@
     "meal": "Meal",
     "workout": "Workout",
     "paused": "paused",
-    "min": "{{n}} min"
+    "min": "{{n}} min",
+    "emptyDay": "A free day",
+    "emptyDayBody": "Nothing is planned for this day. Add an item to get started.",
+    "emptyTitle": "Build your week",
+    "emptyBody": "Start from a suggestion. You can change the time and days afterwards.",
+    "planned": "Planned: {{n}}",
+    "kcalPlanned": "~{{n}} kcal"
   },
   "planItem": {
     "deleteTitle": "Delete plan item?",

@@ -100,7 +100,15 @@
     "deleteTitle": "Antrenman silinsin mi?",
     "skipped": "Atlandı",
     "min": "{{n}} dk",
-    "done": "Tamam"
+    "done": "Tamam",
+    "thisWeek": "Bu hafta",
+    "sessions": "antrenman",
+    "minutes": "dakika",
+    "kcalBurned": "kcal yakıldı",
+    "emptyTitle": "Henüz antrenman yok",
+    "emptyBody": "Haftanın nasıl ilerlediğini görmek için ilk antrenmanını kaydet.",
+    "logAgain": "Tekrar kaydet",
+    "weekOf": "{{date}} haftası"
   },
   "settings": {
     "account": "Hesap",
