@@ -6,7 +6,7 @@ import { api } from "@/api/client";
 import { errorMessage } from "@/lib/forms";
 import { Button, ErrorText, Screen, Text, TextField } from "@/ui";
 
-// Opened by the deep link coachdiet://reset-password?token=...
+// Opened by the deep link askmydiet://reset-password?token=...
 export default function ResetPassword() {
   const { t } = useTranslation();
   const { token } = useLocalSearchParams<{ token?: string }>();

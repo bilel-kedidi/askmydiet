@@ -9,7 +9,7 @@ import { errorMessage } from "@/lib/forms";
 import { parseInviteToken } from "@/lib/invite";
 import { Button, ButtonRow, Card, ErrorText, QueryState, Screen, Text } from "@/ui";
 
-/** Scan a nutritionist's QR code (or arrive from it via coachdiet://join?token=...), then agree before anything is shared. */
+/** Scan a nutritionist's QR code (or arrive from it via askmydiet://join?token=...), then agree before anything is shared. */
 export default function Join() {
   const { t: tr } = useTranslation();
   const router = useRouter();

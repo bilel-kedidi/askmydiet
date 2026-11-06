@@ -2,7 +2,7 @@
 
 <div class="card">
   <h2 style="margin-top:0">Invite a client</h2>
-  <p class="muted">Show the QR code to your client: they scan it in the Coach Diet app, agree to share their data with you, and get Premium while linked to you.</p>
+  <p class="muted">Show the QR code to your client: they scan it in the AskMyDiet app, agree to share their data with you, and get Premium while linked to you.</p>
   <%= form_with url: pro_invites_path, method: :post, class: "inline" do |f| %>
     <%= f.text_field :label, placeholder: "Client name (optional)", maxlength: 80 %>
     <%= f.submit "Create QR code", disabled: current_nutritionist.seats_left.zero? || !current_nutritionist.active? %>

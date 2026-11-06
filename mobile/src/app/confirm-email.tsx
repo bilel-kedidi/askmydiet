@@ -9,7 +9,7 @@ import { View } from "react-native";
 
 import { Button, Centered, Text } from "@/ui";
 
-// Opened by the deep link coachdiet://confirm-email?token=... (works signed in or out).
+// Opened by the deep link askmydiet://confirm-email?token=... (works signed in or out).
 export default function ConfirmEmail() {
   const { t } = useTranslation();
   const { token } = useLocalSearchParams<{ token?: string }>();

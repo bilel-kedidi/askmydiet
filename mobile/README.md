@@ -1,4 +1,4 @@
-# Coach Diet — mobile
+# AskMyDiet — mobile
 
 Expo (SDK 58) + Expo Router + TypeScript (strict), TanStack Query for server state, Zustand for auth state,
 Expo SecureStore for the API token.
@@ -23,7 +23,7 @@ and set `EXPO_PUBLIC_API_URL=http://localhost:3100`.
 - `src/stores/auth.ts` — session lifecycle; 401 anywhere signs the user out.
 - `src/ui` — small themed component kit (light/dark).
 
-Password-reset emails link to `coachdiet://reset-password?token=…`, handled by `(auth)/reset-password`.
+Password-reset emails link to `askmydiet://reset-password?token=…`, handled by `(auth)/reset-password`.
 
 ## Coach tab
 

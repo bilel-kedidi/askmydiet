@@ -66,7 +66,7 @@ export function scaleProduct(p: Product, grams: number) {
 export class ProductNotFound extends Error {}
 
 export async function lookupBarcode(code: string, signal?: AbortSignal): Promise<Product> {
-  const res = await fetch(`${ENDPOINT}/${encodeURIComponent(code)}.json?fields=${FIELDS}`, { signal, headers: { Accept: "application/json", "User-Agent": "CoachDiet/1.0 (https://askmydiet.com)" } });
+  const res = await fetch(`${ENDPOINT}/${encodeURIComponent(code)}.json?fields=${FIELDS}`, { signal, headers: { Accept: "application/json", "User-Agent": "AskMyDiet/1.0 (https://askmydiet.com)" } });
   if (res.status === 404) throw new ProductNotFound();
   if (!res.ok) throw new Error(`lookup failed (${res.status})`);
   const product = parseProduct(await res.json());
@@ -79,7 +79,7 @@ const SEARCH = "https://search.openfoodfacts.org/search";
 /** Looks foods up by name. Same open database as the barcode scan, so it costs nothing and needs no AI. */
 export async function searchProducts(query: string, signal?: AbortSignal): Promise<Product[]> {
   const q = new URLSearchParams({ q: query.trim(), page_size: "20", fields: FIELDS });
-  const res = await fetch(`${SEARCH}?${q}`, { signal, headers: { Accept: "application/json", "User-Agent": "CoachDiet/1.0 (https://askmydiet.com)" } });
+  const res = await fetch(`${SEARCH}?${q}`, { signal, headers: { Accept: "application/json", "User-Agent": "AskMyDiet/1.0 (https://askmydiet.com)" } });
   if (!res.ok) throw new Error(`search failed (${res.status})`);
   return parseSearch(await res.json());
 }

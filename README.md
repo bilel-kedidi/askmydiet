@@ -1,4 +1,4 @@
-# Coach Diet API
+# AskMyDiet API
 
 Rails 8 API-only backend (PostgreSQL, UUID keys) for the diet & fitness app.
 
@@ -70,7 +70,7 @@ How it works (`app/services/coach/`):
 - **Onboarding** is five steps (about you, goal, activity, pace, plan). `POST /api/v1/profile/goal_preview` computes the
   suggested target weight (BMI about 22.5, max 15% of body weight for a first goal, never below BMI 18.5) and, per pace,
   the daily calories and target date. It saves nothing; the app saves the chosen plan with `PATCH /profile`.
-- **Email** is confirmed softly: a link (`coachdiet://confirm-email?token=...`) is sent at signup and the app works
+- **Email** is confirmed softly: a link (`askmydiet://confirm-email?token=...`) is sent at signup and the app works
   meanwhile, with a banner on Today.
 - **Meal estimates:** `POST /api/v1/meal_estimates` takes a photo and/or a description and returns an editable estimate
   (`MEAL_ESTIMATE_MODEL`, default `claude-sonnet-5-5`). Photos are validated by content, stored privately

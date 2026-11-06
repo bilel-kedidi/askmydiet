@@ -1,11 +1,14 @@
 require "rails_helper"
 
 RSpec.describe TrialEndingJob do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:now) { Time.utc(2026, 11, 5, 12, 0) }
   let(:notifier) { instance_double(PushNotifier, notify: 1) }
   let(:user) { create(:user, time_zone: "UTC", locale: "fr") }
 
   before do
+    travel_to now # User#trial? reads the real clock
     create(:device, user: user)
     user.update!(plan: "premium", plan_expires_at: now + 10.hours, trial_ends_at: now + 10.hours)
   end

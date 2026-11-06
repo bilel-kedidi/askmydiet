@@ -1,7 +1,7 @@
 ---
 openapi: 3.0.1
 info:
-  title: Coach Diet API
+  title: AskMyDiet API
   version: v1
   description: 'Diet & fitness tracking API. Auth: `Authorization: Bearer <token>`
     from signup/login. Errors always look like `{ error: { code, message, details

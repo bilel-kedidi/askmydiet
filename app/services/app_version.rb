@@ -5,7 +5,7 @@ class AppVersion
   PLATFORMS = %w[ios android].freeze
   STORE_URLS = {
     "ios" => "https://apps.apple.com/app/id0000000000",
-    "android" => "https://play.google.com/store/apps/details?id=com.bilel.coachdiet"
+    "android" => "https://play.google.com/store/apps/details?id=com.askmydiet.app"
   }.freeze
 
   def self.for(platform)

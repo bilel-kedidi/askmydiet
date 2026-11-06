@@ -8,7 +8,7 @@ class CoachInvite < ApplicationRecord
   def pending? = redeemed_at.nil? && expires_at.future?
 
   # What the QR code encodes: the app's own scheme, so a phone camera opens the app straight on the join screen.
-  def link = "coachdiet://join?token=#{token}"
+  def link = "askmydiet://join?token=#{token}"
 
   # The QR code as inline SVG: path data only, built from our own random token.
   def qr_svg = RQRCode::QRCode.new(link).as_svg(module_size: 6, standalone: true, use_path: true, viewbox: true).html_safe

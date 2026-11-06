@@ -6,7 +6,7 @@ RSpec.configure do |config|
   config.openapi_specs = {
     "v1/swagger.yaml" => {
       openapi: "3.0.1",
-      info: { title: "Coach Diet API", version: "v1",
+      info: { title: "AskMyDiet API", version: "v1",
               description: "Diet & fitness tracking API. Auth: `Authorization: Bearer <token>` from signup/login. " \
                            "Errors always look like `{ error: { code, message, details } }`." },
       servers: [ { url: "http://localhost:3000", description: "Local" } ],

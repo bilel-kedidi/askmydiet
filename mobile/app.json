@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Coach Diet",
+    "name": "AskMyDiet",
     "slug": "coach-diet",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -52,15 +52,15 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Coach Diet uses the camera so you can photograph a meal and get a calorie estimate.",
-          "photosPermission": "Coach Diet uses your photos so you can pick a meal picture to estimate its calories.",
+          "cameraPermission": "AskMyDiet uses the camera so you can photograph a meal and get a calorie estimate.",
+          "photosPermission": "AskMyDiet uses your photos so you can pick a meal picture to estimate its calories.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Coach Diet uses the camera to scan the barcode of packaged foods.",
+          "cameraPermission": "AskMyDiet uses the camera to scan the barcode of packaged foods.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -80,8 +80,8 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Coach Diet reads your steps, workouts and weight from Apple Health so you don't have to log them twice. It is never used for advertising.",
-          "NSHealthUpdateUsageDescription": "Coach Diet saves the weights you enter to Apple Health.",
+          "NSHealthShareUsageDescription": "AskMyDiet reads your steps, workouts and weight from Apple Health so you don't have to log them twice. It is never used for advertising.",
+          "NSHealthUpdateUsageDescription": "AskMyDiet saves the weights you enter to Apple Health.",
           "background": false
         }
       ],
@@ -125,7 +125,7 @@
         }
       ]
     ],
-    "scheme": "coachdiet",
+    "scheme": "askmydiet",
     "owner": "bilel.kedidi",
     "extra": {
       "router": {
