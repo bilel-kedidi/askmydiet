@@ -38,7 +38,7 @@ export function UpsellCard({ dashboard, subscription }: { dashboard: Dashboard; 
       <Text variant="heading">{moment.kind === "streak" ? tr("screens.upsell.streakTitle", { days: tr("screens.today.streakDays", { count: moment.days }) }) : tr("screens.upsell.progressTitle", { pct: moment.pct })}</Text>
       <Text muted>{tr("screens.upsell.body", { n: subscription.premium_limits.estimates_per_day })}</Text>
       <ButtonRow>
-        <Button title={tr("screens.upsell.cta")} onPress={() => { dismiss(); router.push("/paywall"); }} />
+        <Button title={tr("screens.upsell.cta")} onPress={() => { dismiss(); router.push("/promo"); }} />
         <Button title={tr("common.notNow")} variant="secondary" onPress={dismiss} />
       </ButtonRow>
     </Card>

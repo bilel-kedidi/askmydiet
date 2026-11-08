@@ -1,0 +1,80 @@
+{
+  "fasting": {
+    "title": "Jeûne",
+    "cardTitle": "Jeûne",
+    "idle": "Pas de jeûne en cours",
+    "start": "Commencer un jeûne",
+    "end": "Terminer le jeûne",
+    "left": "{{time}} restant",
+    "goalReached": "Objectif atteint",
+    "elapsed": "Jeûne depuis {{time}}",
+    "startedAt": "Commencé {{when}}",
+    "endsAt": "Se termine {{when}}",
+    "eaten": "{{eaten}} sur {{target}} kcal aujourd'hui",
+    "pick": "Choisis ton jeûne",
+    "premium": "Premium",
+    "unlock": "Débloquer avec Premium",
+    "endTitle": "Terminer ce jeûne ?",
+    "endBody": "Tu en es à {{hours}} h sur {{goal}} h.",
+    "endConfirm": "Terminer",
+    "keepGoing": "Continuer",
+    "history": "Jeûnes récents",
+    "noHistory": "Tes jeûnes terminés apparaîtront ici.",
+    "completed": "Terminé",
+    "endedEarly": "Arrêté plus tôt",
+    "customTitle": "Durée personnalisée",
+    "customHint": "Heures de jeûne (1 à 72)",
+    "hours": "{{n}} h",
+    "notifTitle": "Jeûne terminé",
+    "notifBody": "Tu as atteint ton objectif de {{goal}} h. C'est l'heure de bien manger.",
+    "desc": {
+      "12_12": "Pour bien débuter",
+      "14_10": "Un rythme facile",
+      "16_8": "Le plus populaire",
+      "18_6": "Un jeûne plus intense",
+      "20_4": "Style guerrier",
+      "omad": "Un seul repas par jour",
+      "custom": "Choisis ta durée"
+    },
+    "tier": {
+      "beginner": "Débutant",
+      "beginnerHint": "pour se lancer",
+      "regular": "Régulier",
+      "regularHint": "le plus populaire",
+      "expert": "Expert",
+      "expertHint": "occasions",
+      "custom": "Personnalisé"
+    },
+    "timeLeft": "Temps restant",
+    "body": "Ton corps maintenant",
+    "stage": {
+      "fed": "État nourri",
+      "sugar": "Baisse du sucre",
+      "fat": "Combustion des graisses",
+      "ketosis": "Cétose",
+      "renewal": "Renouvellement cellulaire"
+    },
+    "stagesNote": "Une chronologie type, variable selon les personnes.",
+    "startPlan": "Commencer {{plan}}",
+    "selected": "Sélectionné",
+    "waterBtn": "{{label}} d'eau",
+    "waterToday": "Eau aujourd'hui : {{amount}}"
+  },
+  "promo": {
+    "tag": "AskMyDiet Premium",
+    "title": "Va plus loin, plus vite",
+    "subtitle": "Des jeûnes plus longs, un coach plus affûté et plus d'estimations de repas par jour.",
+    "b1": "Tous les plans de jeûne et ta durée personnalisée",
+    "b2": "Un coach plus intelligent, bien plus de messages",
+    "b3": "Plus d'estimations de calories par photo ou texte",
+    "b4": "Des rappels rédigés pour toi",
+    "bestValue": "Meilleure offre",
+    "cta": "Continuer",
+    "skip": "Pas maintenant",
+    "note": "Résiliable à tout moment dans les réglages de ton compte du store."
+  },
+  "ring": {
+    "left": "restant",
+    "over": "excès"
+  }
+}

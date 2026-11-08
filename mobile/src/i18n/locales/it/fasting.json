@@ -1,0 +1,80 @@
+{
+  "fasting": {
+    "title": "Digiuno",
+    "cardTitle": "Digiuno",
+    "idle": "Non stai digiunando",
+    "start": "Inizia il digiuno",
+    "end": "Termina il digiuno",
+    "left": "Mancano {{time}}",
+    "goalReached": "Obiettivo raggiunto",
+    "elapsed": "Digiuni da {{time}}",
+    "startedAt": "Iniziato {{when}}",
+    "endsAt": "Finisce {{when}}",
+    "eaten": "{{eaten}} di {{target}} kcal oggi",
+    "pick": "Scegli il tuo digiuno",
+    "premium": "Premium",
+    "unlock": "Sblocca con Premium",
+    "endTitle": "Terminare questo digiuno?",
+    "endBody": "Sei a {{hours}} h su {{goal}} h.",
+    "endConfirm": "Termina",
+    "keepGoing": "Continua",
+    "history": "Digiuni recenti",
+    "noHistory": "I digiuni completati appariranno qui.",
+    "completed": "Completato",
+    "endedEarly": "Interrotto prima",
+    "customTitle": "Durata personalizzata",
+    "customHint": "Ore di digiuno (da 1 a 72)",
+    "hours": "{{n}} h",
+    "notifTitle": "Digiuno completato",
+    "notifBody": "Hai raggiunto l'obiettivo di {{goal}} h. È ora di mangiare bene.",
+    "desc": {
+      "12_12": "Inizio leggero",
+      "14_10": "Ritmo quotidiano facile",
+      "16_8": "Il più popolare",
+      "18_6": "Un digiuno più intenso",
+      "20_4": "Stile guerriero",
+      "omad": "Un pasto al giorno",
+      "custom": "Scegli la tua durata"
+    },
+    "tier": {
+      "beginner": "Principiante",
+      "beginnerHint": "per iniziare",
+      "regular": "Regolare",
+      "regularHint": "il più popolare",
+      "expert": "Esperto",
+      "expertHint": "occasioni",
+      "custom": "Personalizzato"
+    },
+    "timeLeft": "Tempo rimasto",
+    "body": "Il tuo corpo adesso",
+    "stage": {
+      "fed": "Stato post-pasto",
+      "sugar": "Calo degli zuccheri",
+      "fat": "Bruciagrassi",
+      "ketosis": "Chetosi",
+      "renewal": "Rinnovamento cellulare"
+    },
+    "stagesNote": "Una cronologia tipica. Varia da persona a persona.",
+    "startPlan": "Inizia {{plan}}",
+    "selected": "Selezionato",
+    "waterBtn": "{{label}} di acqua",
+    "waterToday": "Acqua oggi: {{amount}}"
+  },
+  "promo": {
+    "tag": "AskMyDiet Premium",
+    "title": "Vai più lontano, più veloce",
+    "subtitle": "Digiuni più lunghi, un coach più preciso e più stime dei pasti ogni giorno.",
+    "b1": "Tutti i piani di digiuno e durata personalizzata",
+    "b2": "Un coach più intelligente con molti più messaggi",
+    "b3": "Più stime delle calorie da foto o testo",
+    "b4": "Promemoria scritti per te",
+    "bestValue": "Offerta migliore",
+    "cta": "Continua",
+    "skip": "Non ora",
+    "note": "Annulla quando vuoi nelle impostazioni dell'account dello store."
+  },
+  "ring": {
+    "left": "restano",
+    "over": "oltre"
+  }
+}

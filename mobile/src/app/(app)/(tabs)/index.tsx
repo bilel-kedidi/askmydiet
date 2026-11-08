@@ -14,6 +14,7 @@ import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen
 import { Ring } from "@/ui/Ring";
 import { CalendarButton, WeekStrip } from "@/ui/WeekStrip";
 import { usePendingMeals } from "@/ui/OfflineSync";
+import { FastingStrip } from "@/ui/FastingCard";
 import { UpsellCard } from "@/ui/UpsellCard";
 
 export default function Today() {
@@ -109,6 +110,7 @@ export default function Today() {
                   <Text variant="caption">{tr("screens.today.consumed")}</Text>
                 </Ring>
               </Row>
+              {isToday ? <FastingStrip /> : null}
             </Card>
           </Pressable>
 
@@ -170,8 +172,8 @@ export default function Today() {
 
           <Row style={{ alignItems: "stretch" }}>
             <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.streak")}</Text><Text variant="heading">{tr("screens.today.streakDays", { count: d.streak_days })}</Text>{d.best_streak_days > d.streak_days ? <Text variant="caption">{tr("screens.today.bestStreak", { days: tr("screens.today.streakDays", { count: d.best_streak_days }) })}</Text> : null}</Card>
-            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card>
-            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card>
+            <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push("/workouts")}><Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card></Pressable>
+            <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push("/weight")}><Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card></Pressable>
           </Row>
 
           {d.streak_milestone ? (
@@ -195,7 +197,7 @@ export default function Today() {
 
       <ButtonRow>
         <Button title={tr("screens.today.logMeal")} onPress={() => (dayParams ? router.push({ pathname: "/add-meal", params: dayParams }) : router.push("/meals"))} />
-        <Button title={tr("screens.today.logWorkout")} variant="secondary" onPress={() => router.push({ pathname: "/add-workout", params: dayParams })} />
+        <Button title={tr("screens.today.logWorkout")} variant="secondary" onPress={() => router.push({ pathname: "/add-workout", params: { ...dayParams, next: "workouts" } })} />
       </ButtonRow>
 
       <Text variant="heading">{isToday ? tr("screens.today.todaysPlan") : tr("screens.today.planFor", { day: formatDay(date, today) })}</Text>

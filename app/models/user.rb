@@ -30,6 +30,7 @@ class User < ApplicationRecord
   has_many :coach_usages, dependent: :destroy
   has_many :coach_checkins, dependent: :destroy
   has_many :waist_measurements, dependent: :destroy
+  has_many :fasts, dependent: :destroy
   has_one :coach_link, dependent: :destroy
   has_one :nutritionist, through: :coach_link
 

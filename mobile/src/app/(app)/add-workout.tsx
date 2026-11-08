@@ -11,7 +11,7 @@ export default function AddWorkout() {
   const { t: tr } = useTranslation();
   const QUICK = ["run", "walk", "strength", "cycling", "yoga", "openGym"].map((k) => ({ value: tr(`forms.addWorkout.${k}`), label: tr(`forms.addWorkout.${k}`) }));
   const router = useRouter();
-  const { date, type: presetType, duration: presetDuration } = useLocalSearchParams<{ date?: string; type?: string; duration?: string }>(); // date is set when logging for another day than today; type/duration prefill from the Workouts shortcuts
+  const { date, type: presetType, duration: presetDuration, next } = useLocalSearchParams<{ date?: string; type?: string; duration?: string; next?: string }>(); // date is set when logging for another day than today; type/duration prefill from the Workouts shortcuts
   const create = useCreateWorkout();
   const [type, setType] = useState(presetType ?? "");
   const [duration, setDuration] = useState(presetDuration ?? "");
@@ -21,7 +21,7 @@ export default function AddWorkout() {
   const submit = () =>
     create.mutate(
       { workout_type: type.trim(), duration_min: parseNumber(duration) ?? null, status, ...(date ? { performed_on: date } : {}) },
-      { onSuccess: () => router.back() },
+      { onSuccess: () => (next === "workouts" ? router.replace("/workouts") : router.back()) }, // from Today, land on the history so the new workout is visible
     );
 
   return (

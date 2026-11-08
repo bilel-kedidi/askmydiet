@@ -1,0 +1,80 @@
+{
+  "fasting": {
+    "title": "Fasten",
+    "cardTitle": "Fasten",
+    "idle": "Gerade nicht am Fasten",
+    "start": "Fasten starten",
+    "end": "Fasten beenden",
+    "left": "Noch {{time}}",
+    "goalReached": "Ziel erreicht",
+    "elapsed": "Seit {{time}} am Fasten",
+    "startedAt": "Gestartet {{when}}",
+    "endsAt": "Endet {{when}}",
+    "eaten": "{{eaten}} von {{target}} kcal heute",
+    "pick": "Wähle dein Fasten",
+    "premium": "Premium",
+    "unlock": "Mit Premium freischalten",
+    "endTitle": "Dieses Fasten beenden?",
+    "endBody": "Du bist bei {{hours}} h von {{goal}} h.",
+    "endConfirm": "Beenden",
+    "keepGoing": "Weitermachen",
+    "history": "Letzte Fastenzeiten",
+    "noHistory": "Beendete Fastenzeiten erscheinen hier.",
+    "completed": "Geschafft",
+    "endedEarly": "Vorzeitig beendet",
+    "customTitle": "Eigene Dauer",
+    "customHint": "Fastenstunden (1 bis 72)",
+    "hours": "{{n}} Std.",
+    "notifTitle": "Fasten geschafft",
+    "notifBody": "Du hast dein Ziel von {{goal}} Std. erreicht. Zeit für eine gute Mahlzeit.",
+    "desc": {
+      "12_12": "Sanfter Einstieg",
+      "14_10": "Leichter Tagesrhythmus",
+      "16_8": "Am beliebtesten",
+      "18_6": "Intensiveres Fasten",
+      "20_4": "Kriegerstil",
+      "omad": "Eine Mahlzeit am Tag",
+      "custom": "Eigene Dauer wählen"
+    },
+    "tier": {
+      "beginner": "Einsteiger",
+      "beginnerHint": "zum Loslegen",
+      "regular": "Regelmäßig",
+      "regularHint": "am beliebtesten",
+      "expert": "Experte",
+      "expertHint": "für besondere Anlässe",
+      "custom": "Eigene"
+    },
+    "timeLeft": "Verbleibende Zeit",
+    "body": "Dein Körper jetzt",
+    "stage": {
+      "fed": "Sattphase",
+      "sugar": "Zucker sinkt",
+      "fat": "Fettverbrennung",
+      "ketosis": "Ketose",
+      "renewal": "Zellerneuerung"
+    },
+    "stagesNote": "Ein typischer Verlauf. Er ist bei jedem anders.",
+    "startPlan": "{{plan}} starten",
+    "selected": "Ausgewählt",
+    "waterBtn": "{{label}} Wasser",
+    "waterToday": "Wasser heute: {{amount}}"
+  },
+  "promo": {
+    "tag": "AskMyDiet Premium",
+    "title": "Komm weiter, schneller",
+    "subtitle": "Längere Fastenpläne, ein klügerer Coach und mehr Mahlzeitenschätzungen pro Tag.",
+    "b1": "Alle Fastenpläne und eigene Dauer",
+    "b2": "Ein klügerer Coach mit viel mehr Nachrichten",
+    "b3": "Mehr Kalorienschätzungen per Foto oder Text",
+    "b4": "Für dich geschriebene Erinnerungen",
+    "bestValue": "Bestes Angebot",
+    "cta": "Weiter",
+    "skip": "Nicht jetzt",
+    "note": "Jederzeit in den Kontoeinstellungen des Stores kündbar."
+  },
+  "ring": {
+    "left": "übrig",
+    "over": "drüber"
+  }
+}

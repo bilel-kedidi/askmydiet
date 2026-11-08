@@ -1,0 +1,80 @@
+{
+  "fasting": {
+    "title": "Ayuno",
+    "cardTitle": "Ayuno",
+    "idle": "Ahora no estás en ayuno",
+    "start": "Empezar ayuno",
+    "end": "Terminar ayuno",
+    "left": "Faltan {{time}}",
+    "goalReached": "Objetivo logrado",
+    "elapsed": "Ayunando desde hace {{time}}",
+    "startedAt": "Empezó {{when}}",
+    "endsAt": "Termina {{when}}",
+    "eaten": "{{eaten}} de {{target}} kcal hoy",
+    "pick": "Elige tu ayuno",
+    "premium": "Premium",
+    "unlock": "Desbloquear con Premium",
+    "endTitle": "¿Terminar este ayuno?",
+    "endBody": "Llevas {{hours}} h de {{goal}} h.",
+    "endConfirm": "Terminar",
+    "keepGoing": "Seguir",
+    "history": "Ayunos recientes",
+    "noHistory": "Tus ayunos terminados aparecerán aquí.",
+    "completed": "Completado",
+    "endedEarly": "Terminado antes",
+    "customTitle": "Duración propia",
+    "customHint": "Horas de ayuno (de 1 a 72)",
+    "hours": "{{n}} h",
+    "notifTitle": "Ayuno completado",
+    "notifBody": "Alcanzaste tu objetivo de {{goal}} h. Hora de comer bien.",
+    "desc": {
+      "12_12": "Inicio suave",
+      "14_10": "Ritmo diario fácil",
+      "16_8": "El más popular",
+      "18_6": "Un ayuno más intenso",
+      "20_4": "Estilo guerrero",
+      "omad": "Una comida al día",
+      "custom": "Elige tu duración"
+    },
+    "tier": {
+      "beginner": "Principiante",
+      "beginnerHint": "para empezar",
+      "regular": "Regular",
+      "regularHint": "el más popular",
+      "expert": "Experto",
+      "expertHint": "ocasiones",
+      "custom": "Personalizado"
+    },
+    "timeLeft": "Tiempo restante",
+    "body": "Tu cuerpo ahora",
+    "stage": {
+      "fed": "Estado alimentado",
+      "sugar": "Baja el azúcar",
+      "fat": "Quema de grasa",
+      "ketosis": "Cetosis",
+      "renewal": "Renovación celular"
+    },
+    "stagesNote": "Una cronología típica. Varía de una persona a otra.",
+    "startPlan": "Empezar {{plan}}",
+    "selected": "Seleccionado",
+    "waterBtn": "{{label}} de agua",
+    "waterToday": "Agua hoy: {{amount}}"
+  },
+  "promo": {
+    "tag": "AskMyDiet Premium",
+    "title": "Llega más lejos, más rápido",
+    "subtitle": "Ayunos más largos, un coach más afinado y más estimaciones de comidas cada día.",
+    "b1": "Todos los planes de ayuno y duración propia",
+    "b2": "Un coach más listo con muchos más mensajes",
+    "b3": "Más estimaciones de calorías por foto o texto",
+    "b4": "Recordatorios escritos para ti",
+    "bestValue": "Mejor oferta",
+    "cta": "Continuar",
+    "skip": "Ahora no",
+    "note": "Cancela cuando quieras en los ajustes de tu cuenta de la tienda."
+  },
+  "ring": {
+    "left": "restan",
+    "over": "exceso"
+  }
+}

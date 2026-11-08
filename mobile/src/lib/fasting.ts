@@ -1,0 +1,82 @@
+import i18n, { t } from "@/i18n";
+import type { Fast } from "@/api/types";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** 3725 -> "1:02:05". Never negative. */
+export function clock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  return `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
+
+export const goalMs = (f: Fast) => new Date(f.goal_at).getTime();
+export const startMs = (f: Fast) => new Date(f.started_at).getTime();
+
+/** Seconds fasted so far and seconds to go, both from the device clock so the countdown ticks without the server. */
+export function progressOf(f: Fast, now: number = Date.now()) {
+  const elapsed = Math.max(0, Math.round((now - startMs(f)) / 1000));
+  const total = f.target_hours * 3600;
+  return { elapsed, remaining: Math.max(0, total - elapsed), fraction: Math.min(1, elapsed / total), reached: elapsed >= total };
+}
+
+/** "Today 18:00" / "Mon 08:00" in the app language. */
+export function whenLabel(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return `${t("common.today")} ${time}`;
+  return `${d.toLocaleDateString(i18n.language, { weekday: "short" })} ${time}`;
+}
+
+/** "16:8" for the preset windows, "30 h" for a custom one. */
+export const protocolLabel = (key: string, hours: number) =>
+  key === "custom" ? t("fasting.hours", { n: hours }) : key === "omad" ? "OMAD" : key.replace("_", ":");
+
+const GOAL_NOTIFICATION = "fast-goal";
+
+/** A local notification for when the fast reaches its goal. Quietly does nothing where notifications aren't available. */
+export async function scheduleGoalReminder(f: Fast): Promise<void> {
+  try {
+    const N = (await import("@/lib/notifications")).notifications();
+    if (!N || goalMs(f) <= Date.now()) return;
+    await N.cancelScheduledNotificationAsync(GOAL_NOTIFICATION);
+    await N.scheduleNotificationAsync({
+      identifier: GOAL_NOTIFICATION,
+      content: { title: t("fasting.notifTitle"), body: t("fasting.notifBody", { goal: f.target_hours }) },
+      trigger: { type: "date", date: new Date(goalMs(f)) } as never,
+    });
+  } catch {
+    // reminders are a nicety
+  }
+}
+
+export async function cancelGoalReminder(): Promise<void> {
+  try {
+    await (await import("@/lib/notifications")).notifications()?.cancelScheduledNotificationAsync(GOAL_NOTIFICATION);
+  } catch {
+    // nothing scheduled
+  }
+}
+
+/** The body's typical stages by hours fasted; the screen lists them and highlights the current one. */
+export const STAGES = [
+  { key: "fed", from: 0, to: 4 },
+  { key: "sugar", from: 4, to: 8 },
+  { key: "fat", from: 8, to: 12 },
+  { key: "ketosis", from: 12, to: 16 },
+  { key: "renewal", from: 16, to: null },
+] as const;
+
+export const stageIndex = (elapsedSeconds: number) => {
+  const h = elapsedSeconds / 3600;
+  return STAGES.findIndex((s) => h >= s.from && (s.to === null || h < s.to));
+};
+
+/** Picker groups and their colours (dark text sits on each). */
+export const TIERS = [
+  { key: "beginner", color: "#7FDDB0", plans: ["12_12", "14_10"] },
+  { key: "regular", color: "#F6DE7A", plans: ["16_8", "18_6"] },
+  { key: "expert", color: "#E8A646", plans: ["20_4", "omad"] },
+  { key: "custom", color: "#8FB4F5", plans: ["custom"] },
+] as const;
+
+export const tierColor = (protocol: string) => TIERS.find((x) => (x.plans as readonly string[]).includes(protocol))?.color ?? TIERS[3].color;

@@ -1,0 +1,80 @@
+{
+  "fasting": {
+    "title": "Oruç",
+    "cardTitle": "Oruç",
+    "idle": "Şu an oruçta değilsin",
+    "start": "Orucu başlat",
+    "end": "Orucu bitir",
+    "left": "{{time}} kaldı",
+    "goalReached": "Hedefe ulaşıldı",
+    "elapsed": "{{time}} süredir oruçtasın",
+    "startedAt": "Başlangıç: {{when}}",
+    "endsAt": "Bitiş: {{when}}",
+    "eaten": "Bugün {{target}} kcal'den {{eaten}} kcal",
+    "pick": "Orucunu seç",
+    "premium": "Premium",
+    "unlock": "Premium ile aç",
+    "endTitle": "Bu oruç bitirilsin mi?",
+    "endBody": "{{goal}} saatin {{hours}} saatindesin.",
+    "endConfirm": "Bitir",
+    "keepGoing": "Devam et",
+    "history": "Son oruçlar",
+    "noHistory": "Biten oruçların burada görünecek.",
+    "completed": "Tamamlandı",
+    "endedEarly": "Erken bitti",
+    "customTitle": "Özel süre",
+    "customHint": "Oruç saati (1 ile 72 arası)",
+    "hours": "{{n}} sa",
+    "notifTitle": "Oruç tamamlandı",
+    "notifBody": "{{goal}} saatlik hedefine ulaştın. İyi bir öğün zamanı.",
+    "desc": {
+      "12_12": "Yumuşak başlangıç",
+      "14_10": "Kolay günlük ritim",
+      "16_8": "En popüler",
+      "18_6": "Daha güçlü oruç",
+      "20_4": "Savaşçı tarzı",
+      "omad": "Günde tek öğün",
+      "custom": "Kendi süreni seç"
+    },
+    "tier": {
+      "beginner": "Başlangıç",
+      "beginnerHint": "başlamak için",
+      "regular": "Düzenli",
+      "regularHint": "en popüler",
+      "expert": "Uzman",
+      "expertHint": "özel durumlar",
+      "custom": "Özel"
+    },
+    "timeLeft": "Kalan süre",
+    "body": "Vücudun şu an",
+    "stage": {
+      "fed": "Tok durum",
+      "sugar": "Şeker düşüyor",
+      "fat": "Yağ yakımı",
+      "ketosis": "Ketoz",
+      "renewal": "Hücre yenilenmesi"
+    },
+    "stagesNote": "Tipik bir zaman çizelgesi. Kişiden kişiye değişir.",
+    "startPlan": "{{plan}} başlat",
+    "selected": "Seçili",
+    "waterBtn": "{{label}} su",
+    "waterToday": "Bugün su: {{amount}}"
+  },
+  "promo": {
+    "tag": "AskMyDiet Premium",
+    "title": "Daha ileri, daha hızlı",
+    "subtitle": "Daha uzun oruç planları, daha keskin bir koç ve her gün daha fazla öğün tahmini.",
+    "b1": "Tüm oruç planları ve özel süre",
+    "b2": "Çok daha fazla mesajlı daha akıllı koç",
+    "b3": "Fotoğraf veya metinle daha çok kalori tahmini",
+    "b4": "Senin için yazılan hatırlatmalar",
+    "bestValue": "En iyi fiyat",
+    "cta": "Devam",
+    "skip": "Şimdi değil",
+    "note": "Mağaza hesap ayarlarından istediğin zaman iptal edebilirsin."
+  },
+  "ring": {
+    "left": "kaldı",
+    "over": "fazla"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "fasting": {
+    "title": "Fasting",
+    "cardTitle": "Fasting",
+    "idle": "Not fasting right now",
+    "start": "Start fasting",
+    "end": "End fast",
+    "left": "{{time}} left",
+    "goalReached": "Goal reached",
+    "elapsed": "Fasting for {{time}}",
+    "startedAt": "Started {{when}}",
+    "endsAt": "Ends {{when}}",
+    "eaten": "{{eaten}} of {{target}} kcal today",
+    "pick": "Choose your fast",
+    "premium": "Premium",
+    "unlock": "Unlock with Premium",
+    "endTitle": "End this fast?",
+    "endBody": "You're at {{hours}} h of {{goal}} h.",
+    "endConfirm": "End fast",
+    "keepGoing": "Keep going",
+    "history": "Recent fasts",
+    "noHistory": "Your finished fasts will show up here.",
+    "completed": "Completed",
+    "endedEarly": "Ended early",
+    "customTitle": "Custom length",
+    "customHint": "Hours of fasting (1 to 72)",
+    "hours": "{{n}} h",
+    "notifTitle": "Fast complete",
+    "notifBody": "You reached your {{goal}} h goal. Time to eat well.",
+    "desc": {
+      "12_12": "Gentle start",
+      "14_10": "Easy daily rhythm",
+      "16_8": "The most popular",
+      "18_6": "A stronger fast",
+      "20_4": "Warrior style",
+      "omad": "One meal a day",
+      "custom": "Pick your own length"
+    },
+    "tier": {
+      "beginner": "Beginner",
+      "beginnerHint": "get started",
+      "regular": "Regular",
+      "regularHint": "most popular",
+      "expert": "Expert",
+      "expertHint": "occasions",
+      "custom": "Custom"
+    },
+    "timeLeft": "Time left",
+    "body": "Your body now",
+    "stage": {
+      "fed": "Fed state",
+      "sugar": "Sugar falling",
+      "fat": "Fat burning",
+      "ketosis": "Ketosis",
+      "renewal": "Cell renewal"
+    },
+    "stagesNote": "A typical timeline. It varies from person to person.",
+    "startPlan": "Start {{plan}}",
+    "selected": "Selected",
+    "waterBtn": "{{label}} water",
+    "waterToday": "Water today: {{amount}}"
+  },
+  "promo": {
+    "tag": "AskMyDiet Premium",
+    "title": "Go further, faster",
+    "subtitle": "Longer fasting plans, a sharper coach and more meal photo estimates every day.",
+    "b1": "All fasting plans, plus your own custom length",
+    "b2": "A smarter coach with many more messages",
+    "b3": "More photo and text calorie estimates",
+    "b4": "Check-ins written for you",
+    "bestValue": "Best value",
+    "cta": "Continue",
+    "skip": "Not now",
+    "note": "Cancel anytime in your store account settings."
+  },
+  "ring": {
+    "left": "left",
+    "over": "over"
+  }
+}

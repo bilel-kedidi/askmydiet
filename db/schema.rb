@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_05_140001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_08_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -140,6 +140,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_140001) do
     t.datetime "updated_at", null: false
     t.index ["expo_push_token"], name: "index_devices_on_expo_push_token", unique: true
     t.index ["user_id"], name: "index_devices_on_user_id"
+  end
+
+  create_table "fasts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "protocol", null: false
+    t.integer "target_hours", null: false
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "started_at"], name: "index_fasts_on_user_id_and_started_at"
+    t.index ["user_id"], name: "index_fasts_on_user_id"
+    t.index ["user_id"], name: "index_fasts_one_active_per_user", unique: true, where: "(ended_at IS NULL)"
   end
 
   create_table "meal_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -406,6 +419,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_140001) do
   add_foreign_key "conversations", "users"
   add_foreign_key "daily_activities", "users"
   add_foreign_key "devices", "users"
+  add_foreign_key "fasts", "users"
   add_foreign_key "meal_logs", "plan_items", on_delete: :nullify
   add_foreign_key "meal_logs", "users"
   add_foreign_key "messages", "conversations"

@@ -4,27 +4,15 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Linking, Platform } from "react-native";
 
-import { api } from "@/api/client";
 import { useSubscription } from "@/api/hooks";
 import { LegalLinks } from "@/ui/LegalLinks";
-import type { Subscription } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
 import { coachMeter, estimateMeter, featureRows, leftToday } from "@/lib/plan";
+import { waitForPremium } from "@/purchases/confirm";
 import { buy, loadPlans, PurchaseCancelled, purchasesAvailable, restore, type Plan } from "@/purchases";
 import { Button, Card, ErrorText, QueryState, Screen, Text } from "@/ui";
 
 const MANAGE_URL = Platform.OS === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions";
-
-// The store confirms the purchase to our server through RevenueCat's webhook, a few seconds later. Wait for that
-// instead of trusting the app: only the server decides who is premium.
-async function waitForPremium(): Promise<boolean> {
-  for (let i = 0; i < 12; i++) {
-    const s = await api.get<Subscription>("/subscription");
-    if (s.premium) return true;
-    await new Promise((r) => setTimeout(r, 1500));
-  }
-  return false;
-}
 
 export default function Paywall() {
   const { t: tr } = useTranslation();

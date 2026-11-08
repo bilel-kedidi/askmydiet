@@ -10,6 +10,7 @@ import { registerForPush } from "@/lib/push";
 import { LocaleSync } from "@/i18n/LocaleSync";
 import { notifications } from "@/lib/notifications";
 import { PurchasesBridge } from "@/purchases/PurchasesBridge";
+import { WidgetSync } from "@/widgets/WidgetSync";
 import { OfflineSync } from "@/ui/OfflineSync";
 import { Centered, QueryState, useTheme } from "@/ui";
 
@@ -47,6 +48,7 @@ export default function AppLayout() {
     <>
     <PurchasesBridge />
     <OfflineSync />
+    <WidgetSync />
     <LocaleSync />
     <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -62,6 +64,10 @@ export default function AppLayout() {
       <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
       <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />
       <Stack.Screen name="paywall" options={{ title: "Premium", presentation: "modal" }} />
+      <Stack.Screen name="quick-water" options={{ headerShown: false, animation: "none" }} />
+      <Stack.Screen name="workouts" options={{ title: tr("screens.tabs.workouts") }} />
+      <Stack.Screen name="weight" options={{ title: tr("screens.tabs.weight") }} />
+      <Stack.Screen name="promo" options={{ headerShown: false, presentation: "fullScreenModal" }} />
       <Stack.Screen name="health" options={{ title: "Health data" }} />
       <Stack.Screen name="recipes" options={{ title: tr("recipes.title") }} />
       <Stack.Screen name="recipe" options={{ title: tr("recipes.title") }} />

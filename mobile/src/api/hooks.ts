@@ -5,7 +5,7 @@ import { offlineQueue } from "@/lib/offlineQueue";
 import { uploadProgressPhoto } from "./meals";
 import type {
   ActivitySuggestion, HealthStatus,
-  CalorieSuggestion, CoachConversation, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PlanItem, Profile, Recipe, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PlanItem, Profile, Recipe, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -21,6 +21,7 @@ export const keys = {
   workouts: ["workout_logs"] as const,
   weighIns: ["weigh_ins"] as const,
   waist: ["waist_measurements"] as const,
+  fasts: ["fasts"] as const,
   energy: ["energy_balance"] as const,
   coachLink: ["coach_link"] as const,
   reminders: ["reminders"] as const,
@@ -135,6 +136,16 @@ export const useSaveWaist = () =>
   useInvalidating((waist_cm: number) => api.post<WaistMeasurement>("/waist_measurements", { waist_measurement: { waist_cm } }), keys.waist);
 
 export const useDeleteWaist = () => useInvalidating((id: string) => api.delete(`/waist_measurements/${id}`), keys.waist);
+
+/** The running fast (or null) and the protocols this plan can start. */
+export const useCurrentFast = () => useQuery({ queryKey: [...keys.fasts, "current"], queryFn: () => api.get<CurrentFast>("/fasts/current") });
+
+export const useFasts = () => useQuery({ queryKey: [...keys.fasts, "history"], queryFn: () => api.get<Collection<Fast>>("/fasts", { from: addDays(toISODate(), -60) }) });
+
+export const useStartFast = () =>
+  useInvalidating((fast: { protocol: string; target_hours?: number }) => api.post<Fast>("/fasts", { fast }), keys.fasts);
+
+export const useEndFast = () => useInvalidating(() => api.post<Fast>("/fasts/end"), keys.fasts);
 
 /** Eaten vs burned for the last `days` days, oldest first. */
 export const useEnergyBalance = (days = 14) =>

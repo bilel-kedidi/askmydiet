@@ -9,6 +9,7 @@ import { deviceId } from "@/lib/deviceId";
 import { offlineQueue } from "@/lib/offlineQueue";
 import { tokenStorage } from "@/lib/tokenStorage";
 import { setMonitoringUser } from "@/lib/monitoring";
+import { clearWidgets } from "@/lib/widgets";
 
 type Status = "loading" | "signedOut" | "signedIn";
 
@@ -44,6 +45,7 @@ export const useAuth = create<AuthState>((set) => {
     await offlineQueue.clear();
     set({ status: "signedOut", user: null });
     setMonitoringUser(null);
+    void clearWidgets();
   };
 
   configureClient({ onUnauthorized: () => void endSession() });

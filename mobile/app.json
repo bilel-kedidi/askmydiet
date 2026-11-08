@@ -21,6 +21,11 @@
           "tr"
         ],
         "CFBundleDevelopmentRegion": "en"
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.askmydiet.app"
+        ]
       }
     },
     "android": {
@@ -123,7 +128,26 @@
             "backgroundColor": "#0E1116"
           }
         }
-      ]
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "QuickAdd",
+              "label": "AskMyDiet",
+              "description": "Fasting countdown, calories and one-tap water and meal logging.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      "@bacons/apple-targets"
     ],
     "scheme": "askmydiet",
     "owner": "bilel.kedidi",

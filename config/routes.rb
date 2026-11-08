@@ -62,6 +62,12 @@ Rails.application.routes.draw do
       resources :weigh_ins
       resources :water_logs, only: %i[index create destroy]
       resources :waist_measurements, only: %i[index create destroy]
+      resources :fasts, only: %i[index create destroy] do
+        collection do
+          get :current
+          post :end, action: :end_fast
+        end
+      end
       resource :energy_balance, only: :show
       resource :coach_link, only: %i[show create destroy]
       get "coach_invites/:token", to: "coach_links#preview"

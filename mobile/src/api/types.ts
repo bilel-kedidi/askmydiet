@@ -95,6 +95,10 @@ export type WorkoutLog = {
 };
 
 export type WeighIn = { id: string; measured_on: string; weight_kg: number; note: string | null };
+export type Fast = { id: string; protocol: string; target_hours: number; started_at: string; ended_at: string | null; goal_at: string; elapsed_seconds: number; completed: boolean };
+export type FastProtocol = { key: string; hours: number | null; premium: boolean; available: boolean };
+export type CurrentFast = { fast: Fast | null; protocols: FastProtocol[] };
+
 export type WaistMeasurement = { id: string; measured_on: string; waist_cm: number };
 
 /** One day of calories eaten against calories burned (an estimate). `kind` is null for days without a verdict. */
@@ -250,6 +254,7 @@ export type Subscription = {
   limits: { coach_messages_per_day: number; estimates_per_day: number };
   usage: { coach_messages_today: number; estimates_today: number };
   features: { ai_checkins: boolean };
+  trial?: boolean;
   upgrade_available: boolean;
   ads_enabled: boolean;
   premium_limits: { coach_messages_per_day: number; estimates_per_day: number; ai_checkins: boolean; ads: boolean };
