@@ -127,7 +127,7 @@ struct QuickWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
-            QuickWidgetView(entry: entry).containerBackground(ink, for: .widget)
+            QuickWidgetView(entry: entry).containerBackground(for: .widget) { ink }
         }
         .configurationDisplayName("AskMyDiet")
         .description("Fasting countdown, calories, and one-tap water and meal logging.")

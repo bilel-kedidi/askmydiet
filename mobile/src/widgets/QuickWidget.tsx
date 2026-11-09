@@ -14,8 +14,9 @@ export function QuickWidget({ snap }: { snap: WidgetSnapshot }) {
       clickAction="OPEN_APP"
       style={{ width: "match_parent", height: "match_parent", backgroundColor: INK, borderRadius: 24, padding: 14, flexDirection: "column", justifyContent: "space-between" }}
     >
+      {/* The widget tree builder has no Fragment support, so the signed-in content is a plain array. */}
       {snap.signedIn ? (
-        <>
+        [
           <FlexWidget clickAction="OPEN_URI" clickActionData={{ uri: "askmydiet:///fasting" }} style={{ width: "match_parent", flexDirection: "column" }}>
             <TextWidget text={snap.fast ? `${snap.labels.fasting} · ${snap.fast.label}` : snap.labels.fasting} style={{ fontSize: 12, color: "#9FB8AC" }} />
             <TextWidget
@@ -23,12 +24,12 @@ export function QuickWidget({ snap }: { snap: WidgetSnapshot }) {
               style={{ fontSize: 22, fontWeight: "700", color: "#FFFFFF" }}
             />
             {snap.fast ? <TextWidget text={snap.fast.endsAt} style={{ fontSize: 12, color: ACCENT }} /> : null}
-          </FlexWidget>
+          </FlexWidget>,
 
           <TextWidget
             text={`${snap.kcal.consumed.toLocaleString()}${snap.kcal.target ? ` / ${snap.kcal.target.toLocaleString()}` : ""} ${snap.labels.kcal}  ·  ${snap.water.text}`}
             style={{ fontSize: 12, color: "#FFFFFF" }}
-          />
+          />,
 
           <FlexWidget style={{ width: "match_parent", flexDirection: "row", justifyContent: "space-between" }}>
             {snap.presets.map((p) => (
@@ -40,7 +41,7 @@ export function QuickWidget({ snap }: { snap: WidgetSnapshot }) {
               <TextWidget text={`+ ${snap.labels.logMeal}`} style={{ fontSize: 13, fontWeight: "700", color: INK }} />
             </FlexWidget>
           </FlexWidget>
-        </>
+        ]
       ) : (
         <TextWidget text="AskMyDiet" style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }} />
       )}

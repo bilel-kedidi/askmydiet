@@ -23,7 +23,7 @@ export function FastingStrip() {
         {divider}
         <Row>
           <Text muted style={{ flex: 1 }}>{tr("fasting.idle")}</Text>
-          <View style={{ width: 130 }}><Button title={tr("fasting.start")} onPress={() => router.push("/fasting")} /></View>
+          <View style={{ width: 180 }}><Button title={tr("fasting.start")} onPress={() => router.push("/fasting")} /></View>
         </Row>
       </>
     );
