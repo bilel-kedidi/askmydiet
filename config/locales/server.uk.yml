@@ -31,6 +31,7 @@ uk:
       weight: "Записано вагу: %{kg} кг"
       water: "Записано воду: %{ml} мл"
       recipe: "Рецепт збережено: %{name}"
+      reminder: "Нагадування встановлено: %{title} о %{time}"
     meal_types:
       breakfast: "сніданок"
       lunch: "обід"

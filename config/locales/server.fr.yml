@@ -31,6 +31,7 @@ fr:
       weight: "Poids enregistré : %{kg} kg"
       water: "Eau enregistrée : %{ml} ml"
       recipe: "Recette enregistrée : %{name}"
+      reminder: "Rappel programmé : %{title} à %{time}"
     meal_types:
       breakfast: "petit-déjeuner"
       lunch: "déjeuner"

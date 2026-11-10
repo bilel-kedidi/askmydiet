@@ -34,6 +34,33 @@ RSpec.describe Coach::Tools do
     expect(tools.execute("log_weight", { "weight_kg" => 82.0 }).error).to match(/Measured on/)
   end
 
+  it "returns the change and the progress against the steady line after a weigh-in" do
+    user.profile.update!(start_weight_kg: 123, target_weight_kg: 106, target_date: user.today + 200, goal_type: "lose")
+    user.profile.update_columns(created_at: (user.today - 100).in_time_zone(user.time_zone))
+    create(:weigh_in, user: user, weight_kg: 117.3, measured_on: user.today - 1)
+
+    payload = tools.execute("log_weight", { "weight_kg" => 116.8 }).payload
+    expect(payload).to include(previous_kg: 117.3, change_kg: -0.5)
+    expect(payload[:progress]).to include("-6.2 kg since the start").and include("expects 117.3 kg today").and include("0.5 kg ahead of")
+  end
+
+  it "stores calories burned on a workout" do
+    tools.execute("log_workout", { "workout_type" => "run", "duration_min" => 30, "calories_burned" => 320 })
+    expect(user.workout_logs.last).to have_attributes(duration_min: 30, calories_burned: 320)
+  end
+
+  it "sets a reminder, updates the same one instead of duplicating, and rejects a bad time" do
+    result = tools.execute("set_reminder", { "kind" => "workout", "time" => "18:30" })
+    expect(result.error).to be_nil
+    expect(user.reminders.last).to have_attributes(kind: "workout", days_of_week: (0..6).to_a, enabled: true)
+    expect(user.reminders.last.local_time.strftime("%H:%M")).to eq("18:30")
+
+    tools.execute("set_reminder", { "kind" => "workout", "time" => "18:30", "days_of_week" => [ 1, 3 ] })
+    expect(user.reminders.count).to eq(1)
+    expect(user.reminders.last.days_of_week).to eq([ 1, 3 ])
+    expect(tools.execute("set_reminder", { "kind" => "workout", "time" => "soon" }).error).to match(/Invalid time/)
+  end
+
   it "logs water" do
     result = tools.execute("log_water", { "amount_ml" => 500 })
     expect(result.error).to be_nil

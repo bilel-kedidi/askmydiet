@@ -31,6 +31,7 @@ en:
       weight: "Logged weight: %{kg} kg"
       water: "Logged water: %{ml} ml"
       recipe: "Saved recipe: %{name}"
+      reminder: "Reminder set: %{title} at %{time}"
     meal_types:
       breakfast: "breakfast"
       lunch: "lunch"

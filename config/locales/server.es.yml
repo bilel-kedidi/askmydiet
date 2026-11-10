@@ -31,6 +31,7 @@ es:
       weight: "Peso registrado: %{kg} kg"
       water: "Agua registrada: %{ml} ml"
       recipe: "Receta guardada: %{name}"
+      reminder: "Recordatorio creado: %{title} a las %{time}"
     meal_types:
       breakfast: "desayuno"
       lunch: "comida"

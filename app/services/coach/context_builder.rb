@@ -47,7 +47,11 @@ module Coach
       lines << plan_line(today)
       lines << week_line(today)
       lines << intake_line(today)
+      lines << recent_meals_line(today)
+      lines << recipes_line
+      lines << reminders_line
       lines << weight_line
+      lines << WeightTrend.new(@user, today: today).sentence
       lines << activity_line(today)
       lines << pending_line
       lines.compact
@@ -99,6 +103,22 @@ module Coach
       line += " Rough protein guide #{i[:protein_target_g]} g/day: #{i[:protein_low] ? 'BELOW it' : 'on track'}." if i[:protein_target_g]
       line += " Most frequent meals: #{i[:frequent_meals].join(', ')}." if i[:frequent_meals].any?
       line
+    end
+
+    # What they actually ate lately and cooked with the coach, so it can remember dishes by name.
+    def recent_meals_line(today)
+      meals = @user.meal_logs.between(today - 6, today).order(eaten_on: :desc, created_at: :desc).limit(40).map { |m| "#{m.name} (#{m.calories} kcal, #{m.eaten_on.strftime('%a')})" }.uniq.first(15)
+      meals.empty? ? nil : "Recent meals: #{meals.join('; ')}."
+    end
+
+    def recipes_line
+      titles = @user.recipes.order(created_at: :desc).limit(8).pluck(:title)
+      titles.empty? ? nil : "Recipes saved with the coach: #{titles.join('; ')}."
+    end
+
+    def reminders_line
+      rs = @user.reminders.enabled.order(:local_time).limit(10).map { |r| "#{r.kind} #{r.local_time.strftime('%H:%M')}" }
+      rs.empty? ? nil : "Reminders already set: #{rs.join(', ')}."
     end
 
     # Phone activity data goes to the AI provider only when the user opted in (share_activity_with_coach).

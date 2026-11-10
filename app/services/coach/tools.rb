@@ -30,6 +30,7 @@ module Coach
           properties: {
             workout_type: { type: "string", description: "e.g. run, walk, strength" },
             duration_min: { type: "integer" },
+            calories_burned: { type: "integer", description: "kcal burned, when the user says how many (do not guess)" },
             status: { type: "string", enum: WorkoutLog::STATUSES },
             date: DATE
           },
@@ -108,6 +109,21 @@ module Coach
         }
       },
       {
+        name: "set_reminder",
+        description: "Set a daily push reminder when the user asks to be reminded (to work out, eat, drink water, weigh in). " \
+                     "Ask for the time if they did not give one. Saved immediately; the user can change it in the app settings.",
+        input_schema: {
+          type: "object",
+          properties: {
+            kind: { type: "string", enum: Reminder::KINDS },
+            time: { type: "string", description: "HH:MM, 24-hour, the user's local time" },
+            days_of_week: { type: "array", items: { type: "integer" }, description: "0=Sunday..6=Saturday; defaults to every day" },
+            title: { type: "string", description: "Optional short notification text in the user's language" }
+          },
+          required: %w[kind time]
+        }
+      },
+      {
         name: "flag_wellbeing_concern",
         description: "Call when the user shows signs of disordered eating (heavy restriction, purging, binge/guilt cycles, body hatred) or emotional distress. " \
                      "The app then switches to wellbeing mode. After calling it, reply with care and no numbers.",
@@ -135,6 +151,7 @@ module Coach
       when "get_week_summary" then week_summary(input)
       when "propose_plan_change" then propose(input)
       when "save_recipe" then save_recipe(input)
+      when "set_reminder" then set_reminder(input)
       when "flag_wellbeing_concern" then flag(input)
       else error("Unknown tool #{name}")
       end
@@ -155,13 +172,15 @@ module Coach
 
     def log_workout(input)
       w = @user.workout_logs.create!(workout_type: input["workout_type"], duration_min: input["duration_min"],
-                                     status: input["status"] || "done", performed_on: date(input))
+                                     calories_burned: input["calories_burned"], status: input["status"] || "done", performed_on: date(input))
       ok({ logged: "workout", id: w.id }, w.status == "skipped" ? I18n.t("server.tools.workout_skipped", type: w.workout_type) : "#{I18n.t("server.tools.workout", type: w.workout_type)}#{I18n.t("server.tools.workout_duration", min: w.duration_min) if w.duration_min}")
     end
 
     def log_weight(input)
+      previous = @user.weigh_ins.where(measured_on: ...date(input)).order(measured_on: :desc).first
       w = @user.weigh_ins.create!(weight_kg: input["weight_kg"], measured_on: date(input))
-      ok({ logged: "weigh_in", id: w.id }, I18n.t("server.tools.weight", kg: w.weight_kg.to_f))
+      extra = { previous_kg: previous&.weight_kg&.to_f, change_kg: previous && (w.weight_kg.to_f - previous.weight_kg.to_f).round(1), progress: WeightTrend.new(@user, today: w.measured_on).sentence }.compact
+      ok({ logged: "weigh_in", id: w.id }.merge(extra), I18n.t("server.tools.weight", kg: w.weight_kg.to_f))
     end
 
     def log_water(input)
@@ -197,6 +216,21 @@ module Coach
 
       Result.new(payload: { ok: true, recipe_id: recipe.id, note: "The recipe is shown to the user as a card. Do not repeat it in your reply." },
                  event: { name: "save_recipe", summary: I18n.t("server.tools.recipe", name: recipe.title), recipe_id: recipe.id }, recipe: recipe)
+    end
+
+    MAX_REMINDERS = 20
+
+    def set_reminder(input)
+      time = Time.zone.parse("2000-01-01 #{input['time']}")
+      return error("Invalid time; use HH:MM") unless input["time"].to_s.match?(/\A\d{1,2}:\d{2}\z/) && time
+
+      days = Array(input["days_of_week"]).map(&:to_i).uniq.presence || (0..6).to_a
+      reminder = @user.reminders.find_or_initialize_by(kind: input["kind"], local_time: time.strftime("%H:%M"))
+      return error("Too many reminders; ask the user to remove one in settings") if reminder.new_record? && @user.reminders.count >= MAX_REMINDERS
+
+      reminder.assign_attributes(days_of_week: days, title: input["title"].presence, enabled: true)
+      reminder.save!
+      ok({ reminder_id: reminder.id }, I18n.t("server.tools.reminder", title: reminder.title.presence || reminder.default_title, time: time.strftime("%H:%M")))
     end
 
     def flag(input)

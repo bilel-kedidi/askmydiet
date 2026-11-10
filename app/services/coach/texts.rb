@@ -43,11 +43,21 @@ module Coach
       "tr" => "Dün için baskı yok. Bugün küçük, kolay bir başarıya ne dersin: 10 dakikalık yürüyüş ya da bir sonraki öğününü kaydetmek?"
     }.freeze
 
+    CHECKIN_DAILY = {
+      "en" => "Day done! Thanks for logging today. Every entry counts: rest well, and tomorrow we keep going.",
+      "fr" => "Journée terminée ! Merci d'avoir noté ta journée. Chaque entrée compte : repose-toi bien, on continue demain.",
+      "uk" => "День завершено! Дякую, що записував(-ла) сьогодні. Кожен запис має значення: добре відпочинь, а завтра продовжимо.",
+      "de" => "Tag geschafft! Danke fürs Eintragen heute. Jeder Eintrag zählt: ruh dich gut aus, morgen machen wir weiter.",
+      "es" => "¡Día completado! Gracias por registrar hoy. Cada registro cuenta: descansa bien y mañana seguimos.",
+      "it" => "Giornata finita! Grazie per aver registrato oggi. Ogni voce conta: riposa bene, domani si riparte.",
+      "tr" => "Gün tamam! Bugün kayıt girdiğin için teşekkürler. Her kayıt değerli: iyi dinlen, yarın devam ediyoruz."
+    }.freeze
+
     LANGUAGE_NAMES = { "en" => "English", "fr" => "French", "uk" => "Ukrainian", "de" => "German", "es" => "Spanish", "it" => "Italian", "tr" => "Turkish" }.freeze
 
     def self.crisis_reply(locale) = pick(CRISIS_REPLY, locale)
     def self.fallback_reply(locale) = pick(FALLBACK_REPLY, locale)
-    def self.checkin_fallback(kind, locale) = pick(kind == "weekly" ? CHECKIN_WEEKLY : CHECKIN_MISSED_DAY, locale)
+    def self.checkin_fallback(kind, locale) = pick({ "weekly" => CHECKIN_WEEKLY, "daily" => CHECKIN_DAILY }.fetch(kind, CHECKIN_MISSED_DAY), locale)
     def self.language_name(locale) = LANGUAGE_NAMES.fetch(locale.to_s, "English")
 
     def self.pick(table, locale) = table.fetch(locale.to_s) { table.fetch("en") }

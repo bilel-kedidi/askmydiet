@@ -3,6 +3,7 @@ module Coach
   class Checkins
     MISSED_DAY_HOUR = 9
     WEEKLY_HOUR = 18 # Sundays
+    DAILY_HOUR = 21
     MISSED_DAY_COOLDOWN = 3.days
 
     def initialize(llm: LlmClient.new, notifier: PushNotifier.new, now: Time.current)
@@ -25,9 +26,15 @@ module Coach
     def due_kind(user)
       local = @now.in_time_zone(ActiveSupport::TimeZone[user.time_zone] || ActiveSupport::TimeZone["UTC"])
       return "weekly" if local.wday.zero? && local.hour == WEEKLY_HOUR
+      return "daily" if local.hour == DAILY_HOUR && logged_today?(user, local.to_date)
       return "missed_day" if local.hour == MISSED_DAY_HOUR && missed_yesterday?(user, local.to_date)
 
       nil
+    end
+
+    # The evening recap only goes to people who logged something today; the others get the missed-day nudge tomorrow.
+    def logged_today?(user, today)
+      user.meal_logs.exists?(eaten_on: today) || user.workout_logs.done.exists?(performed_on: today) || user.water_logs.exists?(logged_on: today)
     end
 
     def missed_yesterday?(user, today)
@@ -57,8 +64,11 @@ module Coach
       return fallback(kind, user) unless limiter.limits.ai_checkins && limiter.budget_left?
 
       context = ContextBuilder.new(user, conversation: conversation, now: @now).call
-      ask = kind == "weekly" ? "It is the end of the week. Recap how the week went and suggest one focus for next week." :
-                               "The user logged nothing yesterday. Check in gently."
+      ask = case kind
+      when "weekly" then "It is the end of the week. Recap how the week went and suggest one focus for next week."
+      when "daily" then "It is the end of the day. Recap today in one or two sentences (calories vs target, workouts, water; use the context numbers only) and finish with a warm word of encouragement or one small idea for tomorrow."
+      else "The user logged nothing yesterday. Check in gently."
+      end
       response = @llm.complete(system: [ { type: "text", text: Prompts::SYSTEM }, { type: "text", text: "CONTEXT\n#{context}\n\nTASK\n#{Prompts::CHECKIN}\n#{ask}" } ],
                                messages: [ { role: "user", content: "Write the check-in now." } ],
                                model: limiter.limits.coach_model, max_tokens: 1024)

@@ -18,8 +18,8 @@ RSpec.describe "server translations", type: :request do
   it "keeps the %{placeholders} of each text" do
     User::LOCALES.each do |locale|
       english.each do |key|
-        wanted = I18n.t("server.#{key}", locale: :en, kg: "%{kg}", name: "%{name}", type: "%{type}", kcal: "%{kcal}", min: "%{min}", ml: "%{ml}").scan(/%\{(\w+)\}/).flatten.sort
-        got = I18n.t("server.#{key}", locale: locale, kg: "%{kg}", name: "%{name}", type: "%{type}", kcal: "%{kcal}", min: "%{min}", ml: "%{ml}").scan(/%\{(\w+)\}/).flatten.sort
+        wanted = I18n.t("server.#{key}", locale: :en, kg: "%{kg}", name: "%{name}", type: "%{type}", kcal: "%{kcal}", min: "%{min}", ml: "%{ml}", title: "%{title}", time: "%{time}").scan(/%\{(\w+)\}/).flatten.sort
+        got = I18n.t("server.#{key}", locale: locale, kg: "%{kg}", name: "%{name}", type: "%{type}", kcal: "%{kcal}", min: "%{min}", ml: "%{ml}", title: "%{title}", time: "%{time}").scan(/%\{(\w+)\}/).flatten.sort
         expect(got).to eq(wanted), "#{locale} server.#{key}"
       end
     end

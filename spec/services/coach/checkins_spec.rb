@@ -55,6 +55,18 @@ RSpec.describe Coach::Checkins do
     expect(notifier).not_to have_received(:notify)
   end
 
+  it "sends an evening recap to people who logged today, and only then" do
+    evening = Time.utc(2026, 10, 26, 20, 5) # 21:05 Paris
+    run(evening)
+    expect(notifier).not_to have_received(:notify)
+
+    create(:meal_log, user: user, eaten_on: Date.new(2026, 10, 26))
+    run(evening)
+    run(evening)
+    expect(user.coach_checkins.pluck(:kind)).to eq([ "daily" ])
+    expect(notifier).to have_received(:notify).once
+  end
+
   it "sends the weekly recap on Sunday evening" do
     run(sunday_6pm)
     expect(user.coach_checkins.pluck(:kind)).to eq([ "weekly" ])

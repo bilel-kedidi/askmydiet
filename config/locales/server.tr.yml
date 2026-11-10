@@ -31,6 +31,7 @@ tr:
       weight: "Kilo kaydedildi: %{kg} kg"
       water: "Su kaydedildi: %{ml} ml"
       recipe: "Tarif kaydedildi: %{name}"
+      reminder: "Hatırlatıcı kuruldu: %{title}, saat %{time}"
     meal_types:
       breakfast: "kahvaltı"
       lunch: "öğle yemeği"

@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/forms";
 import { coachMeter } from "@/lib/plan";
 import { Button, QueryState, Text, spacing, useKeyboardPadding, useTheme } from "@/ui";
 import { LimitCard } from "@/ui/LimitCard";
+import { Markdown } from "@/ui/Markdown";
 import { ProposalCard } from "@/ui/ProposalCard";
 import { RecipeCard } from "@/ui/RecipeCard";
 
@@ -154,7 +155,7 @@ export default function Coach() {
                 <>
                   {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
                   {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
-                  <Bubble role="assistant">{pending.assistant ? <Text>{pending.assistant}</Text> : <TypingDots />}</Bubble>
+                  <Bubble role="assistant">{pending.assistant ? <Markdown>{pending.assistant}</Markdown> : <TypingDots />}</Bubble>
                 </>
               ) : null}
             </View>
@@ -170,7 +171,7 @@ export default function Coach() {
                 <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
               ) : (
                 <Bubble role={item.role}>
-                  <Text style={item.role === "user" ? { color: t.onPrimary } : undefined}>{item.content}</Text>
+                  <Markdown color={item.role === "user" ? t.onPrimary : undefined}>{item.content}</Markdown>
                 </Bubble>
               )}
             </View>
