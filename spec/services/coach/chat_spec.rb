@@ -20,6 +20,33 @@ RSpec.describe Coach::Chat do
     expect(usage.cost_micros).to eq(4000 + 2000)
   end
 
+  it "retries a stream that dies part-way and drops the half-written text" do
+    llm = FakeLlm.new([ FakeLlm.text("Voici ton plan.") ])
+    calls = 0
+    allow(llm).to receive(:stream).and_wrap_original do |orig, **args, &blk|
+      calls += 1
+      if calls == 1
+        blk.call("Je dois cor")
+        raise StandardError, "connection reset"
+      end
+      orig.call(**args, &blk)
+    end
+    allow_any_instance_of(described_class).to receive(:sleep)
+
+    reply = run(llm, "plan pour aujourd'hui")
+
+    expect(reply.content).to eq("Voici ton plan.")
+    expect(events).to include([ :reset, { text: "" } ])
+  end
+
+  it "gives up after one retry" do
+    llm = FakeLlm.new
+    allow(llm).to receive(:stream).and_raise(StandardError, "down")
+    allow_any_instance_of(described_class).to receive(:sleep)
+    expect { run(llm, "hi") }.to raise_error(StandardError, "down")
+    expect(llm).to have_received(:stream).twice
+  end
+
   it "uses a cheaper coach model on the free plan and the premium model on premium, recording the plan" do
     llm = FakeLlm.new([ FakeLlm.text("ok") ])
     run(llm, "hi")

@@ -17,6 +17,15 @@ RSpec.describe Coach::Tools do
     expect(result.event[:summary]).to eq("Logged lunch: Salad (450 kcal)")
   end
 
+  it "does not log the same meal twice on the same day" do
+    input = { "name" => "Salad", "calories" => 450, "meal_type" => "lunch" }
+    tools.execute("log_meal", input)
+    result = nil
+    expect { result = tools.execute("log_meal", input) }.not_to change(MealLog, :count)
+    expect(result.payload).to include(logged: "already_logged")
+    expect(result.event).to be_nil
+  end
+
   it "returns validation errors to the model instead of raising" do
     result = tools.execute("log_meal", { "name" => "x", "calories" => -5, "meal_type" => "lunch" })
     expect(result.payload[:ok]).to be(false)

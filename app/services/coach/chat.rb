@@ -5,6 +5,8 @@ module Coach
     MAX_STEPS = 6
     HISTORY_LIMIT = 24
     SUMMARIZE_AFTER = 40
+    STREAM_RETRIES = 1
+    RETRY_DELAY = 1 # seconds
 
     def initialize(user:, conversation:, llm: LlmClient.new, now: Time.current)
       @user = user
@@ -55,10 +57,7 @@ module Coach
       text = +""
 
       MAX_STEPS.times do
-        response = @llm.stream(system: system, messages: messages, tools: tools, model: PlanLimits.for(@user).coach_model) do |delta|
-          text << delta
-          @emit.call(:delta, text: delta)
-        end
+        response = stream_step(system, messages, tools, text)
         record_usage(response)
 
         tool_uses = response.content.select { |b| b.type == :tool_use }
@@ -69,6 +68,27 @@ module Coach
         messages << { role: "user", content: tool_uses.map { |use| tool_result(tool_runner, use) } }
       end
       text.strip
+    end
+
+    # One model call. If the stream dies part-way (network blip, overload), the half-written step is dropped and the
+    # call is retried once: tools only run after a step completes, so nothing is executed twice.
+    def stream_step(system, messages, tools, text)
+      keep = text.length
+      attempts = 0
+      begin
+        @llm.stream(system: system, messages: messages, tools: tools, model: PlanLimits.for(@user).coach_model) do |delta|
+          text << delta
+          @emit.call(:delta, text: delta)
+        end
+      rescue StandardError => e
+        raise if (attempts += 1) > STREAM_RETRIES
+
+        Rails.logger.warn("Coach stream interrupted, retrying: #{e.class}: #{e.message}")
+        text.slice!(keep..)
+        @emit.call(:reset, text: text.dup)
+        sleep(RETRY_DELAY)
+        retry
+      end
     end
 
     def tool_result(runner, use)

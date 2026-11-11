@@ -11,6 +11,7 @@
     "seePremium": "Daha fazla mesaj için Premium'a bak",
     "empty": "Merhaba de! Ne yediğini, antrenmanın nasıl geçtiğini anlat ya da planını ayarlamak için yardım iste.",
     "failedItem": "Koç buna cevap veremedi. Tekrar göndermeyi dene.",
+    "interrupted": "Koçun yanıtı yarıda kesildi. Mesajını tekrar gönder.",
     "message": "Mesaj",
     "placeholder": "Koçuna yaz",
     "send": "Gönder"

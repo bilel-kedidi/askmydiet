@@ -177,9 +177,12 @@ export default function Coach() {
               {item.status === "failed" && !item.content ? (
                 <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
               ) : (
-                <Bubble role={item.role}>
-                  <Markdown color={item.role === "user" ? t.onPrimary : undefined}>{item.content}</Markdown>
-                </Bubble>
+                <>
+                  <Bubble role={item.role}>
+                    <Markdown color={item.role === "user" ? t.onPrimary : undefined}>{item.content}</Markdown>
+                  </Bubble>
+                  {item.status === "failed" ? <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.interrupted")}</Text> : null}
+                </>
               )}
             </View>
           )}

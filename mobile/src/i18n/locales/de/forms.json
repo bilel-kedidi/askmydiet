@@ -11,6 +11,7 @@
     "seePremium": "Premium für mehr Nachrichten ansehen",
     "empty": "Sag Hallo! Erzähl mir, was du gegessen hast, wie das Training lief, oder bitte um Hilfe, deinen Plan anzupassen.",
     "failedItem": "Der Coach konnte darauf nicht antworten. Sende es noch einmal.",
+    "interrupted": "Die Antwort des Coachs wurde unterbrochen. Sende die Nachricht noch einmal.",
     "message": "Nachricht",
     "placeholder": "Schreib deinem Coach",
     "send": "Senden"

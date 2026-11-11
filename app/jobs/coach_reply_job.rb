@@ -35,6 +35,9 @@ class CoachReplyJob < ApplicationJob
       when :delta
         buffer << payload[:text]
         events_changed = false
+      when :reset
+        buffer = +payload[:text]
+        events_changed = true
       when :tool
         events << payload
         events_changed = true

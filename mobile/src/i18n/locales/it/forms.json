@@ -11,6 +11,7 @@
     "seePremium": "Scopri Premium per più messaggi",
     "empty": "Ciao! Raccontami cosa hai mangiato, com'è andato l'allenamento o chiedi aiuto per modificare il piano.",
     "failedItem": "Il coach non ha potuto rispondere a questo. Prova a inviarlo di nuovo.",
+    "interrupted": "La risposta del coach è stata interrotta. Invia di nuovo il messaggio.",
     "message": "Messaggio",
     "placeholder": "Scrivi al tuo coach",
     "send": "Invia"

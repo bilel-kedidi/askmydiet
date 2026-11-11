@@ -11,6 +11,7 @@
     "seePremium": "See Premium for more messages",
     "empty": "Say hi! Tell me what you ate, how training went, or ask for help adjusting your plan.",
     "failedItem": "The coach couldn't answer that one. Try sending it again.",
+    "interrupted": "The coach's reply was interrupted. Send your message again.",
     "message": "Message",
     "placeholder": "Message your coach",
     "send": "Send"
