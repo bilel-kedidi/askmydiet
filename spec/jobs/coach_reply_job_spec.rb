@@ -36,6 +36,19 @@ RSpec.describe CoachReplyJob do
     expect(placeholder.reload.status).to eq("complete")
   end
 
+  it "saves the whole reply when it streams in faster than the partial-save interval" do
+    # Regression: the first chunk is saved at once; the rest arrives inside the throttle window. The final save used to be
+    # skipped (the buffer string was mutated in place), leaving only the first word ("Je") in the database.
+    llm = FakeLlm.new
+    allow(llm).to receive(:stream) do |**_, &blk|
+      [ "Je", " te propose", " une chorba", " légère." ].each { |chunk| blk.call(chunk) }
+      Coach::LlmClient::Response.new(content: [ FakeLlm.text("Je te propose une chorba légère.") ], stop_reason: :end_turn, usage: FakeLlm::Usage.dup, model: "m")
+    end
+    run(llm)
+
+    expect(placeholder.reload).to have_attributes(status: "complete", content: "Je te propose une chorba légère.")
+  end
+
   it "marks the reply failed, without retrying, when the model errors" do
     llm = instance_double(Coach::LlmClient)
     allow(llm).to receive(:stream).and_raise(StandardError, "boom")
