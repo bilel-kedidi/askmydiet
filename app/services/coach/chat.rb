@@ -6,6 +6,7 @@ module Coach
     HISTORY_LIMIT = 24
     SUMMARIZE_AFTER = 40
     STREAM_RETRIES = 1
+    COMPLETE_STOPS = %i[end_turn tool_use stop_sequence].freeze
     RETRY_DELAY = 1 # seconds
 
     def initialize(user:, conversation:, llm: LlmClient.new, now: Time.current)
@@ -76,10 +77,16 @@ module Coach
       keep = text.length
       attempts = 0
       begin
-        @llm.stream(system: system, messages: messages, tools: tools, model: PlanLimits.for(@user).coach_model) do |delta|
+        response = @llm.stream(system: system, messages: messages, tools: tools, model: PlanLimits.for(@user).coach_model) do |delta|
           text << delta
           @emit.call(:delta, text: delta)
         end
+        # The model can stop mid-sentence (refusal, token limit, ...): never accept that as a finished answer.
+        unless COMPLETE_STOPS.include?(response.stop_reason&.to_sym)
+          raise LlmError, "model stopped early (stop_reason=#{response.stop_reason.inspect}, #{text.length - keep} chars)"
+        end
+
+        response
       rescue StandardError => e
         raise if (attempts += 1) > STREAM_RETRIES
 

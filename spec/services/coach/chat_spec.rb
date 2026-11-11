@@ -39,6 +39,22 @@ RSpec.describe Coach::Chat do
     expect(events).to include([ :reset, { text: "" } ])
   end
 
+  it "treats a model that stops early (refusal, token limit) as interrupted, not as a finished reply" do
+    llm = FakeLlm.new([ FakeLlm.text("Voici ton plan complet.") ])
+    calls = 0
+    allow(llm).to receive(:stream).and_wrap_original do |orig, **args, &blk|
+      calls += 1
+      next orig.call(**args, &blk) unless calls == 1
+
+      blk.call("Je dois cor")
+      Coach::LlmClient::Response.new(content: [], stop_reason: :refusal, usage: FakeLlm::Usage.dup, model: "m")
+    end
+    allow_any_instance_of(described_class).to receive(:sleep)
+
+    expect(run(llm, "plan").content).to eq("Voici ton plan complet.")
+    expect(calls).to eq(2)
+  end
+
   it "gives up after one retry" do
     llm = FakeLlm.new
     allow(llm).to receive(:stream).and_raise(StandardError, "down")

@@ -31,6 +31,8 @@ class CoachReplyJob < ApplicationJob
 
     Coach::Chat.new(user: conversation.user, conversation: conversation, llm: llm)
                .respond(user_message, assistant: placeholder) do |type, payload|
+      next unless %i[delta tool reset].include?(type) # e.g. :proposal arrives after the final save: never write over it
+
       case type
       when :delta
         buffer << payload[:text]
@@ -47,7 +49,8 @@ class CoachReplyJob < ApplicationJob
       next unless events_changed || now - last_write >= WRITE_EVERY
 
       last_write = now
-      placeholder.update_columns(content: buffer, tool_events: events, updated_at: Time.current)
+      # Guarded: only while still streaming, so a late partial write can never overwrite the completed reply.
+      Message.where(id: placeholder.id, status: "streaming").update_all(content: buffer, tool_events: events, updated_at: Time.current)
     end
   end
 end
