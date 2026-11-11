@@ -4,8 +4,8 @@ import { ApiError, api } from "./client";
 import { offlineQueue } from "@/lib/offlineQueue";
 import { uploadProgressPhoto } from "./meals";
 import type {
-  ActivitySuggestion, HealthStatus,
-  CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PlanItem, Profile, Recipe, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
+  ActivitySuggestion, CoachChat, HealthStatus,
+  CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PromoResponse, PlanItem, Profile, Recipe, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -27,10 +27,12 @@ export const keys = {
   reminders: ["reminders"] as const,
   water: ["water_logs"] as const,
   coach: ["coach"] as const,
+  coachChats: ["coach", "chats"] as const,
   recipes: ["recipes"] as const,
   savedFoods: ["saved_foods"] as const,
   progressPhotos: ["progress_photos"] as const,
   subscription: ["subscription"] as const,
+  promo: ["promo"] as const,
   health: ["health"] as const,
   activitySuggestion: ["activity_suggestion"] as const,
 };
@@ -181,8 +183,27 @@ export const useUpdateReminder = () =>
 
 export const useDeleteReminder = () => useInvalidating((id: string) => api.delete(`/reminders/${id}`), keys.reminders);
 
-export const useCoachConversation = () =>
-  useQuery({ queryKey: keys.coach, queryFn: () => api.get<CoachConversation>("/coach/conversation") });
+/** A chat's messages: the one with `id`, or the current chat when no id is given. */
+export const useCoachConversation = (id?: string | null) =>
+  useQuery({
+    queryKey: [...keys.coach, "chat", id ?? "current"],
+    queryFn: () => api.get<CoachConversation>(id ? `/coach/conversation?conversation_id=${id}` : "/coach/conversation"),
+  });
+
+/** Past chats, newest first. Only loaded while the history list is open. */
+export const useCoachChats = (enabled: boolean) =>
+  useQuery({ queryKey: keys.coachChats, queryFn: () => api.get<Collection<CoachChat>>("/coach/conversations"), enabled });
+
+/** Starts an empty chat that becomes the current one; resolves with it. */
+export const useNewCoachChat = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<CoachConversation>("/coach/conversations"),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.coach }),
+  });
+};
+
+export const useDeleteCoachChat = () => useInvalidating((id: string) => api.delete(`/coach/conversations/${id}`), keys.coach);
 
 export const useDeleteCoachHistory = () => useInvalidating(() => api.delete("/coach/conversation"), keys.coach);
 
@@ -236,6 +257,8 @@ export const useGoalPreview = (params: GoalPreviewParams | null) =>
   });
 
 export const useSubscription = () => useQuery({ queryKey: keys.subscription, queryFn: () => api.get<Subscription>("/subscription") });
+
+export const usePromo = () => useQuery({ queryKey: keys.promo, queryFn: () => api.get<PromoResponse>("/promo"), staleTime: 60_000 });
 
 export const useHealthStatus = () => useQuery({ queryKey: keys.health, queryFn: () => api.get<HealthStatus>("/health") });
 

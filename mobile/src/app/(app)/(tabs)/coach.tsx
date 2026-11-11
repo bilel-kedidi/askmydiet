@@ -2,16 +2,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, FlatList, StyleSheet, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Animated, FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { pollCoachReply, sendCoachMessage } from "@/api/coach";
 import { ApiError } from "@/api/client";
-import { keys, useCoachConversation, useDecideProposal, useSubscription } from "@/api/hooks";
+import { keys, useCoachConversation, useDecideProposal, useNewCoachChat, useSubscription } from "@/api/hooks";
 import type { CoachMessage, ToolEvent } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
 import { coachMeter } from "@/lib/plan";
 import { useSmoothText } from "@/lib/useSmoothText";
 import { Button, QueryState, Text, spacing, useKeyboardPadding, useTheme } from "@/ui";
+import { CoachHistory } from "@/ui/CoachHistory";
 import { LimitCard } from "@/ui/LimitCard";
 import { Markdown } from "@/ui/Markdown";
 import { ProposalCard } from "@/ui/ProposalCard";
@@ -63,7 +65,11 @@ export default function Coach() {
   const t = useTheme();
   const { t: tr } = useTranslation();
   const qc = useQueryClient();
-  const convo = useCoachConversation();
+  // null = the current (newest) chat; an id = a past chat opened from the history list.
+  const [chatId, setChatId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const convo = useCoachConversation(chatId);
+  const newChat = useNewCoachChat();
   const decide = useDecideProposal();
   const [input, setInput] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
@@ -125,7 +131,7 @@ export default function Coach() {
     setLimit(null);
     setPending({ user: text, assistant: "", tools: [] });
     try {
-      const { reply } = await sendCoachMessage(text);
+      const { reply } = await sendCoachMessage(text, chatId);
       await follow(reply.id);
     } catch (e) {
       // Not accepted by the server: nothing was saved, so give the text back to the user.
@@ -140,8 +146,36 @@ export default function Coach() {
     }
   };
 
+  const startNewChat = () => {
+    if (pending || newChat.isPending) return;
+    setError(null);
+    setLimit(null);
+    newChat.mutate(undefined, { onSuccess: () => setChatId(null), onError: (e) => setError(errorMessage(e)) });
+  };
+
+  const busy = !!pending || newChat.isPending;
+  // A new chat is the newest one, so it is shown as the current chat (chatId null).
+  const barButton = (icon: "time-outline" | "create-outline", label: string, onPress: () => void) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={busy} onPress={onPress} hitSlop={8}
+      style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: busy ? 0.4 : 1 }}>
+      <Ionicons name={icon} size={20} color={t.primary} />
+      <Text style={{ color: t.primary, fontWeight: "600" }}>{label}</Text>
+    </Pressable>
+  );
+
   return (
     <View ref={keyboard.ref} collapsable={false} style={{ flex: 1, backgroundColor: t.bg, paddingBottom: keyboard.padding }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: t.border, backgroundColor: t.card }}>
+        {barButton("time-outline", tr("coachChats.history"), () => setHistoryOpen(true))}
+        {barButton("create-outline", tr("coachChats.newChat"), startNewChat)}
+      </View>
+      <CoachHistory
+        visible={historyOpen}
+        activeId={chatId}
+        onClose={() => setHistoryOpen(false)}
+        onOpen={(chat) => { setError(null); setLimit(null); setChatId(chat.current ? null : chat.id); setHistoryOpen(false); }}
+        onDeleted={(id) => { if (id === chatId) setChatId(null); }}
+      />
       {convo.data?.safety_mode ? (
         <View style={{ padding: spacing.md, backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border }}>
           <Text variant="caption">{tr("forms.coach.gentle")}</Text>

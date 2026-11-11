@@ -3,8 +3,8 @@ import { api, ApiError } from "./client";
 import type { CoachMessage } from "./types";
 
 /** Saves the message and starts the reply in the background; returns at once with a "streaming" placeholder. */
-export const sendCoachMessage = (text: string) =>
-  api.post<{ message: CoachMessage; reply: CoachMessage }>("/coach/conversation/messages", { message: text });
+export const sendCoachMessage = (text: string, conversationId?: string | null) =>
+  api.post<{ message: CoachMessage; reply: CoachMessage }>("/coach/conversation/messages", conversationId ? { message: text, conversation_id: conversationId } : { message: text });
 
 type PollOptions = {
   onUpdate: (message: CoachMessage) => void;

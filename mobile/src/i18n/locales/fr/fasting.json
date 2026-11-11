@@ -76,5 +76,18 @@
   "ring": {
     "left": "restant",
     "over": "excès"
+  },
+  "promoOffer": {
+    "endsIn": "L'offre se termine dans",
+    "cta": "Voir l'offre"
+  },
+  "coachChats": {
+    "history": "Historique des discussions",
+    "newChat": "Nouvelle discussion",
+    "empty": "Aucune discussion pour l'instant.",
+    "untitled": "Nouvelle discussion",
+    "latest": "Dernière",
+    "deleteTitle": "Supprimer cette discussion ?",
+    "deleteBody": "Ses messages seront supprimés définitivement."
   }
 }

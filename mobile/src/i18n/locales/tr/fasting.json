@@ -76,5 +76,18 @@
   "ring": {
     "left": "kaldı",
     "over": "fazla"
+  },
+  "promoOffer": {
+    "endsIn": "Teklifin bitmesine",
+    "cta": "Teklifi gör"
+  },
+  "coachChats": {
+    "history": "Sohbet geçmişi",
+    "newChat": "Yeni sohbet",
+    "empty": "Henüz geçmiş sohbet yok.",
+    "untitled": "Yeni sohbet",
+    "latest": "En son",
+    "deleteTitle": "Bu sohbet silinsin mi?",
+    "deleteBody": "Mesajları kalıcı olarak silinecek."
   }
 }

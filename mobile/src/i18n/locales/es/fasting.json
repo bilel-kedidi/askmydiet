@@ -76,5 +76,18 @@
   "ring": {
     "left": "restan",
     "over": "exceso"
+  },
+  "promoOffer": {
+    "endsIn": "La oferta termina en",
+    "cta": "Ver la oferta"
+  },
+  "coachChats": {
+    "history": "Historial de chats",
+    "newChat": "Nuevo chat",
+    "empty": "Aún no hay chats anteriores.",
+    "untitled": "Nuevo chat",
+    "latest": "Último",
+    "deleteTitle": "¿Eliminar este chat?",
+    "deleteBody": "Sus mensajes se borrarán para siempre."
   }
 }

@@ -13,6 +13,7 @@ Rails.application.routes.draw do
 
     root to: "dashboard#show"
     resources :nutritionists, only: %i[index show new create edit update]
+    resources :promos, except: :show
     resources :users, only: %i[index show destroy] do
       member do
         patch :plan
@@ -75,6 +76,7 @@ Rails.application.routes.draw do
       resource :weekly_summary, only: :show, path: "summaries/weekly"
       resources :reminders
       resource :subscription, only: :show
+      resource :promo, only: :show
       get "app_version", to: "app_versions#show"
       post "webhooks/revenuecat", to: "webhooks/revenuecat#create"
 
@@ -91,6 +93,9 @@ Rails.application.routes.draw do
 
       get "coach/conversation", to: "coach_conversations#show"
       delete "coach/conversation", to: "coach_conversations#destroy"
+      get "coach/conversations", to: "coach_conversations#index"
+      post "coach/conversations", to: "coach_conversations#create"
+      delete "coach/conversations/:id", to: "coach_conversations#destroy_one"
       post "coach/conversation/messages", to: "coach_messages#create"
       get "coach/messages/:id", to: "coach_messages#show"
       get "coach/usage", to: "coach_usages#show"

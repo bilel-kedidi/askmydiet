@@ -191,6 +191,9 @@ export type CoachConversation = {
   data: CoachMessage[];
 };
 
+/** One past chat in the history list. */
+export type CoachChat = { id: string; title: string | null; last_message_at: string | null; current: boolean };
+
 export type WaterLog = { id: string; logged_on: string; amount_ml: number; logged_at: string };
 
 export type GoalPace = {
@@ -259,6 +262,24 @@ export type Subscription = {
   ads_enabled: boolean;
   premium_limits: { coach_messages_per_day: number; estimates_per_day: number; ai_checkins: boolean; ads: boolean };
 };
+
+export type Promo = {
+  id: string;
+  title: string;
+  body: string | null;
+  badge: string | null;
+  image_url: string | null;
+  plan_label: string | null;
+  price_label: string | null;
+  old_price_label: string | null;
+  cta_label: string | null;
+  /** https link to leave the app for (web checkout); null = open the in-app Premium screen. */
+  cta_url: string | null;
+  starts_at: string;
+  ends_at: string;
+};
+
+export type PromoResponse = { promo: Promo | null; server_time: string };
 
 export type HealthStatus = {
   connected: boolean;

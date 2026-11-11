@@ -1,0 +1,17 @@
+<%= form_with model: [ :admin, promo ], class: "card" do |f| %>
+  <% if promo.errors.any? %><div class="flash alert"><%= promo.errors.full_messages.to_sentence %></div><% end %>
+  <p><label>Name <span class="muted">(internal)</span><br><%= f.text_field :name, required: true, placeholder: "Black Friday 2026" %></label></p>
+  <p><label>Popup title<br><%= f.text_field :title, required: true, placeholder: "Black Friday: Premium at half price" %></label></p>
+  <p><label>Popup text<br><%= f.text_area :body, rows: 3 %></label></p>
+  <p><label>Header image <span class="muted">(https link, optional; wide illustration)</span><br><%= f.url_field :image_url, placeholder: "https://askmydiet.com/promo/black-friday.png" %></label></p>
+  <p><label>Discount ribbon <span class="muted">(optional)</span><br><%= f.text_field :badge, placeholder: "-50%" %></label></p>
+  <p><label>Plan <span class="muted">(optional, price card)</span><br><%= f.text_field :plan_label, placeholder: "12 months" %></label></p>
+  <p><label>Price <span class="muted">(optional)</span><br><%= f.text_field :price_label, placeholder: "0.58 €/week" %></label></p>
+  <p><label>Old price <span class="muted">(optional, shown struck through)</span><br><%= f.text_field :old_price_label, placeholder: "2.99 €/week" %></label></p>
+  <p><label>Button label <span class="muted">(blank = default)</span><br><%= f.text_field :cta_label, placeholder: "Claim the offer" %></label></p>
+  <p><label>Button link <span class="muted">(https only; blank = opens the in-app Premium screen)</span><br><%= f.url_field :cta_url, placeholder: "https://askmydiet.com/black-friday" %></label></p>
+  <p><label>Starts (UTC)<br><%= f.datetime_field :starts_at, value: promo.starts_at&.utc&.strftime("%Y-%m-%dT%H:%M"), required: true %></label></p>
+  <p><label>Ends (UTC)<br><%= f.datetime_field :ends_at, value: promo.ends_at&.utc&.strftime("%Y-%m-%dT%H:%M"), required: true %></label></p>
+  <p><label><%= f.check_box :enabled %> Enabled</label></p>
+  <%= f.submit promo.persisted? ? "Save" : "Create promo" %>
+<% end %>

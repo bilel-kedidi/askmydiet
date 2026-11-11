@@ -32,6 +32,12 @@ describe("sendCoachMessage", () => {
     expect(mockApi.post).toHaveBeenCalledWith("/coach/conversation/messages", { message: "hi" });
     expect(res.reply.status).toBe("streaming");
   });
+
+  it("targets a specific chat when one is open", async () => {
+    mockApi.post.mockResolvedValue({ message: message({ role: "user", status: "complete" }), reply: message() });
+    await sendCoachMessage("hi", "chat-1");
+    expect(mockApi.post).toHaveBeenCalledWith("/coach/conversation/messages", { message: "hi", conversation_id: "chat-1" });
+  });
 });
 
 describe("pollCoachReply", () => {

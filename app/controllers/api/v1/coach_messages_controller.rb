@@ -18,7 +18,8 @@ module Api
                               details: { reason: e.reason, retry_after: e.retry_after, upgrade: e.upgrade }, status: :too_many_requests)
         end
 
-        conversation = Conversation.current_for(current_user)
+        conversation = Conversation.for(current_user, params[:conversation_id])
+        conversation.name_from!(text)
         if conversation.messages.streaming_now.exists?
           return render_error("reply_in_progress", "The coach is still answering your last message", status: :conflict)
         end

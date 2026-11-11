@@ -13,3 +13,12 @@ FactoryBot.define do
     plan { "starter" }
   end
 end
+
+FactoryBot.define do
+  factory :promo do
+    name { "Black Friday" }
+    title { "Half price" }
+    starts_at { 1.hour.ago }
+    ends_at { 2.days.from_now }
+  end
+end

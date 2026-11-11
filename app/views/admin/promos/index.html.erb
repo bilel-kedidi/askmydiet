@@ -1,0 +1,17 @@
+<h1>Promos <span class="muted">(<%= @promos.size %>)</span></h1>
+<p><a href="<%= new_admin_promo_path %>">+ Create a promo</a></p>
+<p class="muted">Free-plan users (and trials) see the live promo as a countdown popup when they open the app. If several overlap, the one ending soonest is shown. Times are UTC.</p>
+<table>
+  <tr><th>Name</th><th>Popup</th><th>Starts</th><th>Ends</th><th>Status</th><th>Button</th><th></th></tr>
+  <% @promos.each do |p| %>
+    <tr>
+      <td><a href="<%= edit_admin_promo_path(p) %>"><%= p.name %></a></td>
+      <td><%= p.title %> <% if p.badge.present? %><span class="badge"><%= p.badge %></span><% end %></td>
+      <td><%= p.starts_at.utc.strftime("%Y-%m-%d %H:%M") %></td>
+      <td><%= p.ends_at.utc.strftime("%Y-%m-%d %H:%M") %></td>
+      <td><%= !p.enabled? ? "disabled" : p.live? ? "LIVE" : p.starts_at.future? ? "scheduled" : "ended" %></td>
+      <td><%= p.cta_url.presence || "in-app Premium screen" %></td>
+      <td><%= button_to "Delete", admin_promo_path(p), method: :delete, form: { data: { turbo_confirm: "Delete this promo?" } } %></td>
+    </tr>
+  <% end %>
+</table>

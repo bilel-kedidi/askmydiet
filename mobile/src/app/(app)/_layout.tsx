@@ -12,6 +12,7 @@ import { notifications } from "@/lib/notifications";
 import { PurchasesBridge } from "@/purchases/PurchasesBridge";
 import { WidgetSync } from "@/widgets/WidgetSync";
 import { OfflineSync } from "@/ui/OfflineSync";
+import { PromoPopup } from "@/ui/PromoPopup";
 import { Centered, QueryState, useTheme } from "@/ui";
 
 export default function AppLayout() {
@@ -49,6 +50,7 @@ export default function AppLayout() {
     <PurchasesBridge />
     <OfflineSync />
     <WidgetSync />
+    <PromoPopup />
     <LocaleSync />
     <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
