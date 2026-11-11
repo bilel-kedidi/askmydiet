@@ -55,6 +55,19 @@ RSpec.describe Coach::Chat do
     expect(calls).to eq(2)
   end
 
+  it "survives a tool call whose JSON arrived malformed and lets the model try again" do
+    bad = FakeLlm.tool("save_recipe", '{"title": "Ojja", "ingredients": [')
+    llm = FakeLlm.new([ bad ], [ FakeLlm.text("Voici ta recette.") ])
+
+    reply = run(llm, "Dis moi un plat tunisien sain")
+
+    expect(reply.content).to eq("Voici ta recette.")
+    sent = llm.calls.last[:messages]
+    expect(sent[-2][:content].first.input).to eq({})
+    expect(sent.last[:content].first).to include(is_error: true)
+    expect(sent.last[:content].first[:content]).to include("not valid JSON")
+  end
+
   it "gives up after one retry" do
     llm = FakeLlm.new
     allow(llm).to receive(:stream).and_raise(StandardError, "down")
