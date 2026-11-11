@@ -141,7 +141,8 @@ module Coach
     def execute(name, input) = I18n.with_locale(@user.locale) { run(name, input) }
 
     def run(name, input)
-      input = input.to_h.deep_stringify_keys
+      input = input.to_h.deep_stringify_keys if input.respond_to?(:to_h)
+      return error("Tool input must be a JSON object") unless input.is_a?(Hash)
       case name
       when "log_meal" then log_meal(input)
       when "log_workout" then log_workout(input)

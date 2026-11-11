@@ -64,9 +64,11 @@ module Coach
         tool_uses = response.content.select { |b| b.type == :tool_use }
         return text.strip if response.stop_reason != :tool_use || tool_uses.empty?
 
+        bad_inputs = repair_tool_inputs(tool_uses)
+
         text << "\n\n" unless text.empty? # separate pre-tool text from the post-tool answer
         messages << { role: "assistant", content: response.content }
-        messages << { role: "user", content: tool_uses.map { |use| tool_result(tool_runner, use) } }
+        messages << { role: "user", content: tool_uses.map { |use| bad_inputs.include?(use.id) ? invalid_input_result(use) : tool_result(tool_runner, use) } }
       end
       text.strip
     end
@@ -96,6 +98,33 @@ module Coach
         sleep(RETRY_DELAY)
         retry
       end
+    end
+
+    # The SDK leaves a tool call's input as a raw String when the model's JSON is malformed (typically cut off). Decode
+    # what can be decoded; for the rest put an empty object back (the API rejects a String there when the block is
+    # replayed) and report their ids so the model is told to try again.
+    def repair_tool_inputs(tool_uses)
+      tool_uses.each_with_object([]) do |use, bad|
+        next unless use.input.is_a?(String)
+
+        parsed = begin
+          JSON.parse(use.input.presence || "{}")
+        rescue JSON::ParserError
+          nil
+        end
+        if parsed.is_a?(Hash)
+          use.input = parsed
+        else
+          Rails.logger.warn("Coach tool call #{use.name} had malformed JSON input (#{use.input.length} chars)")
+          use.input = {}
+          bad << use.id
+        end
+      end
+    end
+
+    def invalid_input_result(use)
+      { type: "tool_result", tool_use_id: use.id, is_error: true,
+        content: { ok: false, error: "The arguments of this call were not valid JSON (probably cut off). Call #{use.name} again with complete, valid arguments." }.to_json }
     end
 
     def tool_result(runner, use)
