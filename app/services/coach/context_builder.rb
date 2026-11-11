@@ -105,10 +105,16 @@ module Coach
       line
     end
 
-    # What they actually ate lately and cooked with the coach, so it can remember dishes by name.
+    # Every meal already logged, grouped by date, so the coach never logs again what the app already has.
     def recent_meals_line(today)
-      meals = @user.meal_logs.between(today - 6, today).order(eaten_on: :desc, created_at: :desc).limit(40).map { |m| "#{m.name} (#{m.calories} kcal, #{m.eaten_on.strftime('%a')})" }.uniq.first(15)
-      meals.empty? ? nil : "Recent meals: #{meals.join('; ')}."
+      logs = @user.meal_logs.between(today - 6, today).order(eaten_on: :desc, created_at: :asc).limit(60)
+      return "Meals already logged (last 7 days): none. Today (#{today}) has no meal logged yet." if logs.empty?
+
+      by_day = logs.group_by(&:eaten_on).map do |day, meals|
+        label = day == today ? "TODAY #{day}" : "#{day.strftime('%a')} #{day}"
+        "#{label}: #{meals.map { |m| "#{m.name} (#{m.calories} kcal)" }.join(', ')}"
+      end
+      "Meals ALREADY LOGGED in the app, by date (never log these again; they are history, not new meals): #{by_day.join(' | ')}."
     end
 
     def recipes_line

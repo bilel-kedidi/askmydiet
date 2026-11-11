@@ -10,6 +10,7 @@ import { keys, useCoachConversation, useDecideProposal, useSubscription } from "
 import type { CoachMessage, ToolEvent } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
 import { coachMeter } from "@/lib/plan";
+import { useSmoothText } from "@/lib/useSmoothText";
 import { Button, QueryState, Text, spacing, useKeyboardPadding, useTheme } from "@/ui";
 import { LimitCard } from "@/ui/LimitCard";
 import { Markdown } from "@/ui/Markdown";
@@ -50,6 +51,12 @@ function TypingDots() {
       {dots.map((v, i) => <Animated.View key={i} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.muted, opacity: v }} />)}
     </View>
   );
+}
+
+// The reply being written: text flows in smoothly between polls.
+function StreamingText({ text }: { text: string }) {
+  const shown = useSmoothText(text);
+  return shown ? <Markdown>{shown}</Markdown> : <TypingDots />;
 }
 
 export default function Coach() {
@@ -155,7 +162,7 @@ export default function Coach() {
                 <>
                   {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
                   {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
-                  <Bubble role="assistant">{pending.assistant ? <Markdown>{pending.assistant}</Markdown> : <TypingDots />}</Bubble>
+                  <Bubble role="assistant"><StreamingText text={pending.assistant} /></Bubble>
                 </>
               ) : null}
             </View>

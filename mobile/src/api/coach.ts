@@ -21,7 +21,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * Polls a reply while it is being written, reporting each update (text so far, tool actions). Resolves with the final
  * message (status "complete" or "failed"). Brief network errors are tolerated; a 401 or 404 is not.
  */
-export async function pollCoachReply(id: string, { onUpdate, signal, intervalMs = 600, timeoutMs = 120_000 }: PollOptions): Promise<CoachMessage> {
+export async function pollCoachReply(id: string, { onUpdate, signal, intervalMs = 300, timeoutMs = 120_000 }: PollOptions): Promise<CoachMessage> {
   const started = Date.now();
   let errors = 0;
 

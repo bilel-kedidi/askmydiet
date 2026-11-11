@@ -165,6 +165,10 @@ module Coach
     private
 
     def log_meal(input)
+      day = date(input)
+      dup = @user.meal_logs.find_by(eaten_on: day, calories: input["calories"], name: input["name"].to_s.strip)
+      return ok({ logged: "already_logged", id: dup.id, date: dup.eaten_on, note: "This meal is already logged; nothing was added." }, nil) if dup
+
       meal = @user.meal_logs.create!(name: input["name"], calories: input["calories"], meal_type: input["meal_type"], eaten_on: date(input),
                                     protein_g: input["protein_g"], carbs_g: input["carbs_g"], fat_g: input["fat_g"])
       ok({ logged: "meal", id: meal.id, date: meal.eaten_on }, I18n.t("server.tools.meal", type: I18n.t("server.meal_types.#{meal.meal_type}", default: meal.meal_type), name: meal.name, kcal: meal.calories))
