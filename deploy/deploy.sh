@@ -2,14 +2,25 @@
 # Run on the server as the askmydiet user, from /var/www/askmydiet/app:   ./deploy/deploy.sh
 # Pulls the code, installs gems, migrates all four databases, publishes the website and restarts the services.
 set -euo pipefail
-cd /var/www/askmydiet/app
+cd /var/www/askmydiet
 
 export RAILS_ENV=production
 BRANCH="${1:-main}"
 
 git fetch --quiet origin
+
+# `git reset --hard` below discards local edits to tracked files (config/database.yml, config/credentials.yml.enc...).
+# Keep a copy first, and say so, instead of destroying them silently. Server-specific settings belong in
+# /etc/askmydiet/env (DATABASE_URL, RAILS_MASTER_KEY, SECRET_KEY_BASE), which a deploy never touches.
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  SAVED="${DEPLOY_BACKUP_DIR:-$HOME/deploy-local-changes}/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$SAVED"
+  git diff HEAD > "$SAVED/changes.patch"
+  git diff HEAD --name-only | while read -r f; do mkdir -p "$SAVED/$(dirname "$f")"; cp -p "$f" "$SAVED/$f" 2>/dev/null || true; done
+  echo "WARNING: local changes to tracked files were overwritten by this deploy. Copies kept in $SAVED" >&2
+fi
+
 git checkout --quiet "$BRANCH"
-git reset --hard "origin/$BRANCH"
 
 bundle config set --local deployment true
 bundle config set --local without "development test"

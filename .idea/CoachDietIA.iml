@@ -58,9 +58,11 @@
     <orderEntry type="library" scope="PROVIDED" name="builder (v3.3.0, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="bundler (v4.0.3, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="TEST" name="bundler-audit (v0.9.3, RVM: ruby-3.3.8) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="chunky_png (v1.4.0, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="concurrent-ruby (v1.3.8, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="connection_pool (v3.0.2, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="crass (v1.0.8, RVM: ruby-3.3.8) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="csv (v3.3.7, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="date (v3.6.0, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="debug (v1.11.1, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="diff-lcs (v1.6.2, RVM: ruby-3.3.8) [gem]" level="application" />
@@ -128,6 +130,8 @@
     <orderEntry type="library" scope="PROVIDED" name="regexp_parser (v2.13.1, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="reline (v0.7.0, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="rexml (v3.4.4, RVM: ruby-3.3.8) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="rqrcode (v3.2.0, RVM: ruby-3.3.8) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="rqrcode_core (v2.1.0, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="rspec-core (v3.13.6, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="rspec-expectations (v3.13.5, RVM: ruby-3.3.8) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="rspec-mocks (v3.13.8, RVM: ruby-3.3.8) [gem]" level="application" />
