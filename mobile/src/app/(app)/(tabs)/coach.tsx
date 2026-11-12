@@ -123,10 +123,10 @@ export default function Coach() {
 
   useEffect(() => () => abort.current?.abort(), []);
 
-  const send = async () => {
-    const text = input.trim();
+  const send = async (retryText?: string) => {
+    const text = (retryText ?? input).trim();
     if (!text || pending) return;
-    setInput("");
+    if (retryText === undefined) setInput("");
     setError(null);
     setLimit(null);
     setPending({ user: text, assistant: "", tools: [] });
@@ -153,13 +153,24 @@ export default function Coach() {
     newChat.mutate(undefined, { onSuccess: () => setChatId(null), onError: (e) => setError(errorMessage(e)) });
   };
 
+  // The newest message the user sent, so a failed reply can be asked again without retyping it.
+  const lastUserText = rows.find((m) => m.role === "user")?.content ?? null;
+  const retry = () => {
+    if (lastUserText) void send(lastUserText);
+  };
+  const retryButton = lastUserText && !pending ? (
+    <Pressable accessibilityRole="button" onPress={retry} hitSlop={8} style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: t.danger }}>
+      <Ionicons name="refresh" size={16} color={t.danger as string} />
+      <Text style={{ color: t.danger, fontWeight: "600" }}>{tr("common.retry")}</Text>
+    </Pressable>
+  ) : null;
+
   const busy = !!pending || newChat.isPending;
   // A new chat is the newest one, so it is shown as the current chat (chatId null).
   const barButton = (icon: "time-outline" | "create-outline", label: string, onPress: () => void) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={busy} onPress={onPress} hitSlop={8}
-      style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: busy ? 0.4 : 1 }}>
-      <Ionicons name={icon} size={20} color={t.primary} />
-      <Text style={{ color: t.primary, fontWeight: "600" }}>{label}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={busy} onPress={onPress} hitSlop={10}
+      style={{ alignItems: "center", justifyContent: "center", opacity: busy ? 0.4 : 1 }}>
+      <Ionicons name={icon} size={24} color={t.primary} />
     </Pressable>
   );
 
@@ -190,7 +201,7 @@ export default function Coach() {
           contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
           ListHeaderComponent={
             <View style={{ gap: spacing.md }}>
-              {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : null}
+              {error ? <View style={{ gap: spacing.sm }}><Text variant="caption" style={{ color: t.danger }}>{error}</Text>{retryButton}</View> : null}
               {limitCard ? <LimitCard kind="coach" upgrade={limitCard.upgrade} retryAfter={limitCard.retryAfter} premiumLimit={sub?.premium_limits.coach_messages_per_day} /> : null}
               {pending ? (
                 <>
@@ -201,7 +212,7 @@ export default function Coach() {
               ) : null}
             </View>
           }
-          renderItem={({ item }) => (
+          renderItem={({ item, index }) => (
             <View style={{ gap: spacing.sm }}>
               {item.proposals.map((p) => (
                 <ProposalCard key={p.id} proposal={p} busy={decide.isPending && decide.variables?.id === p.id} onDecide={(decision) => decide.mutate({ id: p.id, decision })} />
@@ -209,13 +220,17 @@ export default function Coach() {
               {item.recipes.map((r) => <RecipeCard key={r.id} recipe={r} />)}
               {item.tool_events.filter((e) => e.name !== "save_recipe").map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
               {item.status === "failed" && !item.content ? (
-                <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
+                <>
+                  <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.failedItem")}</Text>
+                  {index === 0 && !error ? retryButton : null}
+                </>
               ) : (
                 <>
                   <Bubble role={item.role}>
                     <Markdown color={item.role === "user" ? t.onPrimary : undefined}>{item.content}</Markdown>
                   </Bubble>
                   {item.status === "failed" ? <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.interrupted")}</Text> : null}
+                  {item.status === "failed" && index === 0 && !error ? retryButton : null}
                 </>
               )}
             </View>
@@ -245,7 +260,7 @@ export default function Coach() {
           style={{ flex: 1, maxHeight: 120, color: t.text, backgroundColor: t.bg, borderColor: t.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 }}
         />
         <View style={{ width: 80 }}>
-          <Button title={tr("forms.coach.send")} onPress={send} disabled={!input.trim() || !!pending} />
+          <Button title={tr("forms.coach.send")} onPress={() => void send()} disabled={!input.trim() || !!pending} />
         </View>
       </View>
     </View>

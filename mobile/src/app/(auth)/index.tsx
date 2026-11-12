@@ -1,9 +1,9 @@
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Image, Pressable, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { FlatList, Image, Pressable, View, useColorScheme, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 
 import { Button, Text, spacing, useTheme } from "@/ui";
 import { LegalLinks } from "@/ui/LegalLinks";
@@ -18,18 +18,18 @@ const SLIDES = [
 const GAP = spacing.md;
 
 function NextButton({ onPress, label }: { onPress: () => void; label: string }) {
+  const theme = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8}>
-      <Svg width={72} height={72} viewBox="0 0 72 72">
-        <Defs>
-          <LinearGradient id="next" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#5BA8D8" />
-            <Stop offset="0.55" stopColor="#2FB67C" />
-            <Stop offset="1" stopColor="#D8E86A" />
-          </LinearGradient>
-        </Defs>
-        <Circle cx="36" cy="36" r="36" fill="url(#next)" />
-        <Path d="M31 24 L43 36 L31 48" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={8}
+      style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, alignSelf: "stretch", minHeight: 56, borderRadius: 28, backgroundColor: theme.primary, shadowColor: theme.primary, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}
+    >
+      <Text style={{ color: theme.onPrimary, fontSize: 17, fontWeight: "700" }}>{label}</Text>
+      <Svg width={20} height={20} viewBox="0 0 24 24">
+        <Path d="M9 5 L16 12 L9 19" stroke={theme.onPrimary} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </Svg>
     </Pressable>
   );
@@ -39,6 +39,8 @@ function NextButton({ onPress, label }: { onPress: () => void; label: string }) 
 export default function Welcome() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const isDark = useColorScheme() === "dark";
+  const soft = isDark ? theme.muted : "#4B5563";
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -46,7 +48,7 @@ export default function Welcome() {
   const [index, setIndex] = useState(0);
 
   const cardWidth = Math.round(width * 0.78);
-  const cardHeight = Math.round(cardWidth * 0.85);
+  const cardHeight = Math.round(cardWidth * 1.0);
   const step = cardWidth + GAP;
   const last = index === SLIDES.length - 1;
   const slide = SLIDES[index];
@@ -68,7 +70,7 @@ export default function Welcome() {
 
       <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.lg, gap: spacing.md, minHeight: 150 }}>
         <Text variant="title" style={{ textAlign: "center", fontSize: 32, lineHeight: 38 }}>{t(`auth.welcome.${slide.key}Title`)}</Text>
-        <Text muted style={{ textAlign: "center" }}>{t(`auth.welcome.${slide.key}Body`)}</Text>
+        <Text style={{ textAlign: "center", color: soft }}>{t(`auth.welcome.${slide.key}Body`)}</Text>
       </View>
 
       <View>
@@ -85,7 +87,7 @@ export default function Welcome() {
           getItemLayout={(_, i) => ({ length: step, offset: step * i, index: i })}
           renderItem={({ item }) => (
             // The shadow sits on a wrapper: an image that clips its own corners would clip the shadow too.
-            <View style={{ width: cardWidth, height: cardHeight, borderRadius: 28, backgroundColor: theme.card, shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 22, shadowOffset: { width: 0, height: 14 }, elevation: 14 }}>
+            <View style={{ width: cardWidth, height: cardHeight, borderRadius: 28, backgroundColor: theme.card, shadowColor: "#0B3B2A", shadowOpacity: 0.2, shadowRadius: 22, shadowOffset: { width: 0, height: 14 }, elevation: 14 }}>
               <Image source={item.image} accessibilityIgnoresInvertColors style={{ width: "100%", height: "100%", borderRadius: 28 }} resizeMode="cover" />
             </View>
           )}
@@ -94,7 +96,7 @@ export default function Welcome() {
 
       <View style={{ flexDirection: "row", justifyContent: "center", gap: spacing.sm, marginTop: spacing.xs }}>
         {SLIDES.map((s, i) => (
-          <View key={s.key} style={{ width: i === index ? 16 : 8, height: 8, borderRadius: 4, backgroundColor: i === index ? theme.text : theme.track }} />
+          <View key={s.key} style={{ width: i === index ? 16 : 8, height: 8, borderRadius: 4, backgroundColor: i === index ? theme.text : isDark ? theme.track : "rgba(20,24,31,0.25)" }} />
         ))}
       </View>
 
@@ -107,13 +109,13 @@ export default function Welcome() {
             <Button title={t("auth.welcome.haveAccount")} variant="secondary" onPress={() => router.push("/login")} />
           </>
         ) : (
-          <View style={{ alignItems: "center" }}>
+          <View>
             <NextButton label={t("auth.welcome.next")} onPress={() => goTo(index + 1)} />
           </View>
         )}
         <View style={{ gap: spacing.xs, alignItems: "center", marginTop: spacing.sm }}>
-          <Text variant="caption">{t("auth.welcome.agreeTo")}</Text>
-          <LegalLinks />
+          <Text variant="caption" style={{ color: soft }}>{t("auth.welcome.agreeTo")}</Text>
+          <LegalLinks color={theme.text} />
         </View>
       </View>
     </View>

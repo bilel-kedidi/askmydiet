@@ -1,81 +1,70 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
-import Svg, { Circle, Rect } from "react-native-svg";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useColorScheme, useWindowDimensions } from "react-native";
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 
-import { Text } from "./index";
-import { useTheme } from "./theme";
+import { gradient } from "./theme";
 
-type Kind = "plate" | "dumbbell" | "kcal";
-type Floater = { kind: Kind; left: `${number}%`; top: `${number}%`; size: number; travel: number; duration: number; delay: number; tilt: number };
+type Blob = { color: string; x: number; y: number; r: number; dx: number; dy: number; duration: number };
 
-// Plates and weights drift up; calories sink. Kept to the empty areas so they stay clear of the title and the photos.
-const FLOATERS: Floater[] = [
-  { kind: "plate", left: "6%", top: "70%", size: 54, travel: -70, duration: 7000, delay: 0, tilt: 14 },
-  { kind: "kcal", left: "58%", top: "66%", size: 18, travel: 100, duration: 6500, delay: 900, tilt: 0 },
-  { kind: "dumbbell", left: "72%", top: "76%", size: 62, travel: -60, duration: 8000, delay: 300, tilt: -18 },
-  { kind: "kcal", left: "10%", top: "80%", size: 16, travel: 60, duration: 7200, delay: 2200, tilt: 0 },
-  { kind: "plate", left: "84%", top: "62%", size: 40, travel: -80, duration: 7600, delay: 1500, tilt: -12 },
-  { kind: "dumbbell", left: "4%", top: "58%", size: 50, travel: -70, duration: 8400, delay: 2800, tilt: 16 },
-  { kind: "kcal", left: "68%", top: "5%", size: 17, travel: 100, duration: 6800, delay: 3400, tilt: 0 },
-  { kind: "plate", left: "44%", top: "84%", size: 40, travel: -60, duration: 7800, delay: 4200, tilt: 10 },
-];
-
-const KCAL_LABELS = ["−250 kcal", "−120 kcal", "−80 kcal"];
-
-function Icon({ kind, size, color, label }: { kind: Kind; size: number; color: string; label: string }) {
-  if (kind === "kcal") return <Text style={{ color, fontSize: size, fontWeight: "700" }}>{label}</Text>;
-  if (kind === "plate") {
-    return (
-      <Svg width={size} height={size} viewBox="0 0 48 48">
-        <Circle cx="24" cy="24" r="21" fill="none" stroke={color} strokeWidth="3" />
-        <Circle cx="24" cy="24" r="13" fill="none" stroke={color} strokeWidth="2" />
-      </Svg>
-    );
-  }
-  return (
-    <Svg width={size} height={size * 0.5} viewBox="0 0 64 32">
-      <Rect x="20" y="14" width="24" height="4" rx="2" fill={color} />
-      <Rect x="12" y="6" width="7" height="20" rx="2" fill={color} />
-      <Rect x="45" y="6" width="7" height="20" rx="2" fill={color} />
-      <Rect x="4" y="10" width="7" height="12" rx="2" fill={color} />
-      <Rect x="53" y="10" width="7" height="12" rx="2" fill={color} />
-    </Svg>
-  );
+// Large soft glows in the app's blue / green / yellow palette. Two of them drift slowly.
+function blobs(w: number, h: number): Blob[] {
+  return [
+    { color: gradient.mid, x: w * 0.95, y: h * 0.08, r: w * 0.95, dx: -30, dy: 24, duration: 9000 },
+    { color: gradient.from, x: w * 0.0, y: h * 0.55, r: w * 1.0, dx: 36, dy: -28, duration: 11000 },
+    { color: gradient.to, x: w * 0.95, y: h * 0.98, r: w * 0.8, dx: -24, dy: -20, duration: 10000 },
+  ];
 }
 
-function FloaterView({ item, index, animate, color }: { item: Floater; index: number; animate: boolean; color: string }) {
-  const progress = useRef(new Animated.Value(animate ? 0 : 0.5)).current;
+function GlowView({ blob, animate, dark, id }: { blob: Blob; animate: boolean; dark: boolean; id: string }) {
+  const p = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!animate) {
-      progress.setValue(0.5);
+      p.setValue(0);
       return;
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.delay(item.delay),
-        Animated.timing(progress, { toValue: 1, duration: item.duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(progress, { toValue: 0, duration: 0, useNativeDriver: true }),
+        Animated.timing(p, { toValue: 1, duration: blob.duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(p, { toValue: 0, duration: blob.duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [animate, item, progress]);
+  }, [animate, blob.duration, p]);
 
-  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [0, item.travel] });
-  const rotate = progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${item.tilt}deg`] });
-  const opacity = progress.interpolate({ inputRange: [0, 0.2, 0.8, 1], outputRange: [0, 0.3, 0.3, 0] });
-
+  const size = blob.r * 2;
   return (
-    <Animated.View style={{ position: "absolute", left: item.left, top: item.top, opacity, transform: [{ translateY }, { rotate }] }}>
-      <Icon kind={item.kind} size={item.size} color={color} label={KCAL_LABELS[index % KCAL_LABELS.length]} />
+    <Animated.View
+      style={{
+        position: "absolute",
+        left: blob.x - blob.r,
+        top: blob.y - blob.r,
+        width: size,
+        height: size,
+        transform: [
+          { translateX: p.interpolate({ inputRange: [0, 1], outputRange: [0, blob.dx] }) },
+          { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, blob.dy] }) },
+        ],
+      }}
+    >
+      <Svg width={size} height={size}>
+        <Defs>
+          <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={blob.color} stopOpacity={dark ? 0.28 : 0.55} />
+            <Stop offset="1" stopColor={blob.color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width={size} height={size} fill={`url(#${id})`} />
+      </Svg>
     </Animated.View>
   );
 }
 
-/** Soft, slowly moving plates, weights and falling calorie counts behind the welcome content. Still when motion is reduced. */
+/** A soft sky-to-mint wash with slowly drifting colour glows behind the welcome content. Still when motion is reduced. */
 export function WelcomeBackdrop() {
-  const t = useTheme();
+  const dark = useColorScheme() === "dark";
+  const { width, height } = useWindowDimensions();
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {
@@ -88,9 +77,21 @@ export function WelcomeBackdrop() {
     };
   }, []);
 
+  const top = dark ? "#0E1116" : "#F4F9FF";
+  const bottom = dark ? "#10201A" : "#E6F5EC";
+
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
-      {FLOATERS.map((item, i) => <FloaterView key={i} item={item} index={i} animate={animate} color={t.primary} />)}
+      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={top} />
+            <Stop offset="1" stopColor={bottom} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={width} height={height} fill="url(#wash)" />
+      </Svg>
+      {blobs(width, height).map((b, i) => <GlowView key={i} blob={b} animate={animate} dark={dark} id={`glow${i}`} />)}
     </View>
   );
 }

@@ -114,6 +114,7 @@
   },
   "settings": {
     "account": "Konto",
+    "tools": "Werkzeuge",
     "freePlan": "Kostenloser Tarif",
     "premium": "Premium",
     "until": "bis {{date}}",

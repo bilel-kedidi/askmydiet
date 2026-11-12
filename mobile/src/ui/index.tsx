@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-import { gradient, spacing, useTheme } from "./theme";
+import { buttonGradient, gradient, spacing, useTheme } from "./theme";
 
 /**
  * Android draws edge to edge, so the keyboard sits on top of the page. Measure the view against the keyboard when it opens
@@ -105,9 +105,9 @@ export function GradientFill() {
         <Svg width={size.w} height={size.h}>
           <Defs>
             <LinearGradient id="fill" x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0" stopColor={gradient.from} />
-              <Stop offset="0.55" stopColor={gradient.mid} />
-              <Stop offset="1" stopColor={gradient.to} />
+              <Stop offset="0" stopColor={buttonGradient.from} />
+              <Stop offset="0.55" stopColor={buttonGradient.mid} />
+              <Stop offset="1" stopColor={buttonGradient.to} />
             </LinearGradient>
           </Defs>
           <Rect x="0" y="0" width={size.w} height={size.h} fill="url(#fill)" />
@@ -200,7 +200,7 @@ export function ProgressBar({ value, max, over, color }: { value: number; max: n
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
     <View style={{ height: 10, borderRadius: 5, backgroundColor: t.track, overflow: "hidden" }}>
-      <View style={{ width: `${pct}%`, height: "100%", borderRadius: 5, backgroundColor: over ? t.warn : (color ?? t.blue) }} />
+      <View style={{ width: `${pct}%`, height: "100%", borderRadius: 5, backgroundColor: over ? t.warn : (color ?? t.primary) }} />
     </View>
   );
 }

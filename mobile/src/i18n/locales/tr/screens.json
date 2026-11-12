@@ -114,6 +114,7 @@
   },
   "settings": {
     "account": "Hesap",
+    "tools": "Araçlar",
     "freePlan": "Ücretsiz plan",
     "premium": "Premium",
     "until": "{{date}} tarihine kadar",

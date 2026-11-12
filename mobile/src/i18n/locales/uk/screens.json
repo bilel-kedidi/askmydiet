@@ -120,6 +120,7 @@
   },
   "settings": {
     "account": "Акаунт",
+    "tools": "Інструменти",
     "freePlan": "Безкоштовний план",
     "premium": "Premium",
     "until": "до {{date}}",

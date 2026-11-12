@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Share, Switch } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { ActivityIndicator, Alert, Pressable, Share, Switch, View } from "react-native";
 
 import { api } from "@/api/client";
 
@@ -10,13 +11,43 @@ import { coachMeter, estimateMeter, leftToday } from "@/lib/plan";
 import { describeGoal } from "@/lib/goal";
 import { formatHeight, formatWeight } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
-import { Button, Card, Row, Screen, Segmented, Text } from "@/ui";
+import { Button, Card, Row, Screen, Segmented, Text, spacing, useTheme } from "@/ui";
 import type { UnitSystem } from "@/api/types";
 import { LegalLinks } from "@/ui/LegalLinks";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/** A tappable list row: icon, label and a chevron, so it reads as navigation rather than as an action button. */
+function NavRow({ icon, label, onPress, last, loading }: { icon: IconName; label: string; onPress: () => void; last?: boolean; loading?: boolean }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={loading}
+      onPress={onPress}
+      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 52, opacity: pressed ? 0.6 : 1, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border })}
+    >
+      <Ionicons name={icon} size={22} color={t.primary as string} />
+      <Text style={{ flex: 1, fontWeight: "600" }}>{label}</Text>
+      {loading ? <ActivityIndicator /> : <Ionicons name="chevron-forward" size={18} color={t.muted as string} />}
+    </Pressable>
+  );
+}
+
+function DeleteAccountButton({ title, onPress }: { title: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => ({ borderRadius: 999, borderWidth: 1.5, borderColor: t.danger, paddingVertical: 14, alignItems: "center", opacity: pressed ? 0.6 : 1 })}>
+      <Text style={{ color: t.danger, fontWeight: "700" }}>{title}</Text>
+    </Pressable>
+  );
+}
 
 export default function Settings() {
   const { t: tr } = useTranslation();
   const router = useRouter();
+  const theme = useTheme();
   const { user, logout, deleteAccount, setUser } = useAuth();
   const updateAccount = useUpdateAccount();
   const deleteHistory = useDeleteCoachHistory();
@@ -114,15 +145,21 @@ export default function Settings() {
         <Text variant="caption">{tr("screens.settings.checkinsHint")}</Text>
         <Button title={tr("screens.settings.deleteChatHistory")} variant="secondary" onPress={confirmClearChat} />
       </Card>
-      <Button title={tr("screens.settings.health")} variant="secondary" onPress={() => router.push("/health")} />
-      <Button title={tr("recipes.title")} variant="secondary" onPress={() => router.push("/recipes")} />
-      <Button title={tr("screens.settings.reminders")} variant="secondary" onPress={() => router.push("/reminders")} />
-      <Button title={tr("screens.settings.dailyPlan")} variant="secondary" onPress={() => router.push("/plan")} />
-      <LegalLinks />
-      <Button title={tr("screens.settings.logOut")} variant="secondary" onPress={() => void logout()} />
-      <Button title={tr("screens.settings.exportData")} variant="secondary" onPress={() => void exportData()} loading={exporting} />
-      <Text variant="caption">{tr("screens.settings.exportHint")}</Text>
-      <Button title={tr("screens.settings.deleteAccount")} variant="danger" onPress={confirmDelete} />
+      <Card>
+        <Text variant="heading">{tr("screens.settings.tools")}</Text>
+        <NavRow icon="heart-outline" label={tr("screens.settings.health")} onPress={() => router.push("/health")} />
+        <NavRow icon="restaurant-outline" label={tr("recipes.title")} onPress={() => router.push("/recipes")} />
+        <NavRow icon="notifications-outline" label={tr("screens.settings.reminders")} onPress={() => router.push("/reminders")} />
+        <NavRow icon="calendar-outline" label={tr("screens.settings.dailyPlan")} onPress={() => router.push("/plan")} last />
+      </Card>
+      <Card>
+        <Text variant="heading">{tr("screens.settings.account")}</Text>
+        <NavRow icon="download-outline" label={tr("screens.settings.exportData")} onPress={() => void exportData()} loading={exporting} />
+        <Text variant="caption">{tr("screens.settings.exportHint")}</Text>
+        <NavRow icon="log-out-outline" label={tr("screens.settings.logOut")} onPress={() => void logout()} last />
+      </Card>
+      <DeleteAccountButton title={tr("screens.settings.deleteAccount")} onPress={confirmDelete} />
+      <LegalLinks color={theme.text} />
     </Screen>
   );
 }

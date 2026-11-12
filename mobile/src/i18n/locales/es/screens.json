@@ -114,6 +114,7 @@
   },
   "settings": {
     "account": "Cuenta",
+    "tools": "Herramientas",
     "freePlan": "Plan gratuito",
     "premium": "Premium",
     "until": "hasta el {{date}}",

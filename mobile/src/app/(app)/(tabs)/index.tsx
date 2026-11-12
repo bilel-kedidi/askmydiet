@@ -114,6 +114,11 @@ export default function Today() {
             </Card>
           </Pressable>
 
+          <ButtonRow>
+            <Button title={tr("screens.today.logMeal")} onPress={() => (dayParams ? router.push({ pathname: "/add-meal", params: dayParams }) : router.push("/meals"))} />
+            <Button title={tr("screens.today.logWorkout")} variant="secondary" onPress={() => router.push({ pathname: "/add-workout", params: { ...dayParams, next: "workouts" } })} />
+          </ButtonRow>
+
           <Row style={{ alignItems: "stretch" }}>
             {([
               ["carbs", d.macros.carbs_g, d.macros.targets?.carbs_g, theme.carbs],
@@ -194,11 +199,6 @@ export default function Today() {
           ) : null}
         </>
       ) : null}
-
-      <ButtonRow>
-        <Button title={tr("screens.today.logMeal")} onPress={() => (dayParams ? router.push({ pathname: "/add-meal", params: dayParams }) : router.push("/meals"))} />
-        <Button title={tr("screens.today.logWorkout")} variant="secondary" onPress={() => router.push({ pathname: "/add-workout", params: { ...dayParams, next: "workouts" } })} />
-      </ButtonRow>
 
       <Text variant="heading">{isToday ? tr("screens.today.todaysPlan") : tr("screens.today.planFor", { day: formatDay(date, today) })}</Text>
       <QueryState loading={plan.isPending} error={plan.error} onRetry={plan.refetch} />

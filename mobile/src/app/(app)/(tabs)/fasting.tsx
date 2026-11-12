@@ -153,11 +153,11 @@ export default function Fasting() {
                 const x = find(key);
                 const on = picked === key;
                 return (
-                  <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={protocolLabel(key, x?.hours ?? 0)} onPress={() => setPicked(key)}
-                    style={{ flex: 1, backgroundColor: tier.color, borderRadius: 18, padding: spacing.md, borderWidth: 2, borderColor: on ? "#FFFFFF" : "transparent", minHeight: 78, justifyContent: "space-between" }}>
+                  <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${protocolLabel(key, x?.hours ?? 0)}${x && !x.available ? `, ${tr("fasting.premium")}` : ""}`} onPress={() => setPicked(key)}
+                    style={{ flex: 1, backgroundColor: tier.color, borderRadius: 18, padding: spacing.md, borderWidth: 3, borderColor: on ? "#FFFFFF" : "transparent", minHeight: 78, justifyContent: "space-between" }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                       <Text style={{ color: D.ink, fontSize: 22, fontWeight: "700" }}>{key === "custom" ? tr("fasting.tier.custom") : protocolLabel(key, x?.hours ?? 0)}</Text>
-                      {x && !x.available ? <View style={{ backgroundColor: D.ink, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 }}><Text variant="caption" style={{ color: tier.color, fontWeight: "700" }}>{tr("fasting.premium")}</Text></View> : on ? <Ionicons name="checkmark-circle" size={20} color={D.ink} /> : null}
+                      {x && !x.available ? <View accessibilityLabel={tr("fasting.premium")} style={{ backgroundColor: D.ink, borderRadius: 99, width: 26, height: 26, alignItems: "center", justifyContent: "center" }}><Ionicons name="lock-closed" size={14} color={tier.color} /></View> : on ? <Ionicons name="checkmark-circle" size={20} color={D.ink} /> : null}
                     </View>
                     <Text variant="caption" style={{ color: D.ink }}>{tr(`fasting.desc.${key}`)}</Text>
                   </Pressable>
