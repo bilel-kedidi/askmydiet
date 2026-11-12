@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Image, Pressable, TextInput, View } from "react-native";
@@ -119,19 +119,37 @@ export default function AddMeal() {
     applyGrams(p, String(p.servingG ?? 100));
   };
 
-  const search = async () => {
-    if (searching || query.trim().length < 2) return;
+  const searchSeq = useRef(0);
+  const search = async (q = query) => {
+    if (q.trim().length < 2) return;
+    const seq = ++searchSeq.current;
     setSearching(true);
     setError(null);
     try {
-      setFound(await searchProducts(query));
+      const res = await searchProducts(q);
+      if (seq === searchSeq.current) setFound(res);
     } catch {
-      setFound(null);
-      setError(tr("forms.addMeal.lookupFailed"));
+      if (seq === searchSeq.current) {
+        setFound(null);
+        setError(tr("forms.addMeal.lookupFailed"));
+      }
     } finally {
-      setSearching(false);
+      if (seq === searchSeq.current) setSearching(false);
     }
   };
+
+  // Search as you type: wait for a short pause, and drop answers for text that has since changed.
+  useEffect(() => {
+    if (mode !== "search") return;
+    if (query.trim().length < 2) {
+      searchSeq.current++;
+      setSearching(false);
+      return;
+    }
+    const id = setTimeout(() => void search(query), 400);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, mode]);
 
   const useRecent = (f: Favorite) => {
     setMode("manual");
@@ -280,7 +298,7 @@ export default function AddMeal() {
               placeholder={tr("forms.addMeal.searchPlaceholder")}
               placeholderTextColor={t.muted}
               value={query}
-              onChangeText={(v) => { setQuery(v); if (!v.trim()) setFound(null); }}
+              onChangeText={(v) => { setQuery(v); if (v.trim().length < 2) setFound(null); }}
               returnKeyType="search"
               onSubmitEditing={() => void search()}
               autoCapitalize="none"
@@ -348,7 +366,14 @@ export default function AddMeal() {
               <Text variant="caption">{tr("forms.addMeal.resultsCount", { n: found.length })}</Text>
               <Card>
                 {found.map((p, k) => (
-                  <Pressable key={`${p.name}|${k}`} accessibilityRole="button" accessibilityLabel={`${p.name}, ${Math.round(p.per100.kcal)} ${tr("screens.kcal")}`} onPress={() => choose(p)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, paddingVertical: 6 }}>
+                  <Pressable key={`${p.name}|${k}`} accessibilityRole="button" accessibilityLabel={`${p.name}, ${Math.round(p.per100.kcal)} ${tr("screens.kcal")}`} onPress={() => choose(p)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, paddingVertical: 8 }}>
+                    {p.imageUrl ? (
+                      <Image source={{ uri: p.imageUrl }} accessibilityIgnoresInvertColors style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: t.border }} />
+                    ) : (
+                      <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: t.tint, alignItems: "center", justifyContent: "center" }}>
+                        <Ionicons name="nutrition-outline" size={22} color={t.muted as string} />
+                      </View>
+                    )}
                     <Text style={{ flex: 1 }}>{p.name}</Text>
                     <Text variant="caption">{Math.round(p.per100.kcal)} {tr("forms.addMeal.per100")}</Text>
                   </Pressable>

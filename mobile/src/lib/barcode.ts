@@ -1,7 +1,7 @@
 // Packaged-food lookup through Open Food Facts (open database, no key). The barcode goes straight from the phone to
 // openfoodfacts.org; nothing about the user is sent, and our server never sees it.
 const ENDPOINT = "https://world.openfoodfacts.org/api/v2/product";
-const FIELDS = "product_name,brands,nutriments,serving_quantity";
+const FIELDS = "product_name,brands,nutriments,serving_quantity,image_small_url,image_front_small_url";
 
 export type Product = {
   name: string;
@@ -9,12 +9,14 @@ export type Product = {
   per100: { kcal: number; protein_g: number | null; carbs_g: number | null; fat_g: number | null };
   /** Grams in one labelled serving, when the label says. */
   servingG: number | null;
+  /** Small product photo, when the database has one. */
+  imageUrl?: string;
 };
 
 type Nutriments = Record<string, unknown>;
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 
-type RawProduct = { product_name?: string; brands?: string | string[]; nutriments?: Nutriments; serving_quantity?: unknown };
+type RawProduct = { product_name?: string; brands?: string | string[]; nutriments?: Nutriments; serving_quantity?: unknown; image_small_url?: unknown; image_front_small_url?: unknown };
 
 /** Turns one Open Food Facts product into a Product, or null when it has no name or no calories. */
 function toProduct(raw: RawProduct): Product | null {
@@ -28,10 +30,12 @@ function toProduct(raw: RawProduct): Product | null {
   if (kcal === null || !name) return null;
   const brand = (Array.isArray(raw.brands) ? (raw.brands[0] ?? "") : (raw.brands ?? "").split(",")[0]).trim();
   const serving = num(raw.serving_quantity);
+  const img = [raw.image_front_small_url, raw.image_small_url].find((u): u is string => typeof u === "string" && /^https?:\/\//.test(u));
   return {
     name: brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name,
     per100: { kcal, protein_g: num(n["proteins_100g"]), carbs_g: num(n["carbohydrates_100g"]), fat_g: num(n["fat_100g"]) },
     servingG: serving !== null && serving > 0 ? serving : null,
+    ...(img ? { imageUrl: img } : {}),
   };
 }
 
