@@ -133,6 +133,96 @@
     "deleteTitle": "Rezept löschen?",
     "deleteBody": "Es wird aus deiner Liste entfernt.",
     "notFound": "Dieses Rezept gibt es nicht mehr.",
-    "more": "+{{n}} weitere"
+    "more": "+{{n}} weitere",
+    "addPhoto": "Eigenes Foto hinzufügen",
+    "changePhoto": "Foto ändern",
+    "removePhoto": "Foto entfernen",
+    "photoFailed": "Das Foto konnte nicht gespeichert werden. Versuche es erneut."
+  },
+  "recipeCatalog": {
+    "title": "Rezeptideen",
+    "intro": "Rezepte für dich: nur Lebensmittel, die du isst und bei dir findest.",
+    "setupTitle": "Was isst du?",
+    "setupBody": "Beantworte einmal ein paar Fragen. Wir schlagen nur passende Rezepte vor.",
+    "country": "Land",
+    "countryHint": "z. B. Tunesien, Deutschland, Kanada",
+    "diet": "Ernährungsweise",
+    "allergens": "Allergien",
+    "excluded": "Lebensmittel, die du nicht isst",
+    "excludedHint": "Mit Kommas trennen, z. B. Pilze, Thunfisch",
+    "equipment": "Deine Küche",
+    "time": "Kochzeit",
+    "budget": "Budget",
+    "household": "Personen",
+    "save": "Speichern und Rezepte zeigen",
+    "saving": "Speichern…",
+    "generate": "Rezepte erstellen",
+    "generating": "Ideen werden gekocht… einen Moment",
+    "more": "Mehr erstellen",
+    "edit": "Meine Ernährungsregeln ändern",
+    "empty": "Noch keine Rezepte. Erstelle die ersten.",
+    "limit": "Du hast das Tageslimit für Rezeptideen erreicht.",
+    "limitUpgrade": "Premium gibt dir jeden Tag mehr Rezeptideen.",
+    "failed": "Rezepte konnten gerade nicht erstellt werden. Versuche es später erneut.",
+    "dropped": "Einige Ideen wurden entfernt, weil sie nicht zu deinen Regeln passten.",
+    "check": "Prüfe vor dem Kochen immer die Etiketten auf Allergene.",
+    "minutes": "{{n}} Min.",
+    "diets": {
+      "none": "Keine Einschränkung",
+      "vegetarian": "Vegetarisch",
+      "vegan": "Vegan",
+      "pescatarian": "Pescetarisch",
+      "halal": "Halal",
+      "kosher": "Koscher"
+    },
+    "allergenItems": {
+      "peanuts": "Erdnüsse",
+      "tree_nuts": "Schalenfrüchte",
+      "milk": "Milch",
+      "eggs": "Eier",
+      "gluten": "Gluten",
+      "soy": "Soja",
+      "fish": "Fisch",
+      "shellfish": "Krustentiere",
+      "sesame": "Sesam"
+    },
+    "equipmentItems": {
+      "oven": "Backofen",
+      "stove": "Herd",
+      "microwave": "Mikrowelle",
+      "air_fryer": "Heißluftfritteuse",
+      "blender": "Mixer"
+    },
+    "budgets": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Unbegrenzt"
+    },
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "stepOf": "Schritt {{n}} von {{total}}",
+    "questions": {
+      "country": "Wo wohnst du?",
+      "diet": "Hältst du eine Diät ein?",
+      "allergens": "Allergien?",
+      "excluded": "Etwas, das du nicht isst?",
+      "kitchen": "Womit kochst du?",
+      "style": "Wie kochst du gern?"
+    },
+    "why": {
+      "country": "Damit wir nur Zutaten nutzen, die du dort findest.",
+      "allergens": "Die verwenden wir nie.",
+      "excluded": "Optional. Wir lassen sie weg."
+    },
+    "styleLabel": "Ernährungsstil (beliebig)",
+    "styleItems": {
+      "keto": "Keto",
+      "paleo": "Paleo",
+      "low_carb": "Low Carb",
+      "high_protein": "Eiweißreich",
+      "gluten_free": "Glutenfrei",
+      "eco": "Umweltfreundlich"
+    }
   }
 }

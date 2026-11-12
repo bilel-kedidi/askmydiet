@@ -53,6 +53,7 @@ export default function Settings() {
   const deleteHistory = useDeleteCoachHistory();
   const units = useAuth(selectUnits);
   const sub = useSubscription().data;
+  const recipeCatalog = sub?.features.recipe_catalog === true;
   const { data: p } = useProfile();
   const coachLink = useCoachLink().data;
   const leaveCoach = useLeaveCoach();
@@ -149,6 +150,7 @@ export default function Settings() {
         <Text variant="heading">{tr("screens.settings.tools")}</Text>
         <NavRow icon="heart-outline" label={tr("screens.settings.health")} onPress={() => router.push("/health")} />
         <NavRow icon="restaurant-outline" label={tr("recipes.title")} onPress={() => router.push("/recipes")} />
+        {recipeCatalog ? <NavRow icon="sparkles-outline" label={tr("recipeCatalog.title")} onPress={() => router.push("/recipe-catalog")} /> : null}
         <NavRow icon="notifications-outline" label={tr("screens.settings.reminders")} onPress={() => router.push("/reminders")} />
         <NavRow icon="calendar-outline" label={tr("screens.settings.dailyPlan")} onPress={() => router.push("/plan")} last />
       </Card>

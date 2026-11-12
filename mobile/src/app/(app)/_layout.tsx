@@ -73,6 +73,7 @@ export default function AppLayout() {
       <Stack.Screen name="health" options={{ title: "Health data" }} />
       <Stack.Screen name="recipes" options={{ title: tr("recipes.title") }} />
       <Stack.Screen name="recipe" options={{ title: tr("recipes.title") }} />
+      <Stack.Screen name="recipe-catalog" options={{ title: tr("recipeCatalog.title") }} />
       <Stack.Screen name="reminders" options={{ title: "Reminders" }} />
       <Stack.Screen name="reminder-item" options={{ title: "Reminder", presentation: "modal" }} />
     </Stack>

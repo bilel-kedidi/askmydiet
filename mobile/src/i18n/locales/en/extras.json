@@ -133,6 +133,96 @@
     "deleteTitle": "Delete recipe?",
     "deleteBody": "It will be removed from your list.",
     "notFound": "This recipe no longer exists.",
-    "more": "+{{n}} more"
+    "more": "+{{n}} more",
+    "addPhoto": "Add my photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "photoFailed": "Couldn't save the photo. Try again."
+  },
+  "recipeCatalog": {
+    "title": "Recipe ideas",
+    "intro": "Recipes made for you: only food you eat and can find where you live.",
+    "setupTitle": "Tell us what you eat",
+    "setupBody": "Answer a few questions once. We only suggest recipes that fit.",
+    "country": "Country",
+    "countryHint": "e.g. USA, France, Canada",
+    "diet": "Diet",
+    "allergens": "Allergies",
+    "excluded": "Foods you don't eat",
+    "excludedHint": "Separate with commas, e.g. mushrooms, tuna",
+    "equipment": "Your kitchen",
+    "time": "Time to cook",
+    "budget": "Budget",
+    "household": "People you cook for",
+    "save": "Save and show recipes",
+    "saving": "Saving…",
+    "generate": "Generate recipes",
+    "generating": "Cooking up ideas… this takes a moment",
+    "more": "Generate more",
+    "edit": "Change my food rules",
+    "empty": "No recipes yet. Generate your first ones.",
+    "limit": "You've reached today's limit for recipe ideas.",
+    "limitUpgrade": "Premium gives you more recipe ideas every day.",
+    "failed": "Couldn't create recipes right now. Try again later.",
+    "dropped": "Some ideas were removed because they didn't match your food rules.",
+    "check": "Always check labels for allergens before you cook.",
+    "minutes": "{{n}} min",
+    "diets": {
+      "none": "No restriction",
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "pescatarian": "Pescatarian",
+      "halal": "Halal",
+      "kosher": "Kosher"
+    },
+    "allergenItems": {
+      "peanuts": "Peanuts",
+      "tree_nuts": "Tree nuts",
+      "milk": "Milk",
+      "eggs": "Eggs",
+      "gluten": "Gluten",
+      "soy": "Soy",
+      "fish": "Fish",
+      "shellfish": "Shellfish",
+      "sesame": "Sesame"
+    },
+    "equipmentItems": {
+      "oven": "Oven",
+      "stove": "Stove",
+      "microwave": "Microwave",
+      "air_fryer": "Air fryer",
+      "blender": "Blender"
+    },
+    "budgets": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "No limit"
+    },
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "stepOf": "Step {{n}} of {{total}}",
+    "questions": {
+      "country": "Where do you live?",
+      "diet": "Do you follow a diet?",
+      "allergens": "Any allergies?",
+      "excluded": "Anything you don't eat?",
+      "kitchen": "What do you cook with?",
+      "style": "How do you like to cook?"
+    },
+    "why": {
+      "country": "So we only use ingredients you can find there.",
+      "allergens": "We will never use these.",
+      "excluded": "Optional. We'll leave these out."
+    },
+    "styleLabel": "Food style (pick any)",
+    "styleItems": {
+      "keto": "Keto",
+      "paleo": "Paleo",
+      "low_carb": "Low carb",
+      "high_protein": "High protein",
+      "gluten_free": "Gluten free",
+      "eco": "Eco-friendly"
+    }
   }
 }

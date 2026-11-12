@@ -168,8 +168,25 @@ export type Recipe = {
   protein_g_per_serving: number | null;
   ingredients: string[];
   steps: string[];
+  source?: "coach" | "catalog";
+  photo_path?: string | null;
+  minutes?: number | null;
+  meal_type?: MealType | null;
   created_at: string;
 };
+
+export type RecipePreferences = {
+  country: string | null;
+  diet: "none" | "vegetarian" | "vegan" | "pescatarian" | "halal" | "kosher";
+  styles: string[];
+  allergens: string[];
+  excluded_foods: string[];
+  equipment: string[];
+  max_minutes: number;
+  budget: "low" | "medium" | "high";
+  household: number;
+};
+export type RecipePreferencesResponse = { preferences: RecipePreferences; configured: boolean };
 
 export type CoachMessage = {
   id: string;
@@ -256,7 +273,7 @@ export type Subscription = {
   expires_at: string | null;
   limits: { coach_messages_per_day: number; estimates_per_day: number };
   usage: { coach_messages_today: number; estimates_today: number };
-  features: { ai_checkins: boolean };
+  features: { ai_checkins: boolean; recipe_catalog?: boolean };
   trial?: boolean;
   upgrade_available: boolean;
   ads_enabled: boolean;

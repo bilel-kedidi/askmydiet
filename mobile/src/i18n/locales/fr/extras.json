@@ -133,6 +133,96 @@
     "deleteTitle": "Supprimer la recette ?",
     "deleteBody": "Elle sera retirée de ta liste.",
     "notFound": "Cette recette n'existe plus.",
-    "more": "+{{n}} autres"
+    "more": "+{{n}} autres",
+    "addPhoto": "Ajouter ma photo",
+    "changePhoto": "Changer la photo",
+    "removePhoto": "Supprimer la photo",
+    "photoFailed": "Impossible d'enregistrer la photo. Réessaie."
+  },
+  "recipeCatalog": {
+    "title": "Idées de recettes",
+    "intro": "Des recettes pour toi : seulement des aliments que tu manges et que tu trouves où tu vis.",
+    "setupTitle": "Dis-nous ce que tu manges",
+    "setupBody": "Réponds à quelques questions une seule fois. On ne te propose que des recettes adaptées.",
+    "country": "Pays",
+    "countryHint": "ex. USA, France, Canada",
+    "diet": "Régime",
+    "allergens": "Allergies",
+    "excluded": "Aliments que tu ne manges pas",
+    "excludedHint": "Sépare par des virgules, ex. champignons, thon",
+    "equipment": "Ta cuisine",
+    "time": "Temps de cuisine",
+    "budget": "Budget",
+    "household": "Nombre de personnes",
+    "save": "Enregistrer et voir les recettes",
+    "saving": "Enregistrement…",
+    "generate": "Générer des recettes",
+    "generating": "On prépare des idées… un instant",
+    "more": "En générer d'autres",
+    "edit": "Modifier mes règles alimentaires",
+    "empty": "Pas encore de recettes. Génère les premières.",
+    "limit": "Tu as atteint la limite du jour pour les idées de recettes.",
+    "limitUpgrade": "Premium te donne plus d'idées de recettes chaque jour.",
+    "failed": "Impossible de créer des recettes pour le moment. Réessaie plus tard.",
+    "dropped": "Certaines idées ont été retirées car elles ne respectaient pas tes règles alimentaires.",
+    "check": "Vérifie toujours les étiquettes pour les allergènes avant de cuisiner.",
+    "minutes": "{{n}} min",
+    "diets": {
+      "none": "Aucune restriction",
+      "vegetarian": "Végétarien",
+      "vegan": "Végan",
+      "pescatarian": "Pescétarien",
+      "halal": "Halal",
+      "kosher": "Casher"
+    },
+    "allergenItems": {
+      "peanuts": "Arachides",
+      "tree_nuts": "Fruits à coque",
+      "milk": "Lait",
+      "eggs": "Œufs",
+      "gluten": "Gluten",
+      "soy": "Soja",
+      "fish": "Poisson",
+      "shellfish": "Crustacés",
+      "sesame": "Sésame"
+    },
+    "equipmentItems": {
+      "oven": "Four",
+      "stove": "Plaques",
+      "microwave": "Micro-ondes",
+      "air_fryer": "Airfryer",
+      "blender": "Blender"
+    },
+    "budgets": {
+      "low": "Serré",
+      "medium": "Moyen",
+      "high": "Sans limite"
+    },
+    "next": "Suivant",
+    "back": "Retour",
+    "skip": "Passer",
+    "stepOf": "Étape {{n}} sur {{total}}",
+    "questions": {
+      "country": "Où habites-tu ?",
+      "diet": "Suis-tu un régime ?",
+      "allergens": "Des allergies ?",
+      "excluded": "Des aliments que tu ne manges pas ?",
+      "kitchen": "Avec quoi cuisines-tu ?",
+      "style": "Comment aimes-tu cuisiner ?"
+    },
+    "why": {
+      "country": "Pour n'utiliser que des ingrédients que tu trouves là-bas.",
+      "allergens": "On ne les utilisera jamais.",
+      "excluded": "Facultatif. On les laissera de côté."
+    },
+    "styleLabel": "Style d'alimentation (au choix)",
+    "styleItems": {
+      "keto": "Keto",
+      "paleo": "Paléo",
+      "low_carb": "Pauvre en glucides",
+      "high_protein": "Riche en protéines",
+      "gluten_free": "Sans gluten",
+      "eco": "Écologique"
+    }
   }
 }

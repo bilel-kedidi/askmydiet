@@ -133,6 +133,96 @@
     "deleteTitle": "Tarif silinsin mi?",
     "deleteBody": "Listenden kaldırılacak.",
     "notFound": "Bu tarif artık yok.",
-    "more": "+{{n}} tane daha"
+    "more": "+{{n}} tane daha",
+    "addPhoto": "Fotoğrafımı ekle",
+    "changePhoto": "Fotoğrafı değiştir",
+    "removePhoto": "Fotoğrafı kaldır",
+    "photoFailed": "Fotoğraf kaydedilemedi. Tekrar dene."
+  },
+  "recipeCatalog": {
+    "title": "Tarif fikirleri",
+    "intro": "Senin için tarifler: yalnızca yediğin ve yaşadığın yerde bulabileceğin yiyecekler.",
+    "setupTitle": "Ne yediğini anlat",
+    "setupBody": "Birkaç soruyu bir kez yanıtla. Sadece uygun tarifler öneririz.",
+    "country": "Ülke",
+    "countryHint": "örn. Tunus, Türkiye, Kanada",
+    "diet": "Beslenme düzeni",
+    "allergens": "Alerjiler",
+    "excluded": "Yemediğin yiyecekler",
+    "excludedHint": "Virgülle ayır, örn. mantar, ton balığı",
+    "equipment": "Mutfağın",
+    "time": "Pişirme süresi",
+    "budget": "Bütçe",
+    "household": "Kişi sayısı",
+    "save": "Kaydet ve tarifleri göster",
+    "saving": "Kaydediliyor…",
+    "generate": "Tarif oluştur",
+    "generating": "Fikirler hazırlanıyor… bir an",
+    "more": "Daha fazla oluştur",
+    "edit": "Yeme kurallarımı değiştir",
+    "empty": "Henüz tarif yok. İlklerini oluştur.",
+    "limit": "Bugünkü tarif fikri sınırına ulaştın.",
+    "limitUpgrade": "Premium her gün daha fazla tarif fikri verir.",
+    "failed": "Şu an tarif oluşturulamadı. Daha sonra tekrar dene.",
+    "dropped": "Bazı fikirler yeme kurallarına uymadığı için kaldırıldı.",
+    "check": "Pişirmeden önce alerjenler için etiketleri her zaman kontrol et.",
+    "minutes": "{{n}} dk",
+    "diets": {
+      "none": "Kısıtlama yok",
+      "vegetarian": "Vejetaryen",
+      "vegan": "Vegan",
+      "pescatarian": "Peskataryen",
+      "halal": "Helal",
+      "kosher": "Koşer"
+    },
+    "allergenItems": {
+      "peanuts": "Yer fıstığı",
+      "tree_nuts": "Sert kabuklu yemişler",
+      "milk": "Süt",
+      "eggs": "Yumurta",
+      "gluten": "Gluten",
+      "soy": "Soya",
+      "fish": "Balık",
+      "shellfish": "Kabuklu deniz ürünleri",
+      "sesame": "Susam"
+    },
+    "equipmentItems": {
+      "oven": "Fırın",
+      "stove": "Ocak",
+      "microwave": "Mikrodalga",
+      "air_fryer": "Air fryer",
+      "blender": "Blender"
+    },
+    "budgets": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Sınırsız"
+    },
+    "next": "İleri",
+    "back": "Geri",
+    "skip": "Atla",
+    "stepOf": "Adım {{n}} / {{total}}",
+    "questions": {
+      "country": "Nerede yaşıyorsun?",
+      "diet": "Bir diyet uyguluyor musun?",
+      "allergens": "Alerjin var mı?",
+      "excluded": "Yemediğin bir şey var mı?",
+      "kitchen": "Neyle pişiriyorsun?",
+      "style": "Nasıl pişirmeyi seversin?"
+    },
+    "why": {
+      "country": "Sadece orada bulabileceğin malzemeleri kullanalım diye.",
+      "allergens": "Bunları asla kullanmayacağız.",
+      "excluded": "İsteğe bağlı. Bunları dışarıda bırakırız."
+    },
+    "styleLabel": "Beslenme tarzı (istediklerini seç)",
+    "styleItems": {
+      "keto": "Keto",
+      "paleo": "Paleo",
+      "low_carb": "Düşük karbonhidrat",
+      "high_protein": "Yüksek protein",
+      "gluten_free": "Glutensiz",
+      "eco": "Çevre dostu"
+    }
   }
 }

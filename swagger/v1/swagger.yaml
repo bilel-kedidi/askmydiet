@@ -1482,6 +1482,9 @@ paths:
                     properties:
                       ai_checkins:
                         type: boolean
+                      recipe_catalog:
+                        type: boolean
+                        description: Feature flag. Recipe catalog endpoints answer 404 when false.
                   upgrade_available:
                     type: boolean
                   ads_enabled:

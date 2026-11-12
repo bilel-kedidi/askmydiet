@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Recipe } from "@/api/types";
 import { Button, Card, Row, Text, useTheme } from "@/ui";
+import { AuthImage } from "@/ui/AuthImage";
 
 const PREVIEW = 3;
 
@@ -25,6 +26,13 @@ export function RecipeEmoji({ emoji, size = 56 }: { emoji: string | null; size?:
   );
 }
 
+/** The user's own photo of the dish when there is one, otherwise the emoji tile. */
+export function RecipeThumb({ recipe, size = 56 }: { recipe: Recipe; size?: number }) {
+  return recipe.photo_path
+    ? <AuthImage path={`${recipe.photo_path}?size=thumb`} style={{ width: size, height: size, borderRadius: size * 0.3 }} />
+    : <RecipeEmoji emoji={recipe.emoji} size={size} />;
+}
+
 /** A recipe the coach wrote: title, key numbers and the first ingredients, opening the full recipe. */
 export function RecipeCard({ recipe }: { recipe: Recipe }) {
   const { t: tr } = useTranslation();
@@ -35,7 +43,7 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
   return (
     <Card>
       <Row style={{ justifyContent: "flex-start" }}>
-        <RecipeEmoji emoji={recipe.emoji} />
+        <RecipeThumb recipe={recipe} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="heading">{recipe.title}</Text>
           <Text variant="caption">{recipeMeta(recipe, tr)}</Text>

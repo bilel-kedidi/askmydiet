@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_110001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_12_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -245,6 +245,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_110001) do
     t.datetime "updated_at", null: false
     t.integer "daily_water_target_ml"
     t.string "goal_type", default: "lose", null: false
+    t.jsonb "recipe_preferences", default: {}, null: false
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -289,8 +290,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_110001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "emoji"
+    t.string "source", default: "coach", null: false
+    t.integer "minutes"
+    t.string "meal_type"
     t.index ["message_id"], name: "index_recipes_on_message_id"
     t.index ["user_id", "created_at"], name: "index_recipes_on_user_id_and_created_at"
+    t.index ["user_id", "source", "created_at"], name: "index_recipes_on_user_id_and_source_and_created_at"
     t.index ["user_id"], name: "index_recipes_on_user_id"
   end
 

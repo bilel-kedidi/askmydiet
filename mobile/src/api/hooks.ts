@@ -2,10 +2,10 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey 
 
 import { ApiError, api } from "./client";
 import { offlineQueue } from "@/lib/offlineQueue";
-import { uploadProgressPhoto } from "./meals";
+import { uploadProgressPhoto, uploadRecipePhoto } from "./meals";
 import type {
   ActivitySuggestion, CoachChat, HealthStatus,
-  CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PromoResponse, PlanItem, Profile, Recipe, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
+  CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PromoResponse, PlanItem, Profile, MealType, Recipe, RecipePreferences, RecipePreferencesResponse, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
 
@@ -29,6 +29,7 @@ export const keys = {
   coach: ["coach"] as const,
   coachChats: ["coach", "chats"] as const,
   recipes: ["recipes"] as const,
+  recipePrefs: ["recipe_preferences"] as const,
   savedFoods: ["saved_foods"] as const,
   progressPhotos: ["progress_photos"] as const,
   subscription: ["subscription"] as const,
@@ -220,6 +221,20 @@ export const useDecideProposal = () =>
 export const useRecipes = () => useQuery({ queryKey: keys.recipes, queryFn: () => api.get<Collection<Recipe>>("/recipes") });
 
 // Recipes also appear as cards inside the chat, so the chat is refreshed too.
+// Recipe catalog (behind the server's recipe_catalog flag): the user's food rules, and recipes generated from them.
+export const useRecipeCatalogEnabled = () => useSubscription().data?.features.recipe_catalog === true;
+export const useRecipePreferences = (enabled = true) =>
+  useQuery({ queryKey: keys.recipePrefs, queryFn: () => api.get<RecipePreferencesResponse>("/recipe_preferences"), enabled });
+export const useSaveRecipePreferences = () =>
+  useInvalidating((p: RecipePreferences) => api.patch<RecipePreferencesResponse>("/recipe_preferences", p), keys.recipePrefs);
+export const useCatalogRecipes = (enabled = true) =>
+  useQuery({ queryKey: [...keys.recipes, "catalog"], queryFn: () => api.get<Collection<Recipe>>("/recipes", { source: "catalog" }), enabled });
+export const useGenerateRecipes = () =>
+  useInvalidating((v: { meal_type?: MealType } | void) => api.post<{ data: Recipe[]; dropped: number }>("/recipe_catalog", v ? { meal_type: v.meal_type } : {}), keys.recipes, keys.subscription);
+
+export const useUploadRecipePhoto = () => useInvalidating((v: { id: string; photoUri: string }) => uploadRecipePhoto(v), keys.recipes);
+export const useDeleteRecipePhoto = () => useInvalidating((id: string) => api.delete(`/recipes/${id}/photo`), keys.recipes);
+
 export const useDeleteRecipe = () => useInvalidating((id: string) => api.delete(`/recipes/${id}`), keys.recipes, keys.coach);
 
 export const useSavedFoods = () => useQuery({ queryKey: keys.savedFoods, queryFn: () => api.get<Collection<SavedFood>>("/saved_foods") });

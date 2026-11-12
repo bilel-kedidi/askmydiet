@@ -133,6 +133,96 @@
     "deleteTitle": "Eliminare la ricetta?",
     "deleteBody": "Verrà rimossa dalla tua lista.",
     "notFound": "Questa ricetta non esiste più.",
-    "more": "+{{n}} altri"
+    "more": "+{{n}} altri",
+    "addPhoto": "Aggiungi la mia foto",
+    "changePhoto": "Cambia foto",
+    "removePhoto": "Rimuovi foto",
+    "photoFailed": "Impossibile salvare la foto. Riprova."
+  },
+  "recipeCatalog": {
+    "title": "Idee per ricette",
+    "intro": "Ricette fatte per te: solo cibi che mangi e che trovi dove vivi.",
+    "setupTitle": "Dicci cosa mangi",
+    "setupBody": "Rispondi a qualche domanda una sola volta. Ti proponiamo solo ricette adatte.",
+    "country": "Paese",
+    "countryHint": "es. USA, Italia, Canada",
+    "diet": "Dieta",
+    "allergens": "Allergie",
+    "excluded": "Cibi che non mangi",
+    "excludedHint": "Separa con virgole, es. funghi, tonno",
+    "equipment": "La tua cucina",
+    "time": "Tempo in cucina",
+    "budget": "Budget",
+    "household": "Persone",
+    "save": "Salva e mostra le ricette",
+    "saving": "Salvataggio…",
+    "generate": "Genera ricette",
+    "generating": "Stiamo preparando idee… un attimo",
+    "more": "Generane altre",
+    "edit": "Modifica le mie regole alimentari",
+    "empty": "Ancora nessuna ricetta. Genera le prime.",
+    "limit": "Hai raggiunto il limite di oggi per le idee di ricette.",
+    "limitUpgrade": "Premium ti dà più idee di ricette ogni giorno.",
+    "failed": "Impossibile creare ricette al momento. Riprova più tardi.",
+    "dropped": "Alcune idee sono state rimosse perché non rispettavano le tue regole.",
+    "check": "Controlla sempre le etichette per gli allergeni prima di cucinare.",
+    "minutes": "{{n}} min",
+    "diets": {
+      "none": "Nessuna restrizione",
+      "vegetarian": "Vegetariana",
+      "vegan": "Vegana",
+      "pescatarian": "Pescetariana",
+      "halal": "Halal",
+      "kosher": "Kasher"
+    },
+    "allergenItems": {
+      "peanuts": "Arachidi",
+      "tree_nuts": "Frutta a guscio",
+      "milk": "Latte",
+      "eggs": "Uova",
+      "gluten": "Glutine",
+      "soy": "Soia",
+      "fish": "Pesce",
+      "shellfish": "Crostacei",
+      "sesame": "Sesamo"
+    },
+    "equipmentItems": {
+      "oven": "Forno",
+      "stove": "Fornelli",
+      "microwave": "Microonde",
+      "air_fryer": "Friggitrice ad aria",
+      "blender": "Frullatore"
+    },
+    "budgets": {
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Nessun limite"
+    },
+    "next": "Avanti",
+    "back": "Indietro",
+    "skip": "Salta",
+    "stepOf": "Passo {{n}} di {{total}}",
+    "questions": {
+      "country": "Dove vivi?",
+      "diet": "Segui una dieta?",
+      "allergens": "Hai allergie?",
+      "excluded": "Qualcosa che non mangi?",
+      "kitchen": "Con cosa cucini?",
+      "style": "Come ti piace cucinare?"
+    },
+    "why": {
+      "country": "Così usiamo solo ingredienti che trovi lì.",
+      "allergens": "Non li useremo mai.",
+      "excluded": "Facoltativo. Li lasceremo fuori."
+    },
+    "styleLabel": "Stile alimentare (a scelta)",
+    "styleItems": {
+      "keto": "Keto",
+      "paleo": "Paleo",
+      "low_carb": "Pochi carboidrati",
+      "high_protein": "Ricca di proteine",
+      "gluten_free": "Senza glutine",
+      "eco": "Ecologica"
+    }
   }
 }

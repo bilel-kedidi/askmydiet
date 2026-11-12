@@ -15,7 +15,7 @@ module Api
           expires_at: current_user.premium? && !current_user.sponsored? ? current_user.plan_expires_at : nil,
           limits: { coach_messages_per_day: limits.coach_messages_per_day, estimates_per_day: limits.estimates_per_day },
           usage: { coach_messages_today: usage[:messages_today], estimates_today: usage[:estimates_today] },
-          features: { ai_checkins: limits.ai_checkins },
+          features: { ai_checkins: limits.ai_checkins, recipe_catalog: Features.enabled?(:recipe_catalog, current_user) },
           ads_enabled: current_user.show_ads?,
           trial: current_user.trial?,
           upgrade_available: !current_user.premium? || current_user.trial?,

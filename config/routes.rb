@@ -102,7 +102,11 @@ Rails.application.routes.draw do
       get "coach/proposals/:id", to: "coach_proposals#show"
       post "coach/proposals/:id/accept", to: "coach_proposals#accept"
       post "coach/proposals/:id/reject", to: "coach_proposals#reject"
-      resources :recipes, only: %i[index show destroy]
+      resources :recipes, only: %i[index show destroy] do
+        resource :photo, controller: "recipe_photos", only: %i[show create destroy]
+      end
+      resource :recipe_preferences, only: %i[show update]
+      resource :recipe_catalog, only: :create
       resources :saved_foods, only: %i[index create update destroy]
       resources :progress_photos, only: %i[index create destroy] do
         get :photo, on: :member

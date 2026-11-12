@@ -1,7 +1,7 @@
 import { File } from "expo-file-system";
 
 import { api } from "./client";
-import type { MealEstimateResponse, ProgressPhoto } from "./types";
+import type { MealEstimateResponse, ProgressPhoto, Recipe } from "./types";
 
 /** Asks the server to estimate a meal's calories from a photo (local file URI) and/or a description. Saves nothing. */
 export function estimateMeal({ photoUri, description }: { photoUri?: string | null; description?: string }) {
@@ -19,4 +19,11 @@ export function uploadProgressPhoto({ photoUri, takenOn, note }: { photoUri: str
   if (note?.trim()) form.append("note", note.trim());
   form.append("photo", new File(photoUri) as unknown as Blob);
   return api.upload<ProgressPhoto>("/progress_photos", form);
+}
+
+/** Uploads the user's own photo of a recipe (local file URI). Replaces any earlier one. */
+export function uploadRecipePhoto({ id, photoUri }: { id: string; photoUri: string }) {
+  const form = new FormData();
+  form.append("photo", new File(photoUri) as unknown as Blob);
+  return api.upload<Recipe>(`/recipes/${id}/photo`, form);
 }
