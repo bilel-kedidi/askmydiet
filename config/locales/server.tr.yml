@@ -42,6 +42,16 @@ tr:
       workout: "Antrenman zamanı"
       weigh_in: "Tartılma zamanı"
       water: "Bir bardak su zamanı"
+      meal_photo:
+        breakfast:
+          title: "Kahvaltı zamanı 📸"
+        lunch:
+          title: "Öğle yemeği zamanı 📸"
+        dinner:
+          title: "Akşam yemeği zamanı 📸"
+        snack:
+          title: "Atıştırma zamanı 📸"
+        body: "Yemeğinin fotoğrafını çek, kalorisini tahmin edeyim."
     trial:
       ending_title: "Ücretsiz deneme süren yakında bitiyor"
       ending_body: "Uygulamadan abone olarak koçunu, fotoğraftan tahminleri ve haftalık değerlendirmeleri korumaya devam et. İstediğin zaman iptal edebilirsin."

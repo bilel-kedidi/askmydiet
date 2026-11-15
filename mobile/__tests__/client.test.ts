@@ -51,9 +51,9 @@ it("calls onUnauthorized on 401 when a token was sent", async () => {
 it("does not treat a failed login as a session expiry", async () => {
   const onUnauthorized = jest.fn();
   configureClient({ token: "stale", onUnauthorized });
-  globalThis.fetch = respond(401, { error: { code: "invalid_credentials", message: "Invalid email or password" } }) as never;
+  globalThis.fetch = respond(401, { error: { code: "invalid_credentials", message: "Google sign-in failed" } }) as never;
 
-  await expect(api.post("/auth/login", {}, false)).rejects.toMatchObject({ code: "invalid_credentials" });
+  await expect(api.post("/auth/google", {}, false)).rejects.toMatchObject({ code: "invalid_credentials" });
   expect(onUnauthorized).not.toHaveBeenCalled();
 });
 

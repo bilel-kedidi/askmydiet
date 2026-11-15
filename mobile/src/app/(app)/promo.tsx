@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
@@ -43,6 +43,9 @@ function Hero({ width }: { width: number }) {
 export default function Promo() {
   const { t: tr } = useTranslation();
   const router = useRouter();
+  // Opened right after onboarding there is no screen underneath to go back to: leaving goes to the dashboard.
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const leave = () => (from === "onboarding" ? router.replace("/") : router.back());
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
   const s = useSubscription().data;
@@ -59,14 +62,15 @@ export default function Promo() {
 
   // Already Premium (say, after restoring): nothing to sell.
   useEffect(() => {
-    if (s?.premium && !s.trial) router.back();
-  }, [s?.premium, s?.trial, router]);
+    if (s?.premium && !s.trial) leave();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s?.premium, s?.trial]);
 
   const done = async (ok: boolean) => {
     await qc.invalidateQueries();
     if (ok) {
       Alert.alert(tr("paywall.welcome"), tr("paywall.active"));
-      router.back();
+      leave();
     } else Alert.alert(tr("paywall.almost"), tr("paywall.stillConfirming"));
   };
 
@@ -88,12 +92,12 @@ export default function Promo() {
   return (
     <View style={{ flex: 1, backgroundColor: INK }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <Hero width={width} />
-      <Pressable accessibilityRole="button" accessibilityLabel={tr("promo.skip")} onPress={() => router.back()} hitSlop={12}
-        style={{ position: "absolute", top: spacing.lg, right: spacing.lg, zIndex: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr("promo.skip")} onPress={leave} hitSlop={12}
+        style={{ position: "absolute", top: insets.top + spacing.sm, right: spacing.lg, zIndex: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" }}>
         <Ionicons name="close" size={22} color="#FFFFFF" />
       </Pressable>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: 72, paddingBottom: spacing.xl, gap: spacing.lg }}>
+      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + 56, paddingBottom: spacing.xl, gap: spacing.lg }}>
         <View style={{ alignSelf: "flex-start", backgroundColor: "rgba(255,255,255,0.16)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
           <Text variant="caption" style={{ color: "#FFFFFF", fontWeight: "700" }}>{tr("promo.tag")}</Text>
         </View>
@@ -136,7 +140,7 @@ export default function Promo() {
         <Button title={tr("promo.cta")} loading={busy === "buy"} disabled={!plan || busy !== null}
           onPress={() => plan && void run("buy", async () => { await buy(plan); await done(await waitForPremium()); })} />
         <View style={{ flexDirection: "row", justifyContent: "center", gap: spacing.xl }}>
-          <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={8}><Text variant="caption" style={{ color: "rgba(255,255,255,0.7)" }}>{tr("promo.skip")}</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={leave} hitSlop={8}><Text variant="caption" style={{ color: "rgba(255,255,255,0.7)" }}>{tr("promo.skip")}</Text></Pressable>
           {plans && plans.length > 0 ? (
             <Pressable accessibilityRole="button" disabled={busy !== null} hitSlop={8}
               onPress={() => void run("restore", async () => {

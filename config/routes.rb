@@ -38,13 +38,8 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      post "auth/signup", to: "registrations#create"
-      post "auth/login", to: "sessions#create"
+      post "auth/google", to: "google_auths#create"
       delete "auth/logout", to: "sessions#destroy"
-      post "auth/password_reset", to: "password_resets#create"
-      patch "auth/password_reset", to: "password_resets#update"
-      post "auth/email_confirmation", to: "email_confirmations#create"
-      patch "auth/email_confirmation", to: "email_confirmations#update"
 
       resource :account, only: %i[show update destroy] do
         get :export
@@ -74,7 +69,9 @@ Rails.application.routes.draw do
       get "coach_invites/:token", to: "coach_links#preview"
       resource :dashboard, only: :show
       resource :weekly_summary, only: :show, path: "summaries/weekly"
-      resources :reminders
+      resources :reminders do
+        post :defaults, on: :collection
+      end
       resource :subscription, only: :show
       resource :promo, only: :show
       get "app_version", to: "app_versions#show"
@@ -98,6 +95,7 @@ Rails.application.routes.draw do
       delete "coach/conversations/:id", to: "coach_conversations#destroy_one"
       post "coach/conversation/messages", to: "coach_messages#create"
       get "coach/messages/:id", to: "coach_messages#show"
+      get "coach/messages/:id/photo", to: "coach_messages#photo"
       get "coach/usage", to: "coach_usages#show"
       get "coach/proposals/:id", to: "coach_proposals#show"
       post "coach/proposals/:id/accept", to: "coach_proposals#accept"

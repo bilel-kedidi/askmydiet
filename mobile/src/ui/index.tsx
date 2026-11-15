@@ -166,13 +166,13 @@ export function ErrorText({ children }: { children?: string | null }) {
 }
 
 export function Segmented<T extends string>({
-  label, options, value, onChange,
-}: { label?: string; options: { value: T; label: string }[]; value: T | null | undefined; onChange: (v: T) => void }) {
+  label, options, value, onChange, center,
+}: { label?: string; options: { value: T; label: string }[]; value: T | null | undefined; onChange: (v: T) => void; center?: boolean }) {
   const t = useTheme();
   return (
     <View style={{ gap: spacing.xs }}>
       {label ? <Text variant="caption">{label}</Text> : null}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: center ? "center" : "flex-start" }}>
         {options.map((o) => {
           const selected = o.value === value;
           return (
@@ -182,7 +182,7 @@ export function Segmented<T extends string>({
               accessibilityState={{ selected }}
               onPress={() => onChange(o.value)}
               style={{
-                paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1,
+                minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 999, borderWidth: 1,
                 borderColor: selected ? t.selectedBorder : t.border, backgroundColor: selected ? t.tint : t.card,
               }}
             >

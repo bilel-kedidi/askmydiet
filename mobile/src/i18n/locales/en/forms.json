@@ -14,7 +14,10 @@
     "interrupted": "The coach's reply was interrupted. Send your message again.",
     "message": "Message",
     "placeholder": "Message your coach",
-    "send": "Send"
+    "send": "Send",
+    "attach": "Attach a photo",
+    "yourPhoto": "Your photo",
+    "removePhoto": "Remove photo"
   },
   "addMeal": {
     "photo": "Photo",
@@ -129,7 +132,8 @@
     "water": "Water",
     "enabled": "{{title}} enabled",
     "deleteTitle": "Delete reminder?",
-    "message": "Message (optional)"
+    "message": "Message (optional)",
+    "anyMeal": "Any meal"
   },
   "limit": {
     "coachTitle": "Daily coach limit reached",

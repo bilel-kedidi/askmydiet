@@ -22,8 +22,8 @@ export default function Reminders() {
       {reminders.data?.data.map((r) => (
         <Card key={r.id}>
           <Row>
-            <Text style={{ flex: 1 }}>{r.local_time}  {r.title || kindLabel(r.kind)}</Text>
-            <Switch value={r.enabled} onValueChange={(enabled) => update.mutate({ id: r.id, enabled })} accessibilityLabel={tr("forms.reminders.enabled", { title: r.title || kindLabel(r.kind) })} />
+            <Text style={{ flex: 1 }}>{r.local_time}  {r.title || (r.meal_type ? tr(`screens.mealType.${r.meal_type}`) : kindLabel(r.kind))}</Text>
+            <Switch value={r.enabled} onValueChange={(enabled) => update.mutate({ id: r.id, enabled })} accessibilityLabel={tr("forms.reminders.enabled", { title: r.title || (r.meal_type ? tr(`screens.mealType.${r.meal_type}`) : kindLabel(r.kind)) })} />
           </Row>
           <Row>
             <Text variant="caption">{r.days_of_week.length === 7 ? tr("common.everyDay") : r.days_of_week.map((d) => weekdayShort(d)).join(", ")}</Text>

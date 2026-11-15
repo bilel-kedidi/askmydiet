@@ -24,7 +24,7 @@ export function StepHeader({ step, total, title, subtitle, onBack }: { step: num
         <View style={{ width: 32 }} />
       </View>
       <View style={{ gap: spacing.xs, alignItems: "center" }}>
-        <Text style={{ color: t.selectedBorder, fontWeight: "600" }}>{tr("common.stepOf", { step, total })}</Text>
+        <Text style={{ color: t.accentText, fontWeight: "700" }}>{tr("common.stepOf", { step, total })}</Text>
         <Text variant="title" style={{ textAlign: "center", fontSize: 26 }}>{title}</Text>
         {subtitle ? <Text muted style={{ textAlign: "center" }}>{subtitle}</Text> : null}
       </View>
@@ -86,17 +86,16 @@ export function OptionCard({ title, description, selected, onPress, badge, warni
   );
 }
 
-/** A big choice with a round picture, such as female / male. */
+/** A compact choice with a round picture beside its title, such as female / male. */
 export function ChoiceCard({ title, icon, selected, onPress }: { title: string; icon: IconName; selected: boolean; onPress: () => void }) {
   const t = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={title} onPress={onPress} style={{ flex: 1 }}>
-      <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.lg, borderRadius: 20, borderWidth: selected ? 1.5 : 1, borderColor: selected ? t.selectedBorder : t.border, backgroundColor: selected ? t.tint : t.bg }}>
-        <View style={{ position: "absolute", top: spacing.sm, right: spacing.sm }}><Check selected={selected} /></View>
-        <View style={{ width: 84, height: 84, borderRadius: 42, alignItems: "center", justifyContent: "center", backgroundColor: selected ? t.selectedBorder : t.card }}>
-          <Ionicons name={icon} size={44} color={selected ? "#FFFFFF" : t.selectedBorder} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 72, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: 20, borderWidth: selected ? 1.5 : 1, borderColor: selected ? t.selectedBorder : t.border, backgroundColor: selected ? t.tint : t.bg }}>
+        <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: selected ? t.accentText : t.card }}>
+          <Ionicons name={icon} size={28} color={selected ? "#FFFFFF" : t.accentText} />
         </View>
-        <Text variant="heading" style={{ color: selected ? t.text : t.muted }}>{title}</Text>
+        <Text variant="heading" numberOfLines={1} style={{ flex: 1, color: selected ? t.text : t.muted }}>{title}</Text>
       </View>
     </Pressable>
   );
@@ -130,7 +129,7 @@ export function DateField({ label, value, onChange, error, maximumDate = new Dat
     <View style={{ gap: spacing.xs }}>
       <Text variant="caption">{label}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: t.card, borderColor: error ? t.danger : t.border, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8, minHeight: 50 }}>
-        {Platform.OS === "ios" ? picker : (
+        {Platform.OS === "ios" ? <View style={{ flex: 1, flexDirection: "row" }}>{picker}</View> : (
           <>
             <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={label}>
               <Text>{date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</Text>
@@ -138,6 +137,7 @@ export function DateField({ label, value, onChange, error, maximumDate = new Dat
             {open ? picker : null}
           </>
         )}
+        <Ionicons name="calendar-outline" size={22} color={t.accentText as string} accessibilityElementsHidden importantForAccessibility="no" />
       </View>
       {error ? <Text variant="caption" style={{ color: t.danger }}>{error}</Text> : null}
     </View>

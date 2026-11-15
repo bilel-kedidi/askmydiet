@@ -7,11 +7,29 @@ class Reminder < ApplicationRecord
 
   scope :enabled, -> { where(enabled: true) }
 
+  # Reminders created for a user once their plan is ready: lunch and dinner, with a nudge to photograph the plate.
+  DEFAULT_MEALS = { "lunch" => "12:30", "dinner" => "19:30" }.freeze
+
   validates :kind, inclusion: { in: KINDS }
+  validates :meal_type, inclusion: { in: MealLog::MEAL_TYPES }, allow_nil: true
+  validates :meal_type, absence: true, unless: -> { kind == "meal" }
   validate :days_of_week_valid
 
+  def self.create_defaults_for!(user)
+    return [] if user.reminders.where(kind: "meal").exists?
+
+    DEFAULT_MEALS.map { |meal_type, time| user.reminders.create!(kind: "meal", meal_type: meal_type, local_time: time) }
+  end
+
   def default_title
-    I18n.with_locale(user.locale) { I18n.t("server.reminders.#{kind}") }
+    I18n.with_locale(user.locale) { I18n.t(meal_type ? "server.reminders.meal_photo.#{meal_type}.title" : "server.reminders.#{kind}") }
+  end
+
+  # The body only accompanies the default title; a custom message stands alone.
+  def default_body
+    return unless meal_type && title.blank?
+
+    I18n.with_locale(user.locale) { I18n.t("server.reminders.meal_photo.body") }
   end
 
   # Due when today (in the user's time zone) is a selected weekday, local_time has passed

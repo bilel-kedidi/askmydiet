@@ -12,8 +12,6 @@ export default function AuthLayout() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="start" options={{ headerShown: false }} />
-      <Stack.Screen name="forgot-password" options={{ title: tr("auth.titles.forgot") }} />
-      <Stack.Screen name="reset-password" options={{ title: tr("auth.titles.reset") }} />
     </Stack>
   );
 }

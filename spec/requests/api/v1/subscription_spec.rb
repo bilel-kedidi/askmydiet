@@ -78,7 +78,8 @@ RSpec.describe "Subscription and plan limits", type: :request do
     end
 
     it "ignores plan attributes at signup" do
-      post "/api/v1/auth/signup", as: :json, params: { user: { email: "x@example.com", password: "password123", plan: "premium" } }
+      allow(GoogleIdToken).to receive(:verify).and_return(GoogleIdToken::Identity.new(sub: "s1", email: "x@example.com", name: "X"))
+      post "/api/v1/auth/google", as: :json, params: { id_token: "tok", plan: "premium", user: { plan: "premium" } }
       expect(response).to have_http_status(:created)
       expect(User.find_by(email: "x@example.com").plan).to eq("free")
     end

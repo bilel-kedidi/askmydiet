@@ -60,10 +60,6 @@
   "targetGain": "Objetivo {{weight}} para el {{date}}, ganando unos {{pace}} por semana.",
   "targetLose": "Objetivo {{weight}} para el {{date}}, perdiendo unos {{pace}} por semana.",
   "dailyWater": "Agua diaria",
-  "confirmEmail": "Confirma tu correo",
-  "confirmSub": "Hemos enviado un enlace a {{email}}. Confirmar te permite recuperar tu cuenta si olvidas la contraseña. Puedes seguir y hacerlo más tarde.",
-  "resend": "Reenviar correo",
-  "resent": "Enviado de nuevo. Revisa tu bandeja de entrada.",
   "changeLater": "Puedes cambiar todo esto más tarde en Ajustes.",
   "chartToday": "Hoy",
   "chartLabel": "Peso previsto: de {{from}} a {{to}} para el {{date}}",
@@ -71,5 +67,12 @@
   "heightTitle": "Altura",
   "weightTitle": "Peso",
   "accountTitle": "Guarda tu plan",
-  "accountSub": "Crea tu cuenta para conservar tu plan y empezar el seguimiento."
+  "accountSub": "Crea tu cuenta para conservar tu plan y empezar el seguimiento.",
+  "typeValue": "Toca dos veces para escribir un valor exacto",
+  "bodyTitle": "Tu cuerpo",
+  "bodySub": "La altura y el peso nos ayudan a fijar un ritmo realista.",
+  "statTarget": "Meta",
+  "statReachBy": "Lo logras el",
+  "statPerWeek": "Por semana",
+  "accountTrust": "Tus datos son privados."
 }

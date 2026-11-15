@@ -2,22 +2,25 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { api, ApiError } from "@/api/client";
-import { useCreateWeighIn, useGoalPreview, useProfile, useUpdateAccount, useUpdateProfile } from "@/api/hooks";
+import { GoogleButton } from "@/ui/GoogleButton";
+import { createDefaultReminders, useCreateWeighIn, useGoalPreview, useProfile, useSubscription, useUpdateAccount, useUpdateProfile } from "@/api/hooks";
 import { ProjectionChart } from "@/ui/ProjectionChart";
 import type { ActivityLevel, GoalPace, GoalPreviewParams, GoalType, Profile, Sex, UnitSystem } from "@/api/types";
-import { errorMessage, fieldErrors, parseNumber } from "@/lib/forms";
+import { errorMessage, parseNumber } from "@/lib/forms";
 import { ACTIVITY_OPTIONS, GOAL_OPTIONS, formatLongDate, formatWeeks, goalVerb, useDebounced, validateAboutYou } from "@/lib/goal";
 import { cmToFtIn, defaultUnits, formatVolume, formatWeight, ftInToCm, round1, weightFromInput, weightInput, weightLabel } from "@/lib/units";
 import { useAuth } from "@/stores/auth";
 import { Button, Card, ErrorText, QueryState, Row, Screen, Segmented, Text, TextField, spacing, useTheme } from "@/ui";
 import { LegalLinks } from "@/ui/LegalLinks";
+import { ValueInput } from "@/ui/ValueInput";
 import { Ruler } from "@/ui/Ruler";
 import { ChoiceCard, DateField, OptionCard, StepHeader } from "@/ui/Wizard";
 
-const TOTAL = 5;
+// Step 1 is shown as two screens ("about you", then "your body"), so the user sees six steps in all.
+const TOTAL = 6;
 
 /**
  * The goal setup as five short steps: first-run (signed in), "Edit goal & profile" (`edit`), or the guest version
@@ -28,15 +31,17 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const subscription = useSubscription().data;
   const { data: profile } = useProfile(!guest);
   const update = useUpdateProfile();
   const createWeighIn = useCreateWeighIn();
   const user = useAuth((s) => s.user);
   const setUser = useAuth((s) => s.setUser);
   const updateAccount = useUpdateAccount();
-  const signup = useAuth((s) => s.signup);
+  const signInWithGoogle = useAuth((s) => s.signInWithGoogle);
 
   const [step, setStep] = useState(1);
+  const [part, setPart] = useState<1 | 2>(1); // which of the two screens of step 1
   const [units, setUnits] = useState<UnitSystem>(user?.unit_system ?? defaultUnits());
   const [goalType, setGoalType] = useState<GoalType>(profile?.goal_type ?? "lose");
   const [sex, setSex] = useState<Sex | null>(profile?.sex ?? null);
@@ -51,11 +56,6 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
   const [pace, setPace] = useState<number | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [accountName, setAccountName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [accountError, setAccountError] = useState<unknown>(null);
   const [saved, setSaved] = useState<{ calories: number; date: string | null; pace: number; goal: GoalType } | null>(null);
 
   const heightCm = units === "metric" ? parseNumber(height) : feet === "" && inches === "" ? undefined : ftInToCm(Number(feet) || 0, Number(inches) || 0);
@@ -118,15 +118,21 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
     setPace(null);
   };
 
+  const basicsOk = !about.sex && !about.birthDate;
   const next = () => {
     if (step === 1) {
       setShowErrors(true);
+      if (part === 1) {
+        if (!basicsOk) return;
+        setShowErrors(false);
+        return setPart(2);
+      }
       if (!aboutOk) return;
     }
     setShowErrors(false);
     setStep((s) => s + 1);
   };
-  const back = () => (step === 1 ? router.back() : setStep((s) => s - 1));
+  const back = () => (step === 1 ? (part === 2 ? setPart(1) : router.back()) : setStep((s) => s - 1));
 
   const profileFields = (): Partial<Profile> | null =>
     !chosen || !sex || !activity || !h || !w || (goalType !== "maintain" && !t)
@@ -137,28 +143,23 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
           daily_calorie_target: chosen.daily_calories,
         };
 
-  // Guest: create the account, then save the plan with the new token before the app switches to the signed-in screens.
+  // Guest: sign in with Google (creating the account), then save the plan with the new token before the app switches
+  // to the signed-in screens.
   const createAccount = async () => {
     const fields = profileFields();
     if (!fields || !w) return;
-    setCreating(true);
-    setAccountError(null);
-    try {
-      await signup({
-        email: email.trim(), password, name: accountName.trim(), unitSystem: units,
-        beforeStart: async () => {
-          try {
-            await api.patch("/profile", { profile: fields });
-            await api.post("/weigh_ins", { weigh_in: { weight_kg: w } }).catch(() => {});
-          } catch {
-            // The account exists; the first-run setup asks again if the plan could not be saved.
-          }
-        },
-      });
-    } catch (e) {
-      setAccountError(e);
-      setCreating(false);
-    }
+    await signInWithGoogle({
+      unitSystem: units,
+      beforeStart: async () => {
+        try {
+          await api.patch("/profile", { profile: fields });
+          await api.post("/weigh_ins", { weigh_in: { weight_kg: w } }).catch(() => {});
+          await createDefaultReminders().catch(() => {});
+        } catch {
+          // The account exists; the first-run setup asks again if the plan could not be saved.
+        }
+      },
+    });
   };
 
   const save = async () => {
@@ -173,12 +174,19 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
           if (!(e instanceof ApiError && e.status === 422)) throw e;
         });
       }
+      if (!edit) await createDefaultReminders().catch(() => {});
       if (user?.unit_system !== units) await updateAccount.mutateAsync({ unit_system: units }).then(setUser);
       setSaved({ calories: chosen.daily_calories, date: chosen.target_date, pace: chosen.weekly_kg, goal: goalType });
       setStep(5);
     } catch (e) {
       setSaveError(errorMessage(e));
     }
+  };
+
+  // First time through, free users see the Premium prices before the dashboard. Editing an existing plan never does.
+  const finish = () => {
+    const offer = !edit && !!subscription && !subscription.premium && subscription.upgrade_available;
+    router.replace(offer ? { pathname: "/promo", params: { from: "onboarding" } } : "/");
   };
 
   const footer =
@@ -191,19 +199,25 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
     ) : step === 4 ? (
       <Button title={tr("onboarding.createPlan")} onPress={guest ? () => setStep(5) : save} disabled={!chosen} loading={update.isPending} />
     ) : guest ? (
-      <Button title={tr("auth.createAccount")} onPress={createAccount} loading={creating} disabled={!email || password.length < 8} />
+      <>
+        <Text variant="caption" style={{ textAlign: "center" }}>{tr("onboarding.accountTrust")}</Text>
+        <GoogleButton onPress={createAccount} />
+        <View style={{ gap: spacing.xs, alignItems: "center" }}>
+          <Text variant="caption">{tr("auth.welcome.agreeTo")}</Text>
+          <LegalLinks color={theme.text} />
+        </View>
+      </>
     ) : (
-      <Button title={edit ? tr("common.done") : tr("onboarding.startPlan")} onPress={() => router.replace("/")} />
+      <Button title={edit ? tr("common.done") : tr("onboarding.startPlan")} onPress={finish} />
     );
 
   return (
     <Screen footer={footer}>
-      {guest ? <View style={{ height: insets.top }} /> : null}
-      {step === 1 ? (
+      {/* iOS already insets the scroll view by the safe area; only Android draws edge to edge and needs the spacer. */}
+      {guest && Platform.OS === "android" ? <View style={{ height: insets.top }} /> : null}
+      {step === 1 && part === 1 ? (
         <>
           <StepHeader step={1} total={TOTAL} title={tr("onboarding.aboutYou")} subtitle={tr("onboarding.aboutYouSub")} onBack={edit ? back : undefined} />
-          <Segmented<UnitSystem> value={units} onChange={switchUnits} options={[{ value: "metric", label: tr("onboarding.metric") }, { value: "imperial", label: tr("onboarding.us") }]} />
-
           <Card>
             <Text variant="heading">{tr("onboarding.sex")}</Text>
             <View style={{ flexDirection: "row", gap: spacing.md }}>
@@ -216,11 +230,21 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
           <Card>
             <DateField label={tr("onboarding.birthDate")} value={birthDate} onChange={setBirthDate} error={showErrors ? about.birthDate : undefined} />
           </Card>
+        </>
+      ) : null}
 
+      {step === 1 && part === 2 ? (
+        <>
+          <StepHeader step={2} total={TOTAL} title={tr("onboarding.bodyTitle")} subtitle={tr("onboarding.bodySub")} onBack={back} />
+          <Segmented<UnitSystem> center value={units} onChange={switchUnits} options={[{ value: "metric", label: tr("onboarding.metric") }, { value: "imperial", label: tr("onboarding.us") }]} />
           <Card>
             <Row>
               <Text variant="heading">{tr("onboarding.heightTitle")}</Text>
-              <Text variant="heading" style={{ color: theme.blue }}>{units === "metric" ? `${height || "—"} cm` : `${feet || 0}′${inches || 0}″`}</Text>
+              {units === "metric" ? (
+                <ValueInput value={height} unit="cm" accessibilityLabel={tr("onboarding.heightCm")} onCommit={setHeight} />
+              ) : (
+                <Text variant="heading" style={{ color: theme.accentText }}>{`${feet || 0}′${inches || 0}″`}</Text>
+              )}
             </Row>
             {units === "metric" ? (
               <Ruler value={parseNumber(height) ?? 170} min={100} max={230} accessibilityLabel={tr("onboarding.heightCm")} onChange={(v) => setHeight(String(v))} />
@@ -236,7 +260,7 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
           <Card>
             <Row>
               <Text variant="heading">{tr("onboarding.weightTitle")}</Text>
-              <Text variant="heading" style={{ color: theme.blue }}>{weight || "—"} {weightLabel(units)}</Text>
+              <ValueInput value={weight} unit={weightLabel(units)} accessibilityLabel={tr("onboarding.currentWeight", { unit: weightLabel(units) })} onCommit={setWeight} />
             </Row>
             {units === "metric" ? (
               <Ruler value={parseNumber(weight) ?? 70} min={30} max={250} step={0.5} majorEvery={20} accessibilityLabel={tr("onboarding.currentWeight", { unit: weightLabel(units) })} onChange={(v) => setWeight(String(v))} />
@@ -250,7 +274,7 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
 
       {step === 2 ? (
         <>
-          <StepHeader step={2} total={TOTAL} title={tr("onboarding.goalTitle")} subtitle={tr("onboarding.goalSub")} />
+          <StepHeader step={3} total={TOTAL} title={tr("onboarding.goalTitle")} subtitle={tr("onboarding.goalSub")} />
           {GOAL_OPTIONS.map((o) => (
             <OptionCard key={o.value} icon={o.icon as never} title={o.title} description={o.description} selected={goalType === o.value} onPress={() => chooseGoal(o.value)} />
           ))}
@@ -304,7 +328,7 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
 
       {step === 3 ? (
         <>
-          <StepHeader step={3} total={TOTAL} title={tr("onboarding.activityTitle")} subtitle={tr("onboarding.activitySub")} />
+          <StepHeader step={4} total={TOTAL} title={tr("onboarding.activityTitle")} subtitle={tr("onboarding.activitySub")} />
           {ACTIVITY_OPTIONS.map((o) => (
             <OptionCard key={o.value} icon={o.icon as never} title={o.title} description={o.description} selected={activity === o.value} onPress={() => { setActivity(o.value); setPace(null); }} />
           ))}
@@ -313,7 +337,7 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
 
       {step === 4 ? (
         <>
-          <StepHeader step={4} total={TOTAL} title={goalType === "maintain" ? tr("onboarding.paceTitleMaintain") : tr("onboarding.paceTitle")} />
+          <StepHeader step={5} total={TOTAL} title={goalType === "maintain" ? tr("onboarding.paceTitleMaintain") : tr("onboarding.paceTitle")} />
           <Card>
             {goalType === "maintain" ? (
               <>
@@ -356,42 +380,26 @@ export function OnboardingFlow({ guest = false, edit = false }: { guest?: boolea
 
       {step === 5 && guest && chosen ? (
         <AccountStep
-          plan={{ calories: chosen.daily_calories, date: chosen.target_date, pace: chosen.weekly_kg, goal: goalType }} targetKg={goalType === "maintain" ? (w ?? 0) : (t ?? 0)} units={units}
-          name={accountName} onName={setAccountName} email={email} onEmail={setEmail} password={password} onPassword={setPassword} error={accountError} onBack={back}
+          plan={{ calories: chosen.daily_calories, date: chosen.target_date, pace: chosen.weekly_kg, goal: goalType }} startKg={w ?? 0} targetKg={goalType === "maintain" ? (w ?? 0) : (t ?? 0)} units={units}
+          onBack={back}
         />
       ) : null}
-      {step === 5 && !guest && saved ? <PlanSummary saved={saved} targetKg={goalType === "maintain" ? (w ?? 0) : (t ?? 0)} units={units} email={user?.email ?? ""} confirmed={!!user?.email_confirmed} waterMl={profile?.water_target_ml} edit={!!edit} /> : null}
+      {step === 5 && !guest && saved ? <PlanSummary saved={saved} startKg={w ?? 0} targetKg={goalType === "maintain" ? (w ?? 0) : (t ?? 0)} units={units} waterMl={profile?.water_target_ml} edit={!!edit} /> : null}
     </Screen>
   );
 }
 
-function PlanSummary({ saved, targetKg, units, email, confirmed, waterMl, edit }: {
-  saved: { calories: number; date: string | null; pace: number; goal: GoalType }; targetKg: number; units: UnitSystem; email: string; confirmed: boolean; waterMl?: number; edit: boolean;
+function PlanSummary({ saved, startKg, targetKg, units, waterMl, edit }: {
+  saved: { calories: number; date: string | null; pace: number; goal: GoalType }; startKg: number; targetKg: number; units: UnitSystem; waterMl?: number; edit: boolean;
 }) {
   const { t: tr } = useTranslation();
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const resend = async () => {
-    setError(null);
-    try {
-      await api.post("/auth/email_confirmation");
-      setSent(true);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  };
-
   return (
     <>
-      <StepHeader step={5} total={TOTAL} title={tr("onboarding.ready")} subtitle={tr("onboarding.readySub")} />
+      <StepHeader step={6} total={TOTAL} title={tr("onboarding.ready")} subtitle={tr("onboarding.readySub")} />
       <Card>
         <Text variant="caption">{tr("onboarding.dailyCalories")}</Text>
         <Text style={{ fontSize: 36, fontWeight: "700" }}>{saved.calories}<Text muted> {tr("onboarding.kcal")}</Text></Text>
-        <Text muted>
-          {saved.goal === "maintain"
-            ? tr("onboarding.keepAround", { weight: formatWeight(targetKg, units) })
-            : tr(saved.goal === "gain" ? "onboarding.targetGain" : "onboarding.targetLose", { weight: formatWeight(targetKg, units), date: formatLongDate(saved.date), pace: formatWeight(saved.pace, units) })}
-        </Text>
+        <PlanDetails plan={saved} startKg={startKg} targetKg={targetKg} units={units} />
       </Card>
       {waterMl ? (
         <Card>
@@ -399,44 +407,51 @@ function PlanSummary({ saved, targetKg, units, email, confirmed, waterMl, edit }
           <Text variant="heading">{formatVolume(waterMl, units)}</Text>
         </Card>
       ) : null}
-      {!confirmed ? (
-        <Card>
-          <Text variant="heading">{tr("onboarding.confirmEmail")}</Text>
-          <Text muted>{tr("onboarding.confirmSub", { email })}</Text>
-          {sent ? <Text variant="caption">{tr("onboarding.resent")}</Text> : <Button title={tr("onboarding.resend")} variant="secondary" onPress={resend} />}
-          <ErrorText>{error}</ErrorText>
-        </Card>
-      ) : null}
       <Text variant="caption" style={{ marginTop: spacing.xs }}>{tr("onboarding.changeLater")}</Text>
     </>
   );
 }
 
-function AccountStep({ plan, targetKg, units, name, onName, email, onEmail, password, onPassword, error, onBack }: {
-  plan: { calories: number; date: string | null; pace: number; goal: GoalType }; targetKg: number; units: UnitSystem;
-  name: string; onName: (v: string) => void; email: string; onEmail: (v: string) => void; password: string; onPassword: (v: string) => void; error: unknown; onBack: () => void;
+/** What the plan promises: the target, the date, the weekly pace and the curve to get there (or just "keep around" when maintaining). */
+function PlanDetails({ plan, startKg, targetKg, units }: {
+  plan: { date: string | null; pace: number; goal: GoalType }; startKg: number; targetKg: number; units: UnitSystem;
 }) {
   const { t: tr } = useTranslation();
-  const fe = fieldErrors(error);
+  if (plan.goal === "maintain" || !plan.date) return <Text muted>{tr("onboarding.keepAround", { weight: formatWeight(targetKg, units) })}</Text>;
+  return (
+    <>
+      <View style={{ flexDirection: "row", gap: spacing.md, marginTop: spacing.xs }}>
+        <Stat label={tr("onboarding.statTarget")} value={formatWeight(targetKg, units)} />
+        <Stat label={tr("onboarding.statReachBy")} value={formatLongDate(plan.date)} />
+        <Stat label={tr("onboarding.statPerWeek")} value={formatWeight(plan.pace, units)} />
+      </View>
+      {startKg > 0 ? <ProjectionChart startKg={startKg} targetKg={targetKg} endDate={plan.date} units={units} height={110} /> : null}
+    </>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text variant="caption">{label}</Text>
+      <Text style={{ fontWeight: "700" }}>{value}</Text>
+    </View>
+  );
+}
+
+function AccountStep({ plan, startKg, targetKg, units, onBack }: {
+  plan: { calories: number; date: string | null; pace: number; goal: GoalType }; startKg: number; targetKg: number; units: UnitSystem;
+  onBack: () => void;
+}) {
+  const { t: tr } = useTranslation();
   return (
     <>
       <StepHeader step={TOTAL} total={TOTAL} title={tr("onboarding.accountTitle")} subtitle={tr("onboarding.accountSub")} onBack={onBack} />
       <Card>
         <Text variant="caption">{tr("onboarding.dailyCalories")}</Text>
         <Text style={{ fontSize: 36, fontWeight: "700" }}>{plan.calories}<Text muted> {tr("onboarding.kcal")}</Text></Text>
-        <Text muted>
-          {plan.goal === "maintain"
-            ? tr("onboarding.keepAround", { weight: formatWeight(targetKg, units) })
-            : tr(plan.goal === "gain" ? "onboarding.targetGain" : "onboarding.targetLose", { weight: formatWeight(targetKg, units), date: formatLongDate(plan.date), pace: formatWeight(plan.pace, units) })}
-        </Text>
+        <PlanDetails plan={plan} startKg={startKg} targetKg={targetKg} units={units} />
       </Card>
-      <Card>
-        <TextField label={tr("auth.nameOptional")} value={name} onChangeText={onName} autoCapitalize="words" autoComplete="name" />
-        <TextField label={tr("auth.email")} value={email} onChangeText={onEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={fe.email} />
-        <TextField label={tr("auth.password")} value={password} onChangeText={onPassword} secureTextEntry autoComplete="new-password" hint={tr("auth.min8")} error={fe.password} />
-        {error && !Object.keys(fe).length ? <ErrorText>{errorMessage(error)}</ErrorText> : null}
-      </Card>
-      <LegalLinks />
     </>
   );
 }

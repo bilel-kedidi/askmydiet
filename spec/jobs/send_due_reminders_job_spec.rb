@@ -34,4 +34,33 @@ RSpec.describe SendDueRemindersJob do
     described_class.perform_now(now, notifier: notifier)
     expect(notifier).not_to have_received(:notify)
   end
+
+  describe "meal photo reminders" do
+    let!(:lunch) { create(:reminder, user: user, kind: "meal", meal_type: "lunch", local_time: "12:30") }
+
+    it "nudges for a photo, with the meal type in the push data" do
+      described_class.perform_now(now, notifier: notifier)
+      expect(notifier).to have_received(:notify).with(
+        user, title: "Lunch time 📸", body: "Snap a photo of your meal and I'll estimate the calories.", data: { type: "reminder", kind: "meal", meal_type: "lunch" }
+      )
+    end
+
+    it "stays quiet while a fast has not reached its goal" do
+      user.fasts.create!(protocol: "16_8", started_at: now - 10.hours)
+      described_class.perform_now(now, notifier: notifier)
+      expect(notifier).not_to have_received(:notify)
+    end
+
+    it "reminds once the fasting goal is reached" do
+      user.fasts.create!(protocol: "12_12", started_at: now - 13.hours)
+      described_class.perform_now(now, notifier: notifier)
+      expect(notifier).to have_received(:notify)
+    end
+
+    it "skips a meal that is already logged today" do
+      create(:meal_log, user: user, meal_type: "lunch", eaten_on: Date.new(2026, 10, 19))
+      described_class.perform_now(now, notifier: notifier)
+      expect(notifier).not_to have_received(:notify)
+    end
+  end
 end

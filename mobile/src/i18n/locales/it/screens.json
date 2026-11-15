@@ -19,11 +19,6 @@
   "kcal": "kcal",
   "today": {
     "hi": "Ciao {{name}}",
-    "confirmTitle": "Conferma la tua email",
-    "confirmBody": "Controlla {{email}} per il link di conferma. Ti permette di recuperare l'account se dimentichi la password.",
-    "sent": "Inviata. Controlla la posta.",
-    "resend": "Reinvia l'email",
-    "iConfirmed": "Ho confermato",
     "calories": "Calorie",
     "left": "{{n}} rimaste",
     "over": "{{n}} kcal in più oggi — un giorno non definisce la tua settimana.",

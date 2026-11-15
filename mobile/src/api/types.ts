@@ -137,6 +137,7 @@ export type ReminderKind = "meal" | "workout" | "weigh_in" | "water";
 export type Reminder = {
   id: string;
   kind: ReminderKind;
+  meal_type: MealType | null;
   title: string | null;
   local_time: string;
   days_of_week: number[];
@@ -195,6 +196,8 @@ export type CoachMessage = {
   status: "complete" | "streaming" | "failed";
   error_code: string | null;
   content: string;
+  /** Authenticated GET path of the picture the user sent with this message, if any. */
+  photo_path?: string | null;
   tool_events: ToolEvent[];
   created_at: string;
   proposals: PlanChangeProposal[];

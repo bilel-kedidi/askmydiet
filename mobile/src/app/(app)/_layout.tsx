@@ -37,6 +37,11 @@ export default function AppLayout() {
       const type = response.notification.request.content.data?.type;
       if (type === "coach_checkin") router.push("/coach");
       else if (type === "trial_ending") router.push("/paywall");
+      else if (type === "reminder" && response.notification.request.content.data?.kind === "meal") {
+        // "Snap a photo of your meal": straight to the camera for the right meal.
+        const mealType = response.notification.request.content.data?.meal_type;
+        router.push({ pathname: "/add-meal", params: { photo: "1", ...(typeof mealType === "string" ? { meal_type: mealType } : {}) } });
+      }
     });
     return () => sub.remove();
   }, [router]);

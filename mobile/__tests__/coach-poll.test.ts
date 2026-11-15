@@ -4,9 +4,10 @@ import type { CoachMessage } from "@/api/types";
 
 jest.mock("@/api/client", () => {
   const actual = jest.requireActual("@/api/client");
-  return { ...actual, api: { get: jest.fn(), post: jest.fn() } };
+  return { ...actual, api: { get: jest.fn(), post: jest.fn(), upload: jest.fn() } };
 });
-const mockApi = api as unknown as { get: jest.Mock; post: jest.Mock };
+jest.mock("expo-file-system", () => ({ File: class { uri: string; constructor(uri: string) { this.uri = uri; } } }));
+const mockApi = api as unknown as { get: jest.Mock; post: jest.Mock; upload: jest.Mock };
 
 const message = (over: Partial<CoachMessage> = {}): CoachMessage => ({
   id: "r1", role: "assistant", kind: "chat", status: "streaming", error_code: null, content: "", tool_events: [], created_at: "2026-10-25T10:00:00Z", proposals: [], recipes: [], ...over,
@@ -37,6 +38,26 @@ describe("sendCoachMessage", () => {
     mockApi.post.mockResolvedValue({ message: message({ role: "user", status: "complete" }), reply: message() });
     await sendCoachMessage("hi", "chat-1");
     expect(mockApi.post).toHaveBeenCalledWith("/coach/conversation/messages", { message: "hi", conversation_id: "chat-1" });
+  });
+});
+
+describe("sendCoachMessage with a photo", () => {
+  it("uploads the picture and text as multipart", async () => {
+    mockApi.upload.mockResolvedValue({ message: message({ role: "user", status: "complete" }), reply: message() });
+    await sendCoachMessage("is this ok?", "chat-1", "file:///meal.jpg");
+
+    expect(mockApi.post).not.toHaveBeenCalled();
+    const [path, form] = mockApi.upload.mock.calls[0];
+    expect(path).toBe("/coach/conversation/messages");
+    expect(form.get("message")).toBe("is this ok?");
+    expect(form.get("conversation_id")).toBe("chat-1");
+    expect(form.get("photo")).toBeTruthy();
+  });
+
+  it("allows a picture with no text", async () => {
+    mockApi.upload.mockResolvedValue({ message: message({ role: "user", status: "complete" }), reply: message() });
+    await sendCoachMessage("", null, "file:///meal.jpg");
+    expect(mockApi.upload.mock.calls.at(-1)[1].get("message")).toBeNull();
   });
 });
 

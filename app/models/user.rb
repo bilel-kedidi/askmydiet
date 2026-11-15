@@ -4,14 +4,6 @@ class User < ApplicationRecord
   HEALTH_SOURCES = %w[apple_health health_connect].freeze
 
   has_secure_password
-  generates_token_for :password_reset, expires_in: 30.minutes do
-    password_salt&.last(10)
-  end
-
-  generates_token_for :email_confirmation, expires_in: 3.days do
-    email
-  end
-
   has_many :sessions, dependent: :destroy
   has_one :profile, dependent: :destroy
   has_many :plan_items, dependent: :destroy

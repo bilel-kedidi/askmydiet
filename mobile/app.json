@@ -147,7 +147,11 @@
           ]
         }
       ],
-      "@bacons/apple-targets"
+      "@bacons/apple-targets",
+      [
+        "@react-native-google-signin/google-signin",
+        { "iosUrlScheme": "com.googleusercontent.apps.847617576857-t6knu7frnqs1ggbe93drsb0qso7vrtsc" }
+      ]
     ],
     "scheme": "askmydiet",
     "owner": "bilel.kedidi",

@@ -6,6 +6,7 @@ import type { AuthResponse, UnitSystem, User } from "@/api/types";
 import { deviceLanguage } from "@/i18n";
 import { deviceTimeZone } from "@/lib/dates";
 import { deviceId } from "@/lib/deviceId";
+import { getGoogleIdToken } from "@/lib/googleSignIn";
 import { offlineQueue } from "@/lib/offlineQueue";
 import { tokenStorage } from "@/lib/tokenStorage";
 import { setMonitoringUser } from "@/lib/monitoring";
@@ -17,9 +18,11 @@ type AuthState = {
   status: Status;
   user: User | null;
   hydrate: () => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
-  /** `beforeStart` runs once the account exists and the token is set, but before the app switches to the signed-in screens. */
-  signup: (input: { email: string; password: string; name?: string; unitSystem?: UnitSystem; beforeStart?: () => Promise<void> }) => Promise<void>;
+  /**
+   * Google is the only way in: it signs in the existing account or creates one. `beforeStart` runs once the token is
+   * set, but before the app switches to the signed-in screens. Rejects with GoogleSignInCancelled if the sheet is closed.
+   */
+  signInWithGoogle: (input?: { unitSystem?: UnitSystem; beforeStart?: () => Promise<void> }) => Promise<void>;
   logout: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   setUser: (user: User) => void;
@@ -69,13 +72,10 @@ export const useAuth = create<AuthState>((set) => {
       }
     },
 
-    async login(email, password) {
-      await startSession(await api.post<AuthResponse>("/auth/login", { email, password }, false));
-    },
-
-    async signup({ email, password, name, unitSystem, beforeStart }) {
-      const body = { device_id: await deviceId(), user: { email, password, name: name || undefined, time_zone: deviceTimeZone(), locale: deviceLanguage(), unit_system: unitSystem } };
-      await startSession(await api.post<AuthResponse>("/auth/signup", body, false), beforeStart);
+    async signInWithGoogle({ unitSystem, beforeStart } = {}) {
+      const idToken = await getGoogleIdToken();
+      const body = { id_token: idToken, device_id: await deviceId(), time_zone: deviceTimeZone(), locale: deviceLanguage(), unit_system: unitSystem };
+      await startSession(await api.post<AuthResponse>("/auth/google", body, false), beforeStart);
     },
 
     async logout() {

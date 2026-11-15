@@ -1,41 +1,38 @@
 import { Link } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Image, View, useColorScheme } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { errorMessage } from "@/lib/forms";
 import { useAuth } from "@/stores/auth";
-import { Button, ErrorText, LinkText, Screen, Text, TextField } from "@/ui";
+import { LinkText, Text, spacing, useTheme } from "@/ui";
+import { GoogleButton } from "@/ui/GoogleButton";
+import { LegalLinks } from "@/ui/LegalLinks";
+import { WelcomeBackdrop } from "@/ui/WelcomeBackdrop";
 
+// Same soft green backdrop as the welcome screen, so signing in feels like part of the same intro.
 export default function Login() {
   const { t } = useTranslation();
-  const login = useAuth((s) => s.login);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const submit = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await login(email.trim(), password);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const soft = useColorScheme() === "dark" ? theme.muted : "#4B5563";
+  const signInWithGoogle = useAuth((s) => s.signInWithGoogle);
 
   return (
-    <Screen>
-      <Text variant="title" style={{ marginTop: 48 }}>{t("auth.welcomeBack")}</Text>
-      <Text muted>{t("auth.loginIntro")}</Text>
-      <TextField label={t("auth.email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
-      <TextField label={t("auth.password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" />
-      <ErrorText>{error}</ErrorText>
-      <Button title={t("auth.logIn")} onPress={submit} loading={busy} disabled={!email || !password} />
-      <Link href="/forgot-password"><LinkText>{t("auth.forgot")}</LinkText></Link>
-      <Link href="/start"><LinkText>{t("auth.newHere")}</LinkText></Link>
-    </Screen>
+    <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, spacing.lg) }}>
+      <WelcomeBackdrop />
+      <View style={{ flex: 1, justifyContent: "center", paddingHorizontal: spacing.xl, gap: spacing.md }}>
+        <Image source={require("../../../assets/icon.png")} accessibilityIgnoresInvertColors accessibilityLabel="AskMyDiet" style={{ width: 88, height: 88, borderRadius: 20, alignSelf: "center" }} />
+        <Text variant="title" style={{ marginTop: spacing.sm, textAlign: "center", fontSize: 32, lineHeight: 38 }}>{t("auth.welcomeBack")}</Text>
+        <Text style={{ textAlign: "center", color: soft, marginBottom: spacing.md }}>{t("auth.loginIntro")}</Text>
+        <GoogleButton onPress={() => signInWithGoogle()} />
+        <View style={{ alignItems: "center", marginTop: spacing.sm }}>
+          <Link href="/start"><LinkText>{t("auth.newHere")}</LinkText></Link>
+        </View>
+      </View>
+      <View style={{ gap: spacing.xs, alignItems: "center" }}>
+        <Text variant="caption" style={{ color: soft }}>{t("auth.welcome.agreeTo")}</Text>
+        <LegalLinks color={theme.text} />
+      </View>
+    </View>
   );
 }

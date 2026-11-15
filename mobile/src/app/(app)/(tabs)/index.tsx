@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
@@ -9,7 +9,6 @@ import type { PlanEntry } from "@/api/types";
 import { formatDay, formatLongDay, startOfWeek, toISODate } from "@/lib/dates";
 import { formatVolume, formatWeight, waterPresets } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
-import { api } from "@/api/client";
 import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
 import { Ring } from "@/ui/Ring";
 import { CalendarButton, WeekStrip } from "@/ui/WeekStrip";
@@ -22,10 +21,8 @@ export default function Today() {
   const theme = useTheme();
   const router = useRouter();
   const user = useAuth((s) => s.user);
-  const refreshUser = useAuth((s) => s.refreshUser);
   const units = useAuth(selectUnits);
   const name = user?.name;
-  const [resent, setResent] = useState(false);
   const today = toISODate();
   const [date, setDate] = useState(today);
   const isToday = date === today;
@@ -45,10 +42,6 @@ export default function Today() {
   const lastWater = waterToday.data?.data[0]; // newest first
   const loggedDays = new Set(week.data?.days.filter((d) => d.calories > 0).map((d) => d.date));
   const dayParams = isToday ? undefined : { date };
-
-  useEffect(() => {
-    if (user && !user.email_confirmed) void refreshUser();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = dash.data;
   const target = d?.calories.target ?? 0;
@@ -78,20 +71,6 @@ export default function Today() {
           </Pressable>
         )}
       </Row>
-      {user && !user.email_confirmed ? (
-        <Card>
-          <Text variant="heading">{tr("screens.today.confirmTitle")}</Text>
-          <Text muted>{tr("screens.today.confirmBody", { email: user.email })}</Text>
-          {resent ? (
-            <Text variant="caption">{tr("screens.today.sent")}</Text>
-          ) : (
-            <ButtonRow>
-              <Button title={tr("screens.today.resend")} variant="secondary" onPress={() => api.post("/auth/email_confirmation").then(() => setResent(true)).catch(() => {})} />
-              <Button title={tr("screens.today.iConfirmed")} variant="secondary" onPress={() => void refreshUser()} />
-            </ButtonRow>
-          )}
-        </Card>
-      ) : null}
       {pendingMeals > 0 ? <Card><Text muted>{tr("screens.offline.pending", { count: pendingMeals })}</Text></Card> : null}
       <QueryState loading={dash.isPending} error={dash.error} onRetry={dash.refetch} />
 

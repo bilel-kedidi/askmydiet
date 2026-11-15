@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_15_110001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -309,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_100001) do
     t.date "last_sent_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "meal_type"
     t.index ["enabled", "local_time"], name: "index_reminders_on_enabled_and_local_time"
     t.index ["user_id"], name: "index_reminders_on_user_id"
   end
@@ -370,7 +371,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_100001) do
     t.datetime "trial_ends_at"
     t.datetime "trial_ending_notified_at"
     t.datetime "trial_converted_at"
+    t.string "google_sub"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_sub"], name: "index_users_on_google_sub", unique: true
   end
 
   create_table "waist_measurements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

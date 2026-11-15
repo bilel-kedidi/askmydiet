@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe "User locale over the API", type: :request do
   it "is set at signup from the device language" do
-    post "/api/v1/auth/signup", params: { user: { email: "fr@example.com", password: "password123", locale: "fr-FR" } }, as: :json
+    allow(GoogleIdToken).to receive(:verify).and_return(GoogleIdToken::Identity.new(sub: "s1", email: "fr@example.com", name: "Fr"))
+    post "/api/v1/auth/google", params: { id_token: "tok", locale: "fr-FR" }, as: :json
     expect(response).to have_http_status(:created)
     expect(json["user"]["locale"]).to eq("fr")
   end

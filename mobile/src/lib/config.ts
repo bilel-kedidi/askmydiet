@@ -10,3 +10,8 @@ export const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? "https://askmydiet
 
 // Crash and error reporting. Off when no DSN is set (development, tests).
 export const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
+
+// Google sign-in (the only way to sign in). The web client id is the one the API verifies tokens against
+// (GOOGLE_CLIENT_IDS on the server); the iOS one is needed on iPhone. app.json also needs the iOS reversed client id.
+export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+export const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;

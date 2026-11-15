@@ -162,12 +162,12 @@ module Coach
     def history(current)
       scope = @conversation.messages.complete.where.not(id: current.id).order(:created_at)
       scope = scope.where("created_at > ?", @conversation.summarized_through_at) if @conversation.summarized_through_at
-      recent = scope.last(HISTORY_LIMIT).map { |m| { role: m.role, content: m.content } }
-      recent << { role: "user", content: current.content }
+      recent = scope.last(HISTORY_LIMIT).map { |m| { role: m.role, content: m.photo? ? "[The user attached a photo] #{m.content}" : m.content } }
+      recent << { role: "user", content: current_content(current) }
 
       merged = recent.each_with_object([]) do |m, out|
         if out.last && out.last[:role] == m[:role]
-          out.last[:content] = "#{out.last[:content]}\n\n#{m[:content]}"
+          out.last[:content] = merge_content(out.last[:content], m[:content])
         else
           out << m.dup
         end
@@ -175,6 +175,24 @@ module Coach
       merged.unshift({ role: "user", content: "(earlier messages omitted)" }) if merged.first[:role] == "assistant"
       merged
     end
+
+    # Only the current turn carries the actual picture (earlier ones are noted as text, to keep the cost down).
+    def current_content(message)
+      return message.content unless message.photo?
+
+      blob = message.photo.blob
+      text = message.content == Api::V1::CoachMessagesController::PHOTO_ONLY_TEXT ? "(The user sent a photo without a message.)" : message.content
+      [ { type: "image", source: { type: "base64", media_type: blob.content_type, data: Base64.strict_encode64(blob.download) } },
+        { type: "text", text: text } ]
+    end
+
+    def merge_content(a, b)
+      return "#{a}\n\n#{b}" if a.is_a?(String) && b.is_a?(String)
+
+      to_blocks(a) + to_blocks(b)
+    end
+
+    def to_blocks(content) = content.is_a?(String) ? [ { type: "text", text: content } ] : content
 
     def record_usage(response)
       CoachUsage.record!(user: @user, conversation: @conversation, purpose: "chat", model: response.model, usage: response.usage)

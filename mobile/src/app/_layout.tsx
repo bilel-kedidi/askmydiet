@@ -38,7 +38,6 @@ export default function RootLayout() {
         <StatusBar style="auto" />
         <UpdateGate>
           <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="confirm-email" options={{ headerShown: true, title: tr("auth.titles.confirmEmail"), headerBackVisible: false }} />
             <Stack.Protected guard={signedIn}>
               <Stack.Screen name="(app)" />
             </Stack.Protected>

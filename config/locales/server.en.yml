@@ -42,6 +42,16 @@ en:
       workout: "Workout time"
       weigh_in: "Time to weigh in"
       water: "Time for a glass of water"
+      meal_photo:
+        breakfast:
+          title: "Breakfast time 📸"
+        lunch:
+          title: "Lunch time 📸"
+        dinner:
+          title: "Dinner time 📸"
+        snack:
+          title: "Snack time 📸"
+        body: "Snap a photo of your meal and I'll estimate the calories."
     trial:
       ending_title: "Your free trial ends soon"
       ending_body: "Keep your coach, photo estimates and weekly check-ins by subscribing in the app. You can cancel any time."

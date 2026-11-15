@@ -19,7 +19,7 @@ RSpec.describe HostSplit do
     expect(status("app.example.com", "/pro/login")).to eq(200)
     expect(status("app.example.com", "/admin/users")).to eq(200)
     expect(status("app.example.com", "/up")).to eq(200)
-    expect(status("app.example.com", "/api/v1/auth/login")).to eq(404)
+    expect(status("app.example.com", "/api/v1/auth/google")).to eq(404)
     expect(status("app.example.com", "/")).to eq(302)
   end
 

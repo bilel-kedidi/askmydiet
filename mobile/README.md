@@ -23,7 +23,9 @@ and set `EXPO_PUBLIC_API_URL=http://localhost:3100`.
 - `src/stores/auth.ts` — session lifecycle; 401 anywhere signs the user out.
 - `src/ui` — small themed component kit (light/dark).
 
-Password-reset emails link to `askmydiet://reset-password?token=…`, handled by `(auth)/reset-password`.
+Sign-in is Google only (`@react-native-google-signin/google-signin`, a native module: needs a dev-client/EAS build, not Expo Go).
+Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, replace the `iosUrlScheme` in `app.json` with the iOS
+reversed client id, and set `GOOGLE_CLIENT_IDS` on the API to the web client id (plus any others you want accepted).
 
 ## Coach tab
 

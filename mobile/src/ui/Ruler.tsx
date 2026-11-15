@@ -35,7 +35,7 @@ export function Ruler({ value, min, max, step = 1, majorEvery = 10, label, acces
   };
 
   return (
-    <View style={{ height: 78 }} accessible accessibilityRole="adjustable" accessibilityLabel={accessibilityLabel} accessibilityValue={{ text: String(value) }}>
+    <View style={{ height: 64 }} accessible accessibilityRole="adjustable" accessibilityLabel={accessibilityLabel} accessibilityValue={{ text: String(value) }}>
       <ScrollView
         ref={ref}
         horizontal

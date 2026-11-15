@@ -3,15 +3,17 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
-import { Animated, FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Animated, FlatList, Image, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { pollCoachReply, sendCoachMessage } from "@/api/coach";
 import { ApiError } from "@/api/client";
 import { keys, useCoachConversation, useDecideProposal, useNewCoachChat, useSubscription } from "@/api/hooks";
 import type { CoachMessage, ToolEvent } from "@/api/types";
 import { errorMessage } from "@/lib/forms";
+import { pickMealPhoto } from "@/lib/photo";
 import { coachMeter } from "@/lib/plan";
 import { useSmoothText } from "@/lib/useSmoothText";
+import { AuthImage } from "@/ui/AuthImage";
 import { Button, QueryState, Text, spacing, useKeyboardPadding, useTheme } from "@/ui";
 import { CoachHistory } from "@/ui/CoachHistory";
 import { LimitCard } from "@/ui/LimitCard";
@@ -20,7 +22,7 @@ import { ProposalCard } from "@/ui/ProposalCard";
 import { RecipeCard } from "@/ui/RecipeCard";
 
 // `user` is null when we are resuming a reply that was already in flight (its user message is in the saved list).
-type Pending = { user: string | null; assistant: string; tools: ToolEvent[] };
+type Pending = { user: string | null; photo?: string | null; assistant: string; tools: ToolEvent[] };
 
 function Bubble({ role, children }: { role: "user" | "assistant"; children: React.ReactNode }) {
   const t = useTheme();
@@ -72,6 +74,7 @@ export default function Coach() {
   const newChat = useNewCoachChat();
   const decide = useDecideProposal();
   const [input, setInput] = useState("");
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -123,19 +126,43 @@ export default function Coach() {
 
   useEffect(() => () => abort.current?.abort(), []);
 
+  const attach = async (source: "camera" | "library") => {
+    setError(null);
+    try {
+      const r = await pickMealPhoto(source);
+      if (!r) return;
+      if ("error" in r) return setError(r.error);
+      setPhotoUri(r.uri);
+    } catch {
+      setError(tr("forms.addMeal.photoFail"));
+    }
+  };
+
+  const chooseAttachment = () =>
+    Alert.alert(tr("forms.coach.attach"), undefined, [
+      { text: tr("forms.addMeal.takePhoto"), onPress: () => void attach("camera") },
+      { text: tr("forms.addMeal.choosePhoto"), onPress: () => void attach("library") },
+      { text: tr("screens.cancel"), style: "cancel" },
+    ]);
+
   const send = async (retryText?: string) => {
     const text = (retryText ?? input).trim();
-    if (!text || pending) return;
-    if (retryText === undefined) setInput("");
+    const photo = retryText === undefined ? photoUri : null;
+    if ((!text && !photo) || pending) return;
+    if (retryText === undefined) {
+      setInput("");
+      setPhotoUri(null);
+    }
     setError(null);
     setLimit(null);
-    setPending({ user: text, assistant: "", tools: [] });
+    setPending({ user: text, photo, assistant: "", tools: [] });
     try {
-      const { reply } = await sendCoachMessage(text, chatId);
+      const { reply } = await sendCoachMessage(text, chatId, photo);
       await follow(reply.id);
     } catch (e) {
       // Not accepted by the server: nothing was saved, so give the text back to the user.
       setInput(text);
+      setPhotoUri(photo);
       setPending(null);
       const hit = e instanceof ApiError ? e.limit : null;
       setLimit(hit);
@@ -205,7 +232,12 @@ export default function Coach() {
               {limitCard ? <LimitCard kind="coach" upgrade={limitCard.upgrade} retryAfter={limitCard.retryAfter} premiumLimit={sub?.premium_limits.coach_messages_per_day} /> : null}
               {pending ? (
                 <>
-                  {pending.user ? <Bubble role="user"><Text style={{ color: t.onPrimary }}>{pending.user}</Text></Bubble> : null}
+                  {pending.user !== null ? (
+                    <Bubble role="user">
+                      {pending.photo ? <Image source={{ uri: pending.photo }} accessibilityLabel={tr("forms.coach.yourPhoto")} accessibilityIgnoresInvertColors style={{ width: 200, height: 200, borderRadius: 12, marginBottom: pending.user ? 8 : 0 }} /> : null}
+                      {pending.user ? <Text style={{ color: t.onPrimary }}>{pending.user}</Text> : null}
+                    </Bubble>
+                  ) : null}
                   {pending.tools.map((e, i) => <Text key={i} variant="caption" style={{ alignSelf: "flex-start" }}>✓ {e.summary}</Text>)}
                   <Bubble role="assistant"><StreamingText text={pending.assistant} /></Bubble>
                 </>
@@ -227,7 +259,8 @@ export default function Coach() {
               ) : (
                 <>
                   <Bubble role={item.role}>
-                    <Markdown color={item.role === "user" ? t.onPrimary : undefined}>{item.content}</Markdown>
+                    {item.photo_path ? <AuthImage path={item.photo_path} style={{ width: 200, height: 200, borderRadius: 12, marginBottom: item.content === "📷" ? 0 : 8 }} /> : null}
+                    {item.photo_path && item.content === "📷" ? null : <Markdown color={item.role === "user" ? t.onPrimary : undefined}>{item.content}</Markdown>}
                   </Bubble>
                   {item.status === "failed" ? <Text variant="caption" style={{ color: t.danger, alignSelf: "flex-start" }}>{tr("forms.coach.interrupted")}</Text> : null}
                   {item.status === "failed" && index === 0 && !error ? retryButton : null}
@@ -248,7 +281,22 @@ export default function Coach() {
       {meter && sub && !sub.premium && !meter.reached ? (
         <Text variant="caption" style={{ textAlign: "center", paddingVertical: spacing.xs, backgroundColor: t.card }}>{tr("forms.limit.messagesLeft", { left: meter.left })}</Text>
       ) : null}
+      {photoUri ? (
+        <View style={{ flexDirection: "row", paddingHorizontal: spacing.md, paddingTop: spacing.sm, backgroundColor: t.card }}>
+          <View>
+            <Image source={{ uri: photoUri }} accessibilityLabel={tr("forms.coach.yourPhoto")} accessibilityIgnoresInvertColors style={{ width: 72, height: 72, borderRadius: 10 }} />
+            <Pressable accessibilityRole="button" accessibilityLabel={tr("forms.coach.removePhoto")} onPress={() => setPhotoUri(null)} hitSlop={8}
+              style={{ position: "absolute", top: -8, right: -8, backgroundColor: t.card, borderRadius: 12 }}>
+              <Ionicons name="close-circle" size={24} color={t.muted as string} />
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
       <View style={{ flexDirection: "row", gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.card, alignItems: "flex-end" }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr("forms.coach.attach")} disabled={!!pending} onPress={chooseAttachment} hitSlop={8}
+          style={{ height: 44, justifyContent: "center", opacity: pending ? 0.4 : 1 }}>
+          <Ionicons name="camera-outline" size={26} color={t.primary as string} />
+        </Pressable>
         <TextInput
           accessibilityLabel={tr("forms.coach.message")}
           value={input}
@@ -260,7 +308,7 @@ export default function Coach() {
           style={{ flex: 1, maxHeight: 120, color: t.text, backgroundColor: t.bg, borderColor: t.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 }}
         />
         <View style={{ width: 80 }}>
-          <Button title={tr("forms.coach.send")} onPress={() => void send()} disabled={!input.trim() || !!pending} />
+          <Button title={tr("forms.coach.send")} onPress={() => void send()} disabled={(!input.trim() && !photoUri) || !!pending} />
         </View>
       </View>
     </View>

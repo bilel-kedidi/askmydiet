@@ -35,7 +35,7 @@ function guessType(): MealType {
 
 export default function AddMeal() {
   const AI = <AiTag />;
-  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string; date?: string }>();
+  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string; date?: string; photo?: string }>();
   const router = useRouter();
   const t = useTheme();
   const { t: tr } = useTranslation();
@@ -44,7 +44,7 @@ export default function AddMeal() {
   const qc = useQueryClient();
   const prefilled = !!params.name; // came from a plan item: just confirm
 
-  const [mode, setMode] = useState<Mode>(prefilled ? "manual" : "search");
+  const [mode, setMode] = useState<Mode>(prefilled ? "manual" : params.photo ? "photo" : "search");
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<MealEstimateResponse | null>(null);
@@ -220,6 +220,11 @@ export default function AddMeal() {
       setError(tr("forms.addMeal.photoFail"));
     }
   };
+
+  // Launched from a meal reminder: go straight to the camera.
+  useEffect(() => {
+    if (params.photo) void pick("camera");
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const estimate = async () => {
     setBusy(true);

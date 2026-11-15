@@ -42,6 +42,16 @@ de:
       workout: "Zeit fürs Training"
       weigh_in: "Zeit, dich zu wiegen"
       water: "Zeit für ein Glas Wasser"
+      meal_photo:
+        breakfast:
+          title: "Zeit fürs Frühstück 📸"
+        lunch:
+          title: "Zeit fürs Mittagessen 📸"
+        dinner:
+          title: "Zeit fürs Abendessen 📸"
+        snack:
+          title: "Zeit für einen Snack 📸"
+        body: "Mach ein Foto von deiner Mahlzeit, ich schätze die Kalorien."
     trial:
       ending_title: "Deine kostenlose Testphase endet bald"
       ending_body: "Behalte deinen Coach, Foto-Schätzungen und wöchentliche Check-ins, indem du in der App abonnierst. Jederzeit kündbar."

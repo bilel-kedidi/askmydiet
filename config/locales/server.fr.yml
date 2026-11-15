@@ -42,6 +42,16 @@ fr:
       workout: "C'est l'heure de ta séance"
       weigh_in: "C'est l'heure de te peser"
       water: "C'est l'heure d'un verre d'eau"
+      meal_photo:
+        breakfast:
+          title: "C'est l'heure du petit-déjeuner 📸"
+        lunch:
+          title: "C'est l'heure du déjeuner 📸"
+        dinner:
+          title: "C'est l'heure du dîner 📸"
+        snack:
+          title: "C'est l'heure du goûter 📸"
+        body: "Prends ton repas en photo et j'estime les calories."
     trial:
       ending_title: "Ton essai gratuit se termine bientôt"
       ending_body: "Garde ton coach, les estimations par photo et les bilans hebdomadaires en t'abonnant dans l'app. Résiliable à tout moment."

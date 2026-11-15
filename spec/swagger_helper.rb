@@ -7,7 +7,7 @@ RSpec.configure do |config|
     "v1/swagger.yaml" => {
       openapi: "3.0.1",
       info: { title: "AskMyDiet API", version: "v1",
-              description: "Diet & fitness tracking API. Auth: `Authorization: Bearer <token>` from signup/login. " \
+              description: "Diet & fitness tracking API. Auth: `Authorization: Bearer <token>` from `POST /auth/google`. " \
                            "Errors always look like `{ error: { code, message, details } }`." },
       servers: [ { url: "http://localhost:3000", description: "Local" } ],
       components: {

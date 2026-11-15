@@ -60,10 +60,6 @@
   "targetGain": "Hedef {{weight}}, {{date}} tarihine kadar, haftada yaklaşık {{pace}} alarak.",
   "targetLose": "Hedef {{weight}}, {{date}} tarihine kadar, haftada yaklaşık {{pace}} vererek.",
   "dailyWater": "Günlük su",
-  "confirmEmail": "E-postanı onayla",
-  "confirmSub": "{{email}} adresine bir bağlantı gönderdik. Onaylamak, şifreni unutursan hesabını kurtarmanı sağlar. Devam edip daha sonra yapabilirsin.",
-  "resend": "E-postayı yeniden gönder",
-  "resent": "Yeniden gönderildi. Gelen kutunu kontrol et.",
   "changeLater": "Bunların hepsini daha sonra Ayarlar'dan değiştirebilirsin.",
   "chartToday": "Bugün",
   "chartLabel": "Tahmini kilo: {{from}} değerinden {{date}} tarihine kadar {{to}} değerine",
@@ -71,5 +67,12 @@
   "heightTitle": "Boy",
   "weightTitle": "Kilo",
   "accountTitle": "Planını kaydet",
-  "accountSub": "Planını saklamak ve takibe başlamak için hesabını oluştur."
+  "accountSub": "Planını saklamak ve takibe başlamak için hesabını oluştur.",
+  "typeValue": "Tam değeri yazmak için çift dokunun",
+  "bodyTitle": "Vücudun",
+  "bodySub": "Boy ve kilo, gerçekçi bir tempo belirlememize yardımcı olur.",
+  "statTarget": "Hedef",
+  "statReachBy": "Ulaşma tarihi",
+  "statPerWeek": "Haftada",
+  "accountTrust": "Verilerin gizli kalır."
 }

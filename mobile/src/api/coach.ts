@@ -1,10 +1,22 @@
 import { t } from "@/i18n";
+import { File } from "expo-file-system";
+
 import { api, ApiError } from "./client";
 import type { CoachMessage } from "./types";
 
 /** Saves the message and starts the reply in the background; returns at once with a "streaming" placeholder. */
-export const sendCoachMessage = (text: string, conversationId?: string | null) =>
-  api.post<{ message: CoachMessage; reply: CoachMessage }>("/coach/conversation/messages", conversationId ? { message: text, conversation_id: conversationId } : { message: text });
+export function sendCoachMessage(text: string, conversationId?: string | null, photoUri?: string | null) {
+  type Sent = { message: CoachMessage; reply: CoachMessage };
+  if (photoUri) {
+    const form = new FormData();
+    if (text) form.append("message", text);
+    if (conversationId) form.append("conversation_id", conversationId);
+    // expo's fetch only accepts expo-file-system File objects as multipart file parts.
+    form.append("photo", new File(photoUri) as unknown as Blob);
+    return api.upload<Sent>("/coach/conversation/messages", form);
+  }
+  return api.post<Sent>("/coach/conversation/messages", conversationId ? { message: text, conversation_id: conversationId } : { message: text });
+}
 
 type PollOptions = {
   onUpdate: (message: CoachMessage) => void;

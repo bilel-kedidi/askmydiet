@@ -7,6 +7,11 @@ module Api
         render_collection ReminderResource, current_user.reminders.order(:local_time)
       end
 
+      # Called once after onboarding: lunch and dinner photo reminders, only if the user has no meal reminders yet.
+      def defaults
+        render_collection ReminderResource, Reminder.create_defaults_for!(current_user)
+      end
+
       def show = render_resource(ReminderResource, @reminder)
 
       def create
@@ -28,7 +33,7 @@ module Api
       def set_reminder = @reminder = current_user.reminders.find(params[:id])
 
       def reminder_params
-        params.expect(reminder: [ :kind, :title, :local_time, :enabled, { days_of_week: [] } ])
+        params.expect(reminder: [ :kind, :meal_type, :title, :local_time, :enabled, { days_of_week: [] } ])
       end
     end
   end

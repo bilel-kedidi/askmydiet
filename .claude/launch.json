@@ -1,6 +1,31 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "rails", "runtimeExecutable": "bin/rails", "runtimeArgs": ["server", "-p", "3000"], "port": 3000 }
+    {
+      "name": "rails",
+      "runtimeExecutable": "bin/rails",
+      "runtimeArgs": [
+        "server",
+        "-p",
+        "3002",
+        "-P",
+        "tmp/pids/server-3002.pid"
+      ],
+      "port": 3002
+    },
+    {
+      "name": "metro",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--dev-client",
+        "--port",
+        "8081",
+        "--non-interactive"
+      ],
+      "port": 8081,
+      "cwd": "mobile"
+    }
   ]
 }

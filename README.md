@@ -142,8 +142,8 @@ App: set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`
 build (not Expo Go) with `react-native-purchases`.
 
 Setup checklist:
-1. App Store Connect: sign the Paid Apps agreement, create a subscription group with `premium_monthly` and `premium_yearly` (add a 7-day free trial offer if wanted). Play Console: upload a build to a testing track first, then create the subscription with the same two base plans.
-2. RevenueCat: add the iOS and Android apps with their store credentials, import the products, create the entitlement `premium`, attach both products, create a default Offering with a monthly and an annual package.
+1. App Store Connect: sign the Paid Apps agreement, create a subscription group with `premium_weekly`, `premium_monthly` and `premium_yearly` (add a 7-day free trial offer if wanted). Play Console: upload a build to a testing track first, then create the subscription with the same three base plans.
+2. RevenueCat: add the iOS and Android apps with their store credentials, import the products, create the entitlement `premium`, attach both products, create a default Offering with annual, monthly and weekly packages, in that order (the paywall preselects the first one and tags the annual one "Best value").
 3. RevenueCat webhook: URL `https://api.askmydiet.com/api/v1/webhooks/revenuecat`, Authorization header = `REVENUECAT_WEBHOOK_AUTH`.
 4. Put the SDK keys in `eas.json`, build, and test with sandbox accounts (Apple sandbox tester, Google licence tester).
 5. Required by the stores: the paywall states price, renewal and cancellation terms and has Restore purchases; add links to your Privacy Policy and Terms before submitting.
@@ -257,8 +257,8 @@ Serving at `https://api.askmydiet.com` (TLS terminated by the reverse proxy; `fo
   - `config.hosts` allows `APP_HOSTS` (comma separated, default both Rails hosts); `/up` is exempt for health checks.
   Mails link to the first host.
 - **Throttles** (`config/initializers/rack_attack.rb`, per client IP, 429 JSON with `Retry-After`): 300 requests / 5 min overall
-  (`THROTTLE_OVERALL_PER_5_MIN`), 10 signups / hour (`THROTTLE_SIGNUP_PER_HOUR`), 20 logins / 5 min per IP
-  (`THROTTLE_LOGIN_PER_5_MIN`) and 8 / 5 min per email, 5 password-reset or confirmation emails / hour per IP and per address.
+  (`THROTTLE_OVERALL_PER_5_MIN`), 20 Google sign-ins / 5 min per IP
+  (`THROTTLE_LOGIN_PER_5_MIN`).
   Coach and estimate limits per user stay in `Coach::RateLimiter`.
 - **Client IP:** the proxy must set `X-Forwarded-For` (and be the only way in), otherwise every user shares one IP and the
   overall limit trips for everyone. Check with a request log (`request_id` line shows `remote_ip`) after deploying.

@@ -14,7 +14,10 @@
     "interrupted": "Koçun yanıtı yarıda kesildi. Mesajını tekrar gönder.",
     "message": "Mesaj",
     "placeholder": "Koçuna yaz",
-    "send": "Gönder"
+    "send": "Gönder",
+    "attach": "Fotoğraf ekle",
+    "yourPhoto": "Fotoğrafın",
+    "removePhoto": "Fotoğrafı kaldır"
   },
   "addMeal": {
     "photo": "Fotoğraf",
@@ -129,7 +132,8 @@
     "water": "Su",
     "enabled": "{{title}} etkin",
     "deleteTitle": "Hatırlatıcı silinsin mi?",
-    "message": "Mesaj (isteğe bağlı)"
+    "message": "Mesaj (isteğe bağlı)",
+    "anyMeal": "Herhangi bir öğün"
   },
   "limit": {
     "coachTitle": "Günlük koç sınırına ulaşıldı",

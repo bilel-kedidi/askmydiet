@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Goal preview and email confirmation", type: :request do
+RSpec.describe "Goal preview", type: :request do
   let(:user) { create(:user) }
   let(:headers) { auth_headers(user) }
 
@@ -54,44 +54,6 @@ RSpec.describe "Goal preview and email confirmation", type: :request do
       post "/api/v1/profile/goal_preview", as: :json, params: { height_cm: 178, weight_kg: 90, sex: "male", birth_date: "1990-01-01", activity_level: "moderate" }
       expect(response).to have_http_status(:ok)
       expect(json["paces"]).not_to be_empty
-    end
-  end
-
-  describe "email confirmation" do
-    it "sends a confirmation email on signup and starts unconfirmed" do
-      expect do
-        post "/api/v1/auth/signup", as: :json, params: { user: { email: "new@example.com", password: "password123" } }
-      end.to have_enqueued_mail(EmailConfirmationMailer, :confirm)
-      expect(json["user"]["email_confirmed"]).to be(false)
-    end
-
-    it "confirms with a valid token, without needing a session" do
-      token = user.generate_token_for(:email_confirmation)
-      patch "/api/v1/auth/email_confirmation", as: :json, params: { token: token }
-      expect(response).to have_http_status(:no_content)
-      expect(user.reload.email_confirmed?).to be(true)
-
-      get "/api/v1/account", headers: headers
-      expect(json["email_confirmed"]).to be(true)
-    end
-
-    it "rejects invalid tokens and tokens for a changed email" do
-      patch "/api/v1/auth/email_confirmation", as: :json, params: { token: "garbage" }
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(json["error"]["code"]).to eq("invalid_token")
-
-      token = user.generate_token_for(:email_confirmation)
-      user.update!(email: "other@example.com")
-      patch "/api/v1/auth/email_confirmation", as: :json, params: { token: token }
-      expect(response).to have_http_status(:unprocessable_content)
-    end
-
-    it "resends only while unconfirmed" do
-      expect { post "/api/v1/auth/email_confirmation", headers: headers }.to have_enqueued_mail(EmailConfirmationMailer, :confirm)
-      expect(response).to have_http_status(:no_content)
-
-      user.update_column(:email_confirmed_at, Time.current)
-      expect { post "/api/v1/auth/email_confirmation", headers: headers }.not_to have_enqueued_mail(EmailConfirmationMailer, :confirm)
     end
   end
 end

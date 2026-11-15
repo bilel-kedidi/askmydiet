@@ -31,4 +31,25 @@ RSpec.describe "Reminders", type: :request do
     get "/api/v1/reminders/#{other.id}", headers: headers
     expect(response).to have_http_status(:not_found)
   end
+
+  describe "POST /reminders/defaults" do
+    let(:user) { create(:user) }
+    let(:headers) { auth_headers(user) }
+
+    it "creates lunch and dinner photo reminders once" do
+      post "/api/v1/reminders/defaults", headers: headers
+      expect(response).to have_http_status(:ok)
+      expect(json["data"].map { |r| [ r["meal_type"], r["local_time"] ] }).to contain_exactly([ "lunch", "12:30" ], [ "dinner", "19:30" ])
+
+      post "/api/v1/reminders/defaults", headers: headers
+      expect(json["data"]).to be_empty
+      expect(user.reminders.count).to eq(2)
+    end
+
+    it "leaves users who already set a meal reminder alone" do
+      create(:reminder, user: user, kind: "meal", local_time: "08:00")
+      post "/api/v1/reminders/defaults", headers: headers
+      expect(user.reminders.count).to eq(1)
+    end
+  end
 end

@@ -9,10 +9,14 @@ class Message < ApplicationRecord
   has_many :plan_change_proposals, dependent: :nullify
   has_many :recipes, dependent: :nullify
 
+  # A picture the user sent to the coach (a meal, a label, a plan...). Private: only streamed back to its owner.
+  has_one_attached :photo, dependent: :purge_later
+
   validates :role, inclusion: { in: ROLES }
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATUSES }
   validates :content, presence: true, unless: -> { status != "complete" } # placeholders start empty
+  validate :photo_acceptable, if: -> { photo.attached? }
 
   scope :complete, -> { where(status: "complete") }
   scope :streaming_now, -> { where(status: "streaming").where(updated_at: STALE_AFTER.ago..) }
@@ -26,5 +30,15 @@ class Message < ApplicationRecord
     status
   end
 
+  def photo? = photo.attached?
+
   after_create { conversation.update_column(:last_message_at, created_at) }
+
+  private
+
+  def photo_acceptable
+    errors.add(:photo, "is only for your own messages") unless role == "user"
+    errors.add(:photo, "must be a JPEG, PNG or WebP image") unless MealLog::PHOTO_TYPES.include?(photo.blob.content_type)
+    errors.add(:photo, "is too large (max 5 MB)") if photo.blob.byte_size > MealLog::MAX_PHOTO_BYTES
+  end
 end

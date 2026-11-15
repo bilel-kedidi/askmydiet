@@ -42,6 +42,16 @@ it:
       workout: "È ora dell'allenamento"
       weigh_in: "È ora di pesarti"
       water: "È ora di un bicchiere d'acqua"
+      meal_photo:
+        breakfast:
+          title: "È ora di colazione 📸"
+        lunch:
+          title: "È ora di pranzo 📸"
+        dinner:
+          title: "È ora di cena 📸"
+        snack:
+          title: "È ora di uno spuntino 📸"
+        body: "Scatta una foto al tuo pasto e stimo le calorie."
     trial:
       ending_title: "La prova gratuita sta per finire"
       ending_body: "Mantieni il coach, le stime da foto e i check-in settimanali abbonandoti nell'app. Puoi annullare quando vuoi."

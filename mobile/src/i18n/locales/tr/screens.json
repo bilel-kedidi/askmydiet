@@ -19,11 +19,6 @@
   "kcal": "kcal",
   "today": {
     "hi": "Merhaba {{name}}",
-    "confirmTitle": "E-postanı onayla",
-    "confirmBody": "Onay bağlantısı için {{email}} adresine bak. Şifreni unutursan hesabını kurtarmanı sağlar.",
-    "sent": "Gönderildi. Gelen kutunu kontrol et.",
-    "resend": "E-postayı yeniden gönder",
-    "iConfirmed": "Onayladım",
     "calories": "Kalori",
     "left": "{{n}} kaldı",
     "over": "Bugün {{n}} kcal fazla — tek bir gün haftanı belirlemez.",

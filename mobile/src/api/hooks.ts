@@ -176,6 +176,9 @@ export const useReminders = () =>
 export const useCreateReminder = () =>
   useInvalidating((reminder: Partial<Reminder>) => api.post<Reminder>("/reminders", { reminder }), keys.reminders);
 
+/** Lunch and dinner photo reminders, created once after onboarding (the API ignores it if meal reminders already exist). */
+export const createDefaultReminders = () => api.post<Collection<Reminder>>("/reminders/defaults");
+
 export const useUpdateReminder = () =>
   useInvalidating(
     ({ id, ...reminder }: Partial<Reminder> & { id: string }) => api.patch<Reminder>(`/reminders/${id}`, { reminder }),

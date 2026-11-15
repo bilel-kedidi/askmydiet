@@ -38,50 +38,29 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
-  path "/api/v1/auth/signup" do
-    post "Sign up" do
+  path "/api/v1/auth/google" do
+    post "Sign in or sign up with a Google ID token" do
       tags "Auth"
+      description "The only way to authenticate the mobile app. Creates the account on first use (start of the free trial when `device_id` has not had one) and links an existing account with the same email."
       consumes "application/json"
       produces "application/json"
       parameter name: :body, in: :body, schema: {
-        type: :object, required: %w[user],
-        properties: { user: { type: :object, required: %w[email password],
-                              properties: { email: { type: :string }, password: { type: :string, minLength: 8 }, name: { type: :string },
-                                            time_zone: { type: :string, example: "Europe/Paris" }, unit_system: { type: :string }, locale: { type: :string, example: "fr-FR", description: "Device language; unsupported ones become en" } } },
-                      device_name: { type: :string } }
+        type: :object, required: %w[id_token],
+        properties: { id_token: { type: :string }, device_id: { type: :string }, device_name: { type: :string }, name: { type: :string },
+                      time_zone: { type: :string, example: "Europe/Paris" }, unit_system: { type: :string }, locale: { type: :string, example: "fr-FR", description: "Device language; unsupported ones become en" } }
       }
 
-      response "201", "created" do
+      response "200", "signed in" do
         schema ref(:auth_response)
-        let(:body) { { user: { email: "new@example.com", password: "password123" } } }
+        before { allow(GoogleIdToken).to receive(:verify).and_return(GoogleIdToken::Identity.new(sub: "s1", email: user.email, name: "X")) }
+        let(:body) { { id_token: "tok" } }
         run_test!
       end
 
-      response "422", "validation failed" do
+      response "401", "invalid token" do
         schema ref(:error)
-        let(:body) { { user: { email: "bad", password: "x" } } }
-        run_test!
-      end
-    end
-  end
-
-  path "/api/v1/auth/login" do
-    post "Log in" do
-      tags "Auth"
-      consumes "application/json"
-      produces "application/json"
-      parameter name: :body, in: :body, schema: { type: :object, required: %w[email password],
-                                                  properties: { email: { type: :string }, password: { type: :string }, device_name: { type: :string } } }
-
-      response "200", "ok" do
-        schema ref(:auth_response)
-        let(:body) { { email: user.email, password: "password123" } }
-        run_test!
-      end
-
-      response "401", "invalid credentials" do
-        schema ref(:error)
-        let(:body) { { email: user.email, password: "wrong" } }
+        before { allow(GoogleIdToken).to receive(:verify).and_raise(GoogleIdToken::Invalid) }
+        let(:body) { { id_token: "bad" } }
         run_test!
       end
     end
@@ -92,35 +71,6 @@ RSpec.describe "API v1 docs", type: :request do
       tags "Auth"
       security [ { bearer: [] } ]
       response("204", "no content") { run_test! }
-    end
-  end
-
-  path "/api/v1/auth/password_reset" do
-    post "Request a password reset email (always 204)" do
-      tags "Auth"
-      consumes "application/json"
-      parameter name: :body, in: :body, schema: { type: :object, required: %w[email], properties: { email: { type: :string } } }
-      response "204", "no content" do
-        let(:body) { { email: "anyone@example.com" } }
-        run_test!
-      end
-    end
-
-    patch "Set a new password with the emailed token (revokes all sessions)" do
-      tags "Auth"
-      consumes "application/json"
-      produces "application/json"
-      parameter name: :body, in: :body, schema: { type: :object, required: %w[token password],
-                                                  properties: { token: { type: :string }, password: { type: :string } } }
-      response "204", "no content" do
-        let(:body) { { token: user.generate_token_for(:password_reset), password: "newpassword1" } }
-        run_test!
-      end
-      response "422", "invalid or expired token" do
-        schema ref(:error)
-        let(:body) { { token: "bad", password: "newpassword1" } }
-        run_test!
-      end
     end
   end
 
@@ -161,30 +111,6 @@ RSpec.describe "API v1 docs", type: :request do
       response "422", "validation failed" do
         schema ref(:error)
         let(:body) { { profile: { daily_calorie_target: 500 } } }
-        run_test!
-      end
-    end
-  end
-
-  path "/api/v1/auth/email_confirmation" do
-    post "Resend the confirmation email (no-op once confirmed)" do
-      tags "Auth"
-      security [ { bearer: [] } ]
-      response("204", "no content") { run_test! }
-    end
-
-    patch "Confirm an email address with the emailed token" do
-      tags "Auth"
-      consumes "application/json"
-      produces "application/json"
-      parameter name: :body, in: :body, schema: { type: :object, required: %w[token], properties: { token: { type: :string } } }
-      response "204", "confirmed" do
-        let(:body) { { token: user.generate_token_for(:email_confirmation) } }
-        run_test!
-      end
-      response "422", "invalid or expired token" do
-        schema ref(:error)
-        let(:body) { { token: "bad" } }
         run_test!
       end
     end

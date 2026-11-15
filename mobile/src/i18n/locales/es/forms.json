@@ -14,7 +14,10 @@
     "interrupted": "La respuesta del coach se interrumpió. Envía tu mensaje de nuevo.",
     "message": "Mensaje",
     "placeholder": "Escribe a tu coach",
-    "send": "Enviar"
+    "send": "Enviar",
+    "attach": "Adjuntar una foto",
+    "yourPhoto": "Tu foto",
+    "removePhoto": "Quitar la foto"
   },
   "addMeal": {
     "photo": "Foto",
@@ -129,7 +132,8 @@
     "water": "Agua",
     "enabled": "{{title}} activado",
     "deleteTitle": "¿Eliminar el recordatorio?",
-    "message": "Mensaje (opcional)"
+    "message": "Mensaje (opcional)",
+    "anyMeal": "Cualquier comida"
   },
   "limit": {
     "coachTitle": "Límite diario del coach alcanzado",
