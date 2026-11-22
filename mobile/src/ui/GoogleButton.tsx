@@ -1,6 +1,7 @@
+import { useIsDark } from "@/stores/appearance";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, View, useColorScheme } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { errorMessage } from "@/lib/forms";
@@ -22,7 +23,7 @@ function GoogleG({ size = 20 }: { size?: number }) {
 /** "Continue with Google": runs `onPress` (which signs in) and shows its failure, staying silent when the sheet is closed. */
 export function GoogleButton({ onPress, disabled }: { onPress: () => Promise<void>; disabled?: boolean }) {
   const { t } = useTranslation();
-  const dark = useColorScheme() === "dark";
+  const dark = useIsDark();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

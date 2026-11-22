@@ -40,5 +40,13 @@
   "legal": {
     "privacy": "Datenschutzerklärung",
     "terms": "Nutzungsbedingungen"
-  }
+  },
+  "appearance": "Darstellung",
+  "light": "Hell",
+  "dark": "Dunkel",
+  "name": "Name",
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "editName": "Namen ändern",
+  "darkMode": "Dunkler Modus"
 }

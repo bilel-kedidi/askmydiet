@@ -40,5 +40,13 @@
   "legal": {
     "privacy": "Política de privacidad",
     "terms": "Términos de uso"
-  }
+  },
+  "appearance": "Apariencia",
+  "light": "Claro",
+  "dark": "Oscuro",
+  "name": "Nombre",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "editName": "Editar nombre",
+  "darkMode": "Modo oscuro"
 }

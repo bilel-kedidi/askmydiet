@@ -33,4 +33,21 @@ RSpec.describe Coach::RateLimiter do
     CoachUsage.where(user: user).update_all(created_at: now - 1.hour)
     expect { described_class.new(user, now: now).check! }.to raise_error(Coach::RateLimited) { |e| expect(e.reason).to eq("daily_budget") }
   end
+
+  describe "#coach_model" do
+    before { user.update!(plan: "premium") }
+
+    it "uses the full model up to the daily threshold, then the cheaper fallback" do
+      messages(15, at: now - 1.hour)
+      expect(described_class.new(user, now: now).coach_model).to eq("claude-sonnet-5-5")
+
+      messages(1, at: now - 30.minutes)
+      expect(described_class.new(user, now: now).coach_model).to eq("claude-haiku-5-5")
+    end
+
+    it "resets with the user's local day" do
+      messages(20, at: now - 20.hours)
+      expect(described_class.new(user, now: now).coach_model).to eq("claude-sonnet-5-5")
+    end
+  end
 end

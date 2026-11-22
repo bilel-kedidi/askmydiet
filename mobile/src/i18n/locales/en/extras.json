@@ -94,7 +94,8 @@
     "sees": "{{name}} can see your meals, weight, waist and workouts.",
     "leave": "Stop sharing",
     "leaveTitle": "Stop sharing with your nutritionist?",
-    "leaveBody": "{{name}} will no longer see your data and the included Premium access ends."
+    "leaveBody": "{{name}} will no longer see your data and the included Premium access ends.",
+    "scanRow": "Scan your nutritionist's QR code"
   },
   "energy": {
     "title": "Eaten vs burned",

@@ -1,4 +1,4 @@
-import { clock, progressOf, protocolLabel } from "@/lib/fasting";
+import { clock, parseTime, progressOf, protocolLabel, whenLabel } from "@/lib/fasting";
 import type { Fast } from "@/api/types";
 
 const fast = (startedAt: number, hours: number): Fast => ({ id: "1", protocol: "16_8", target_hours: hours, started_at: new Date(startedAt).toISOString(), ended_at: null, goal_at: new Date(startedAt + hours * 3600e3).toISOString(), elapsed_seconds: 0, completed: false });
@@ -14,6 +14,14 @@ describe("fasting helpers", () => {
     const p = progressOf(fast(now - 4 * 3600e3, 16), now);
     expect(p).toMatchObject({ elapsed: 4 * 3600, remaining: 12 * 3600, fraction: 0.25, reached: false });
     expect(progressOf(fast(now - 20 * 3600e3, 16), now)).toMatchObject({ remaining: 0, fraction: 1, reached: true });
+  });
+
+  it("parses every timestamp shape the API can send", () => {
+    const t = Date.UTC(2026, 10, 8, 17, 45, 49);
+    for (const v of ["2026-11-08 17:45:49 UTC", "2026-11-08T17:45:49Z", "2026-11-08T17:45:49.123456Z", "2026-11-08 18:45:49 +0100", "2026-11-08T18:45:49+01:00"]) {
+      expect(Math.floor(parseTime(v).getTime() / 1000) * 1000).toBe(t);
+    }
+    expect(whenLabel("garbage")).toBe("—");
   });
 
   it("names protocols", () => {

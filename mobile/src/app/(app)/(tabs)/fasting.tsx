@@ -11,34 +11,42 @@ import { useAddWater, useCurrentFast, useDashboard, useEndFast, useFasts, useSta
 import { cancelGoalReminder, clock, progressOf, protocolLabel, scheduleGoalReminder, STAGES, stageIndex, TIERS, tierColor, whenLabel } from "@/lib/fasting";
 import { errorMessage } from "@/lib/forms";
 import { formatVolume, waterPresets } from "@/lib/units";
+import { useAppearance } from "@/stores/appearance";
 import { selectUnits, useAuth } from "@/stores/auth";
-import { ErrorText, QueryState, Text, spacing } from "@/ui";
+import { ErrorText, QueryState, Text, spacing, useTheme } from "@/ui";
 import { useNow } from "@/ui/useNow";
 
-// This screen is always dark, whatever the system theme: the coloured plan tiles are designed against it.
-const D = { bg: "#0E1116", card: "#171B22", border: "#2A303A", text: "#F3F4F6", muted: "#9CA3AF", accent: "#66C79B", ink: "#10241B" };
+/** Colours from the app theme (light by default, dark when switched in Settings); `ink` is the dark text that sits on the coloured plan tiles. */
+const useD = () => {
+  const t = useTheme();
+  return { bg: t.bg, card: t.card, border: t.border, text: t.text, muted: t.muted, accent: t.primary, onAccent: t.onPrimary, accentText: t.accentText, ink: "#10241B", water: t.blue };
+};
 
-const Light = ({ children, style }: { children: React.ReactNode; style?: object }) => <Text style={[{ color: D.text }, style]}>{children}</Text>;
-const Dim = ({ children, style }: { children: React.ReactNode; style?: object }) => <Text variant="caption" style={[{ color: D.muted }, style]}>{children}</Text>;
+const Light = ({ children, style }: { children: React.ReactNode; style?: object }) => <Text style={[{ color: useD().text }, style]}>{children}</Text>;
+const Dim = ({ children, style }: { children: React.ReactNode; style?: object }) => <Text variant="caption" style={[{ color: useD().muted }, style]}>{children}</Text>;
 
 function Bar({ children }: { children: React.ReactNode }) {
+  const d = useD();
   const insets = useSafeAreaInsets();
-  return <View style={{ flexDirection: "row", gap: spacing.md, padding: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.lg), backgroundColor: D.card, borderTopWidth: 0.5, borderTopColor: D.border }}>{children}</View>;
+  return <View style={{ flexDirection: "row", gap: spacing.md, padding: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.lg), backgroundColor: d.card, borderTopWidth: 0.5, borderTopColor: d.border }}>{children}</View>;
 }
 
 function Btn({ title, onPress, loading, disabled, quiet, icon }: { icon?: React.ComponentProps<typeof Ionicons>["name"]; title: string; onPress: () => void; loading?: boolean; disabled?: boolean; quiet?: boolean }) {
+  const d = useD();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={title} disabled={disabled || loading} onPress={onPress}
-      style={{ flex: 1, borderRadius: 999, paddingVertical: 15, alignItems: "center", backgroundColor: quiet ? D.card : D.accent, borderWidth: quiet ? 0.5 : 0, borderColor: D.border, opacity: disabled || loading ? 0.5 : 1 }}>
+      style={{ flex: 1, borderRadius: 999, paddingVertical: 15, alignItems: "center", backgroundColor: quiet ? d.card : d.accent, borderWidth: quiet ? 0.5 : 0, borderColor: d.border, opacity: disabled || loading ? 0.5 : 1 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        {icon ? <Ionicons name={icon} size={18} color={quiet ? D.text : D.ink} /> : null}
-        <Text style={{ color: quiet ? D.text : D.ink, fontWeight: "700", fontSize: 15 }}>{loading ? "…" : title}</Text>
+        {icon ? <Ionicons name={icon} size={18} color={quiet ? d.text : d.onAccent} /> : null}
+        <Text style={{ color: quiet ? d.text : d.onAccent, fontWeight: "700", fontSize: 15 }}>{loading ? "…" : title}</Text>
       </View>
     </Pressable>
   );
 }
 
 export default function Fasting() {
+  const d = useD();
+  const mode = useAppearance((m) => m.mode);
   const { t: tr } = useTranslation();
   const router = useRouter();
   const units = useAuth(selectUnits);
@@ -88,35 +96,35 @@ export default function Fasting() {
     const color = tierColor(fast.protocol);
     const current_stage = stageIndex(p.elapsed);
     return (
-      <View style={{ flex: 1, backgroundColor: D.bg }}>
-        <StatusBar style="light" />
-        <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
+      <View style={{ flex: 1, backgroundColor: d.bg }}>
+        <StatusBar style={mode === "dark" ? "light" : "dark"} />
+        <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl * 2, gap: spacing.md }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Light style={{ fontSize: 24, fontWeight: "700" }}>{protocolLabel(fast.protocol, fast.target_hours)}</Light>
             <Dim>{Math.round(p.fraction * 100)}%</Dim>
           </View>
 
           <View style={{ backgroundColor: color, borderRadius: 24, padding: spacing.xl, gap: spacing.xs }}>
-            <Text variant="caption" style={{ color: D.ink }}>{p.reached ? tr("fasting.goalReached") : tr("fasting.timeLeft")}</Text>
-            <Text style={{ color: D.ink, fontSize: 46, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{p.reached ? clock(p.elapsed) : clock(p.remaining)}</Text>
+            <Text variant="caption" style={{ color: d.ink }}>{p.reached ? tr("fasting.goalReached") : tr("fasting.timeLeft")}</Text>
+            <Text style={{ color: d.ink, fontSize: 46, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{p.reached ? clock(p.elapsed) : clock(p.remaining)}</Text>
             <View style={{ height: 8, borderRadius: 99, backgroundColor: "rgba(16,36,27,0.2)", marginTop: spacing.sm }}>
-              <View style={{ width: `${Math.round(p.fraction * 100)}%`, height: 8, borderRadius: 99, backgroundColor: D.ink }} />
+              <View style={{ width: `${Math.round(p.fraction * 100)}%`, height: 8, borderRadius: 99, backgroundColor: d.ink }} />
             </View>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text variant="caption" style={{ color: D.ink }}>{whenLabel(fast.started_at)}</Text>
-              <Text variant="caption" style={{ color: D.ink }}>{whenLabel(fast.goal_at)}</Text>
+              <Text variant="caption" style={{ color: d.ink }}>{whenLabel(fast.started_at)}</Text>
+              <Text variant="caption" style={{ color: d.ink }}>{whenLabel(fast.goal_at)}</Text>
             </View>
           </View>
 
           <Light style={{ fontSize: 16, fontWeight: "700", marginTop: spacing.sm }}>{tr("fasting.body")}</Light>
-          <View style={{ backgroundColor: D.card, borderRadius: 20, borderWidth: 0.5, borderColor: D.border, paddingHorizontal: spacing.lg }}>
+          <View style={{ backgroundColor: d.card, borderRadius: 20, borderWidth: 0.5, borderColor: d.border, paddingHorizontal: spacing.lg }}>
             {STAGES.map((s, i) => {
               const done = i < current_stage;
               const now_ = i === current_stage;
               return (
-                <View key={s.key} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md, borderTopWidth: i ? 0.5 : 0, borderTopColor: D.border }}>
-                  <Ionicons name={done ? "checkmark-circle" : now_ ? "flame" : "ellipse-outline"} size={20} color={done || now_ ? D.accent : D.muted} />
-                  <Text style={{ flex: 1, color: now_ ? D.accent : done ? D.text : D.muted, fontWeight: now_ ? "700" : "400" }}>{tr(`fasting.stage.${s.key}`)}</Text>
+                <View key={s.key} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md, borderTopWidth: i ? 0.5 : 0, borderTopColor: d.border }}>
+                  <Ionicons name={done ? "checkmark-circle" : now_ ? "flame" : "ellipse-outline"} size={20} color={done || now_ ? d.accentText : d.muted} />
+                  <Text style={{ flex: 1, color: now_ ? d.accentText : done ? d.text : d.muted, fontWeight: now_ ? "700" : "400" }}>{tr(`fasting.stage.${s.key}`)}</Text>
                   <Dim>{s.to === null ? `${s.from} h+` : `${s.from}–${s.to} h`}</Dim>
                 </View>
               );
@@ -124,8 +132,8 @@ export default function Fasting() {
           </View>
           <Dim>{tr("fasting.stagesNote")}</Dim>
           {dash ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: D.card, borderRadius: 16, borderWidth: 0.5, borderColor: D.border, padding: spacing.md }}>
-              <Ionicons name="water" size={18} color="#8FB4F5" />
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: d.card, borderRadius: 16, borderWidth: 0.5, borderColor: d.border, padding: spacing.md }}>
+              <Ionicons name="water" size={18} color={d.water} />
               <Light>{tr("fasting.waterToday", { amount: `${formatVolume(dash.water.consumed_ml, units)}${dash.water.target_ml ? ` / ${formatVolume(dash.water.target_ml, units)}` : ""}` })}</Light>
             </View>
           ) : null}
@@ -141,25 +149,25 @@ export default function Fasting() {
   const selected = find(picked);
   const planName = protocolLabel(picked, customHours || 0);
   return (
-    <View style={{ flex: 1, backgroundColor: D.bg }}>
-      <StatusBar style="light" />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm }}>
+    <View style={{ flex: 1, backgroundColor: d.bg }}>
+      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl * 2, gap: spacing.sm }}>
         <QueryState loading={current.isPending} error={current.error} onRetry={current.refetch} />
         {TIERS.map((tier) => (
           <View key={tier.key} style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-            <Light style={{ fontWeight: "700" }}>{tr(`fasting.tier.${tier.key}`)}{tier.key !== "custom" ? <Text style={{ color: D.muted, fontWeight: "400" }}>{`  ·  ${tr(`fasting.tier.${tier.key}Hint`)}`}</Text> : null}</Light>
+            <Light style={{ fontWeight: "700" }}>{tr(`fasting.tier.${tier.key}`)}{tier.key !== "custom" ? <Text style={{ color: d.muted, fontWeight: "400" }}>{`  ·  ${tr(`fasting.tier.${tier.key}Hint`)}`}</Text> : null}</Light>
             <View style={{ flexDirection: "row", gap: spacing.sm }}>
               {tier.plans.map((key) => {
                 const x = find(key);
                 const on = picked === key;
                 return (
                   <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${protocolLabel(key, x?.hours ?? 0)}${x && !x.available ? `, ${tr("fasting.premium")}` : ""}`} onPress={() => setPicked(key)}
-                    style={{ flex: 1, backgroundColor: tier.color, borderRadius: 18, padding: spacing.md, borderWidth: 3, borderColor: on ? "#FFFFFF" : "transparent", minHeight: 78, justifyContent: "space-between" }}>
+                    style={{ flex: 1, backgroundColor: tier.color, borderRadius: 18, padding: spacing.md, borderWidth: 3, borderColor: on ? d.text : "transparent", minHeight: 78, justifyContent: "space-between" }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                      <Text style={{ color: D.ink, fontSize: 22, fontWeight: "700" }}>{key === "custom" ? tr("fasting.tier.custom") : protocolLabel(key, x?.hours ?? 0)}</Text>
-                      {x && !x.available ? <View accessibilityLabel={tr("fasting.premium")} style={{ backgroundColor: D.ink, borderRadius: 99, width: 26, height: 26, alignItems: "center", justifyContent: "center" }}><Ionicons name="lock-closed" size={14} color={tier.color} /></View> : on ? <Ionicons name="checkmark-circle" size={20} color={D.ink} /> : null}
+                      <Text style={{ color: d.ink, fontSize: 22, fontWeight: "700" }}>{key === "custom" ? tr("fasting.tier.custom") : protocolLabel(key, x?.hours ?? 0)}</Text>
+                      {x && !x.available ? <View accessibilityLabel={tr("fasting.premium")} style={{ backgroundColor: d.ink, borderRadius: 99, width: 26, height: 26, alignItems: "center", justifyContent: "center" }}><Ionicons name="lock-closed" size={14} color={tier.color} /></View> : on ? <Ionicons name="checkmark-circle" size={20} color={d.ink} /> : null}
                     </View>
-                    <Text variant="caption" style={{ color: D.ink }}>{tr(`fasting.desc.${key}`)}</Text>
+                    <Text variant="caption" style={{ color: d.ink }}>{tr(`fasting.desc.${key}`)}</Text>
                   </Pressable>
                 );
               })}
@@ -168,10 +176,10 @@ export default function Fasting() {
         ))}
 
         {picked === "custom" ? (
-          <View style={{ backgroundColor: D.card, borderRadius: 18, borderWidth: 0.5, borderColor: D.border, padding: spacing.md, gap: spacing.xs }}>
+          <View style={{ backgroundColor: d.card, borderRadius: 18, borderWidth: 0.5, borderColor: d.border, padding: spacing.md, gap: spacing.xs }}>
             <Dim>{tr("fasting.customHint")}</Dim>
-            <TextInput value={custom} onChangeText={setCustom} keyboardType="number-pad" accessibilityLabel={tr("fasting.customHint")} placeholder="30" placeholderTextColor={D.muted}
-              style={{ color: D.text, fontSize: 20, paddingVertical: 6 }} />
+            <TextInput value={custom} onChangeText={setCustom} keyboardType="number-pad" accessibilityLabel={tr("fasting.customHint")} placeholder="30" placeholderTextColor={d.muted}
+              style={{ color: d.text, fontSize: 20, paddingVertical: 6 }} />
           </View>
         ) : null}
         <ErrorText>{error}</ErrorText>
@@ -179,10 +187,10 @@ export default function Fasting() {
         <Light style={{ fontWeight: "700", marginTop: spacing.lg }}>{tr("fasting.history")}</Light>
         {finished.length === 0 ? <Dim>{tr("fasting.noHistory")}</Dim> : null}
         {finished.map((f) => (
-          <View key={f.id} style={{ backgroundColor: D.card, borderRadius: 16, borderWidth: 0.5, borderColor: D.border, padding: spacing.md, gap: 2 }}>
+          <View key={f.id} style={{ backgroundColor: d.card, borderRadius: 16, borderWidth: 0.5, borderColor: d.border, padding: spacing.md, gap: 2 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Light>{protocolLabel(f.protocol, f.target_hours)} · {whenLabel(f.started_at)}</Light>
-              <Text variant="caption" style={{ color: f.completed ? D.accent : D.muted }}>{f.completed ? tr("fasting.completed") : tr("fasting.endedEarly")}</Text>
+              <Text variant="caption" style={{ color: f.completed ? d.accentText : d.muted }}>{f.completed ? tr("fasting.completed") : tr("fasting.endedEarly")}</Text>
             </View>
             <Dim>{clock(f.elapsed_seconds)} / {tr("fasting.hours", { n: f.target_hours })}</Dim>
           </View>

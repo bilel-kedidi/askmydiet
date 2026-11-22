@@ -1,5 +1,6 @@
+import { useIsDark } from "@/stores/appearance";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useColorScheme, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 
 import { gradient } from "./theme";
@@ -63,7 +64,7 @@ function GlowView({ blob, animate, dark, id }: { blob: Blob; animate: boolean; d
 
 /** A soft sky-to-mint wash with slowly drifting colour glows behind the welcome content. Still when motion is reduced. */
 export function WelcomeBackdrop() {
-  const dark = useColorScheme() === "dark";
+  const dark = useIsDark();
   const { width, height } = useWindowDimensions();
   const [animate, setAnimate] = useState(true);
 

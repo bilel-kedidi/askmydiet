@@ -1,6 +1,7 @@
+import { useIsDark } from "@/stores/appearance";
 import { Link } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Image, View, useColorScheme } from "react-native";
+import { Image, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/stores/auth";
@@ -14,7 +15,7 @@ export default function Login() {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const soft = useColorScheme() === "dark" ? theme.muted : "#4B5563";
+  const soft = useIsDark() ? theme.muted : "#4B5563";
   const signInWithGoogle = useAuth((s) => s.signInWithGoogle);
 
   return (

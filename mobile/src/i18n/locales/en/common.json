@@ -40,5 +40,13 @@
   "legal": {
     "privacy": "Privacy Policy",
     "terms": "Terms of Use"
-  }
+  },
+  "appearance": "Appearance",
+  "light": "Light",
+  "dark": "Dark",
+  "name": "Name",
+  "save": "Save",
+  "cancel": "Cancel",
+  "editName": "Edit name",
+  "darkMode": "Dark mode"
 }

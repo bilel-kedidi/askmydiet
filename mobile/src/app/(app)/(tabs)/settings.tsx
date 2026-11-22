@@ -10,8 +10,9 @@ import { useCoachLink, useDeleteCoachHistory, useLeaveCoach, useProfile, useSubs
 import { coachMeter, estimateMeter, leftToday } from "@/lib/plan";
 import { describeGoal } from "@/lib/goal";
 import { formatHeight, formatWeight } from "@/lib/units";
+import { useAppearance } from "@/stores/appearance";
 import { selectUnits, useAuth } from "@/stores/auth";
-import { Button, Card, Row, Screen, Segmented, Text, spacing, useTheme } from "@/ui";
+import { Button, Card, Row, Screen, Segmented, Text, TextField, spacing, useTheme } from "@/ui";
 import type { UnitSystem } from "@/api/types";
 import { LegalLinks } from "@/ui/LegalLinks";
 
@@ -44,6 +45,35 @@ function DeleteAccountButton({ title, onPress }: { title: string; onPress: () =>
   );
 }
 
+/** The account name with a pencil: tap it to rename in place. */
+function NameEditor({ name, onSave, saving }: { name: string; onSave: (name: string) => void; saving: boolean }) {
+  const { t: tr } = useTranslation();
+  const theme = useTheme();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(name);
+  const trimmed = draft.trim();
+
+  if (!editing) {
+    return (
+      <Row>
+        <Text variant="heading" style={{ flex: 1 }}>{name}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr("common.editName")} hitSlop={12} onPress={() => { setDraft(name); setEditing(true); }}>
+          <Ionicons name="create-outline" size={22} color={theme.primary} />
+        </Pressable>
+      </Row>
+    );
+  }
+  return (
+    <View style={{ gap: spacing.sm }}>
+      <TextField label={tr("common.name")} value={draft} onChangeText={setDraft} autoCapitalize="words" autoFocus maxLength={60} returnKeyType="done" onSubmitEditing={() => trimmed && (onSave(trimmed), setEditing(false))} />
+      <View style={{ flexDirection: "row", gap: spacing.sm }}>
+        <View style={{ flex: 1 }}><Button variant="secondary" title={tr("common.cancel")} onPress={() => setEditing(false)} /></View>
+        <View style={{ flex: 1 }}><Button title={tr("common.save")} loading={saving} disabled={!trimmed || trimmed === name} onPress={() => { onSave(trimmed); setEditing(false); }} /></View>
+      </View>
+    </View>
+  );
+}
+
 export default function Settings() {
   const { t: tr } = useTranslation();
   const router = useRouter();
@@ -57,6 +87,7 @@ export default function Settings() {
   const { data: p } = useProfile();
   const coachLink = useCoachLink().data;
   const leaveCoach = useLeaveCoach();
+  const appearance = useAppearance();
 
   const [exporting, setExporting] = useState(false);
   const exportData = async () => {
@@ -92,9 +123,14 @@ export default function Settings() {
   return (
     <Screen>
       <Card>
-        <Text variant="heading">{user?.name ?? tr("screens.settings.account")}</Text>
+        <NameEditor name={user?.name ?? tr("screens.settings.account")} saving={updateAccount.isPending} onSave={(name) => updateAccount.mutate({ name }, { onSuccess: setUser })} />
         <Text muted>{user?.email}</Text>
         <Segmented<UnitSystem> label={tr("onboarding.units")} value={units} onChange={(v) => updateAccount.mutate({ unit_system: v }, { onSuccess: setUser })} options={[{ value: "metric", label: tr("onboarding.metric") }, { value: "imperial", label: tr("onboarding.us") }]} />
+        <Row>
+          <Ionicons name="moon-outline" size={22} color={theme.primary} />
+          <Text style={{ flex: 1, fontWeight: "600" }}>{tr("common.darkMode")}</Text>
+          <Switch value={appearance.mode === "dark"} accessibilityLabel={tr("common.darkMode")} onValueChange={(on) => appearance.setMode(on ? "dark" : "light")} />
+        </Row>
       </Card>
       {sub ? (
         <Card>
@@ -110,20 +146,15 @@ export default function Settings() {
           ) : null}
           {sub.sponsored_by ? <Text variant="caption">{tr("coachLink.sponsored", { name: sub.sponsored_by })}</Text> : null}
           <Button title={sub.premium ? tr("screens.settings.managePlan") : tr("screens.settings.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} />
+          {coachLink && !coachLink.nutritionist ? <NavRow icon="qr-code-outline" label={tr("coachLink.scanRow")} last onPress={() => router.push("/join")} /> : null}
         </Card>
       ) : null}
-      {coachLink ? (
+      {coachLink?.nutritionist ? (
         <Card>
           <Text variant="heading">{tr("coachLink.title")}</Text>
-          {coachLink.nutritionist ? (
-            <>
-              <Text>{tr("coachLink.linked", { name: coachLink.nutritionist.name })}</Text>
-              <Text variant="caption">{tr("coachLink.sees", { name: coachLink.nutritionist.name })}</Text>
-              <Button title={tr("coachLink.leave")} variant="secondary" onPress={() => confirmLeave(coachLink.nutritionist!.name)} />
-            </>
-          ) : (
-            <Button title={tr("coachLink.joinButton")} variant="secondary" onPress={() => router.push("/join")} />
-          )}
+          <Text>{tr("coachLink.linked", { name: coachLink.nutritionist.name })}</Text>
+          <Text variant="caption">{tr("coachLink.sees", { name: coachLink.nutritionist.name })}</Text>
+          <Button title={tr("coachLink.leave")} variant="secondary" onPress={() => confirmLeave(coachLink.nutritionist!.name)} />
         </Card>
       ) : null}
       {p ? (

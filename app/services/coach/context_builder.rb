@@ -44,6 +44,8 @@ module Coach
       cal = summary[:calories]
       lines << "Today so far: #{cal[:consumed]} kcal eaten#{" of #{cal[:target]}" if cal[:target]}, #{summary[:workouts_done]} workout(s) done. Water: #{summary[:water][:consumed_ml]} of #{summary[:water][:target_ml]} ml. Logging streak: #{summary[:streak_days]} day(s)."
 
+      lines << macros_line(summary[:macros])
+      lines << workout_line(summary[:workouts_done])
       lines << plan_line(today)
       lines << week_line(today)
       lines << intake_line(today)
@@ -73,6 +75,24 @@ module Coach
       end
       target = profile.daily_calorie_target ? "Daily target #{profile.daily_calorie_target} kcal (hard floor #{Profile::CALORIE_FLOOR})." : nil
       "Profile: #{parts.join(', ')}. #{[ goal, target ].compact.join(' ')}".strip
+    end
+
+    # Today's macros against the guide, with what is still missing, so the coach can say "you are short on protein".
+    def macros_line(macros)
+      t = macros && macros[:targets]
+      return unless t && macros[:meals_total].to_i.positive?
+
+      parts = { protein_g: "protein", carbs_g: "carbs", fat_g: "fat" }.map do |key, label|
+        eaten = macros[key].to_f.round
+        left = t[key] - eaten
+        "#{label} #{eaten} of ~#{t[key]} g (#{left.positive? ? "#{left} g still missing" : 'reached'})"
+      end
+      partial = macros[:meals_without_macros].to_i.positive? ? " #{macros[:meals_without_macros]} meal(s) have no macros, so these totals are partial." : ""
+      "Macros today vs guide: #{parts.join('; ')}.#{partial}"
+    end
+
+    def workout_line(done)
+      done.to_i.zero? ? "Workout today: NONE logged yet." : nil
     end
 
     def plan_line(today)

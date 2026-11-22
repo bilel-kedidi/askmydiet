@@ -94,7 +94,8 @@
     "sees": "{{name}} öğünlerini, kilonu, bel çevreni ve antrenmanlarını görür.",
     "leave": "Paylaşımı durdur",
     "leaveTitle": "Diyetisyeninle paylaşım durdurulsun mu?",
-    "leaveBody": "{{name}} artık verilerini göremez ve dahil Premium erişim sona erer."
+    "leaveBody": "{{name}} artık verilerini göremez ve dahil Premium erişim sona erer.",
+    "scanRow": "Diyetisyeninizin QR kodunu tarayın"
   },
   "energy": {
     "title": "Yenen ve yakılan",

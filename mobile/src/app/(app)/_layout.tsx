@@ -8,6 +8,7 @@ import { isProfileComplete } from "@/lib/profile";
 import { useHealthSyncOnForeground } from "@/health/useHealthSync";
 import { registerForPush } from "@/lib/push";
 import { LocaleSync } from "@/i18n/LocaleSync";
+import { TimeZoneSync } from "@/lib/TimeZoneSync";
 import { notifications } from "@/lib/notifications";
 import { PurchasesBridge } from "@/purchases/PurchasesBridge";
 import { WidgetSync } from "@/widgets/WidgetSync";
@@ -57,6 +58,7 @@ export default function AppLayout() {
     <WidgetSync />
     <PromoPopup />
     <LocaleSync />
+    <TimeZoneSync />
     <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ title: "Your goal", gestureEnabled: isProfileComplete(profile) }} />

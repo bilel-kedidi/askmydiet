@@ -9,8 +9,16 @@ export function clock(totalSeconds: number): string {
   return `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 }
 
-/** The list endpoint sends "2026-11-08 17:45:49 UTC", which Hermes cannot parse; turn it into ISO 8601 first. */
-export const parseTime = (value: string): Date => new Date(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC$/.test(value) ? `${value.slice(0, 10)}T${value.slice(11, 19)}Z` : value);
+/**
+ * The list endpoint can send Ruby's "2026-11-08 17:45:49 UTC" (or "... +0100"), which Hermes cannot parse; turn it into
+ * ISO 8601 first, and keep at most milliseconds of the fraction.
+ */
+export const parseTime = (value: string): Date => {
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(\.\d+)?\s?(UTC|Z|[+-]\d{2}:?\d{2})?$/.exec(value.trim());
+  if (!m) return new Date(value);
+  const zone = !m[4] || m[4] === "UTC" ? "Z" : m[4].length === 5 ? `${m[4].slice(0, 3)}:${m[4].slice(3)}` : m[4];
+  return new Date(`${m[1]}T${m[2]}${(m[3] ?? "").slice(0, 4)}${zone}`);
+};
 
 export const goalMs = (f: Fast) => parseTime(f.goal_at).getTime();
 export const startMs = (f: Fast) => parseTime(f.started_at).getTime();
@@ -25,6 +33,7 @@ export function progressOf(f: Fast, now: number = Date.now()) {
 /** "Today 18:00" / "Mon 08:00" in the app language. */
 export function whenLabel(iso: string, now: Date = new Date()): string {
   const d = parseTime(iso);
+  if (Number.isNaN(d.getTime())) return "—";
   const time = d.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
   if (d.toDateString() === now.toDateString()) return `${t("common.today")} ${time}`;
   return `${d.toLocaleDateString(i18n.language, { weekday: "short" })} ${time}`;

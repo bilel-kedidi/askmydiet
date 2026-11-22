@@ -1,7 +1,8 @@
+import { useIsDark } from "@/stores/appearance";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Image, Pressable, View, useColorScheme, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { FlatList, Image, Pressable, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
@@ -39,7 +40,7 @@ function NextButton({ onPress, label }: { onPress: () => void; label: string }) 
 export default function Welcome() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const isDark = useColorScheme() === "dark";
+  const isDark = useIsDark();
   const soft = isDark ? theme.muted : "#4B5563";
   const router = useRouter();
   const insets = useSafeAreaInsets();

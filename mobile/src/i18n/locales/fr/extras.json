@@ -94,7 +94,8 @@
     "sees": "{{name}} voit tes repas, ton poids, ton tour de taille et tes séances.",
     "leave": "Arrêter le partage",
     "leaveTitle": "Arrêter de partager avec ton nutritionniste ?",
-    "leaveBody": "{{name}} ne verra plus tes données et l'accès Premium offert prend fin."
+    "leaveBody": "{{name}} ne verra plus tes données et l'accès Premium offert prend fin.",
+    "scanRow": "Scanner le QR code de votre nutritionniste"
   },
   "energy": {
     "title": "Mangé vs brûlé",

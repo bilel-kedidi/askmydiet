@@ -1,4 +1,4 @@
-import { useColorScheme } from "react-native";
+import { useIsDark } from "@/stores/appearance";
 
 const light = {
   bg: "#EDF4FB", card: "#FFFFFF", text: "#14181F", muted: "#4B5563", border: "#E3EAF3",
@@ -14,7 +14,7 @@ const dark: typeof light = {
 };
 
 export type Theme = typeof light;
-export const useTheme = (): Theme => (useColorScheme() === "dark" ? dark : light);
+export const useTheme = (): Theme => (useIsDark() ? dark : light);
 
 /** The soft blue-to-green-to-yellow used on primary buttons, rings and the progress bar. */
 /** Deeper version of the gradient for fills that carry white text (primary buttons): keeps at least 3:1 contrast. */

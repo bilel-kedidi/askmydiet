@@ -94,7 +94,8 @@
     "sees": "{{name}} ve tus comidas, peso, cintura y entrenamientos.",
     "leave": "Dejar de compartir",
     "leaveTitle": "¿Dejar de compartir con tu nutricionista?",
-    "leaveBody": "{{name}} dejará de ver tus datos y el acceso Premium incluido termina."
+    "leaveBody": "{{name}} dejará de ver tus datos y el acceso Premium incluido termina.",
+    "scanRow": "Escanea el código QR de tu nutricionista"
   },
   "energy": {
     "title": "Comido vs quemado",

@@ -16,7 +16,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: tr("screens.tabs.today"), tabBarIcon: icon("today-outline") }} />
       <Tabs.Screen name="coach" options={{ title: tr("screens.tabs.coach"), tabBarIcon: icon("chatbubble-ellipses-outline") }} />
       <Tabs.Screen name="meals" options={{ title: tr("screens.tabs.meals"), tabBarButton: (props) => <MealsTabButton {...props} /> }} />
-      <Tabs.Screen name="fasting" options={{ title: tr("fasting.title"), tabBarIcon: icon("timer-outline"), headerStyle: { backgroundColor: "#0E1116" }, headerTintColor: "#F3F4F6", headerShadowVisible: false }} />
+      <Tabs.Screen name="fasting" options={{ title: tr("fasting.title"), tabBarIcon: icon("timer-outline") }} />
       <Tabs.Screen name="settings" options={{ title: tr("screens.tabs.settings"), tabBarIcon: icon("settings-outline") }} />
     </Tabs>
   );

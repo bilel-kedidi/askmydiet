@@ -31,6 +31,7 @@ module Coach
       @assistant = assistant
       text = user_message.content
       @reply_language = LanguageDetector.detect(text)
+      @model = RateLimiter.new(@user, now: @now).coach_model
 
       screen = SafetyScreen.match(text, prefer: @user.locale)
       case screen&.level
@@ -79,7 +80,7 @@ module Coach
       keep = text.length
       attempts = 0
       begin
-        response = @llm.stream(system: system, messages: messages, tools: tools, model: PlanLimits.for(@user).coach_model) do |delta|
+        response = @llm.stream(system: system, messages: messages, tools: tools, model: @model || PlanLimits.for(@user).coach_model) do |delta|
           text << delta
           @emit.call(:delta, text: delta)
         end

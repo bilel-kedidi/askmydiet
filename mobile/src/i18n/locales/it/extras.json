@@ -94,7 +94,8 @@
     "sees": "{{name}} vede i tuoi pasti, peso, girovita e allenamenti.",
     "leave": "Smetti di condividere",
     "leaveTitle": "Smettere di condividere con il tuo nutrizionista?",
-    "leaveBody": "{{name}} non vedrà più i tuoi dati e l'accesso Premium incluso termina."
+    "leaveBody": "{{name}} non vedrà più i tuoi dati e l'accesso Premium incluso termina.",
+    "scanRow": "Scansiona il QR code del tuo nutrizionista"
   },
   "energy": {
     "title": "Mangiato vs bruciato",

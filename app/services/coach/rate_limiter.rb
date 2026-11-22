@@ -53,6 +53,15 @@ module Coach
       }
     end
 
+    # The model that answers the coach message being processed (already saved, so it counts towards today's total):
+    # premium users get the full model up to the daily threshold, then the cheaper fallback model.
+    def coach_model
+      threshold = limits.full_model_messages_per_day
+      return limits.coach_model unless threshold && limits.coach_fallback_model && status[:messages_today] > threshold
+
+      limits.coach_fallback_model
+    end
+
     def budget_left? = status[:cost_micros_today] < limits.daily_cost_micros
 
     private

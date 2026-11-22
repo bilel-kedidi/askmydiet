@@ -3,7 +3,7 @@
 class PlanLimits
   PLANS = %w[free premium].freeze
 
-  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, :ads,   :coach_model, :estimate_model, :trial, keyword_init: true) do
+  Limits = Struct.new(:plan, :coach_messages_per_day, :estimates_per_day, :daily_cost_micros, :ai_checkins, :ads,   :coach_model, :coach_fallback_model, :full_model_messages_per_day, :estimate_model, :trial, keyword_init: true) do
     def premium? = plan == "premium"
   end
 
@@ -14,6 +14,9 @@ class PlanLimits
     when "premium"
       Limits.new(plan: "premium", ai_checkins: true, ads: false,
                  coach_model: ENV.fetch("COACH_MODEL", "claude-sonnet-5-5"),
+                 # Past this many coach messages in a day, premium users are answered by the cheaper model.
+                 coach_fallback_model: ENV.fetch("PREMIUM_COACH_FALLBACK_MODEL", "claude-haiku-5-5"),
+                 full_model_messages_per_day: int("PREMIUM_FULL_MODEL_MESSAGES_PER_DAY", 15),
                  estimate_model: ENV.fetch("MEAL_ESTIMATE_MODEL", "claude-sonnet-5-5"),
                  coach_messages_per_day: int("COACH_DAILY_MESSAGES", 50),
                  estimates_per_day: int("MEAL_ESTIMATES_PER_DAY", 30),

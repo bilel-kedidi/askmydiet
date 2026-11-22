@@ -40,5 +40,13 @@
   "legal": {
     "privacy": "Gizlilik Politikası",
     "terms": "Kullanım Koşulları"
-  }
+  },
+  "appearance": "Görünüm",
+  "light": "Açık",
+  "dark": "Koyu",
+  "name": "Ad",
+  "save": "Kaydet",
+  "cancel": "İptal",
+  "editName": "Adı düzenle",
+  "darkMode": "Karanlık mod"
 }
