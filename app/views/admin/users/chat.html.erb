@@ -1,0 +1,26 @@
+<p><a href="<%= admin_user_path(@user) %>">&larr; <%= @user.email %></a></p>
+<h1>Coach chat <span class="muted">· <%= @user.email %></span></h1>
+
+<% if @conversations.empty? %>
+  <div class="card muted">This user has never talked to the coach.</div>
+<% else %>
+  <p>
+    <% @conversations.each do |c| %>
+      <% label = "#{c.title.presence || "Conversation"} · #{(c.last_message_at || c.created_at).strftime("%Y-%m-%d %H:%M")}" %>
+      <% if c == @conversation %><strong><%= label %></strong><% else %><a href="<%= chat_admin_user_path(@user, conversation_id: c.id) %>"><%= label %></a><% end %>
+      <br>
+    <% end %>
+  </p>
+
+  <% if @conversation&.summary.present? %>
+    <div class="card"><strong>Summary</strong><br><%= simple_format(h(@conversation.summary)) %></div>
+  <% end %>
+
+  <% @messages.each do |m| %>
+    <div class="card" style="<%= m.role == "user" ? "" : "background:#f4f7f5" %>">
+      <span class="muted"><%= m.role == "user" ? "User" : "Coach" %><%= " (#{m.kind})" unless m.kind == "chat" %> · <%= m.created_at.strftime("%Y-%m-%d %H:%M") %><%= " · #{m.effective_status}" unless m.effective_status == "complete" %><%= " · photo" if m.photo? %></span>
+      <%= simple_format(h(m.content)) %>
+    </div>
+  <% end %>
+  <% if @messages.size >= Admin::UsersController::MESSAGE_LIMIT %><p class="muted">Showing the first <%= Admin::UsersController::MESSAGE_LIMIT %> messages.</p><% end %>
+<% end %>

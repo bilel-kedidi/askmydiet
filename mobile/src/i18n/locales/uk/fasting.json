@@ -89,5 +89,12 @@
     "latest": "Останній",
     "deleteTitle": "Видалити цей чат?",
     "deleteBody": "Його повідомлення буде видалено назавжди."
+  },
+  "premiumInvite": {
+    "cta": "Дізнатися про Premium"
+  },
+  "pitch": {
+    "perMonth": "{{amount}} / міс.",
+    "save": "Економія {{pct}}%"
   }
 }

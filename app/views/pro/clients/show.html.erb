@@ -27,6 +27,19 @@
 <h2>Waist (cm)</h2>
 <div class="card"><%= line_chart(@waists.map { |w| [ w.measured_on, w.waist_cm ] }, unit: "cm", from: @balance.first[:date], to: @balance.last[:date]) %></div>
 
+<h2>Workouts</h2>
+<div class="card">
+  <%= workout_chart(@balance.first[:date]..@balance.last[:date], @workouts) %>
+  <% if @workouts.any? %>
+    <table>
+      <tr><th>Day</th><th>Type</th><th>Duration</th><th>Burned</th></tr>
+      <% @workouts.reverse_each do |w| %>
+        <tr><td><a href="<%= day_pro_client_path(client, date: w.performed_on) %>"><%= w.performed_on %></a></td><td><%= w.workout_type %></td><td><%= w.duration_min ? "#{w.duration_min} min" : "–" %></td><td><%= w.calories_burned ? "#{w.calories_burned} kcal" : "–" %></td></tr>
+      <% end %>
+    </table>
+  <% end %>
+</div>
+
 <h2>Day by day</h2>
 <% weight_by_day = @weights.index_by(&:measured_on) %>
 <% waist_by_day = @waists.index_by(&:measured_on) %>
@@ -43,6 +56,29 @@
     </tr>
   <% end %>
 </table>
+
+<h2>Premium and sessions</h2>
+<div class="card">
+  <% if @link.expires_at.nil? %>
+    <p><b>Open-ended.</b> <span class="muted">Your client has Premium while linked to you. Set an end date to make them renew with you.</span></p>
+  <% elsif @link.active? %>
+    <p><b>Premium until <%= @link.expires_at.in_time_zone(client.time_zone).to_date %></b> <span class="muted">(<%= distance_of_time_in_words(Time.current, @link.expires_at) %> left)</span></p>
+  <% else %>
+    <p class="balance-gain"><b>Premium ended on <%= @link.expires_at.in_time_zone(client.time_zone).to_date %>.</b> <span class="muted">Your client sees that they must renew with you.</span></p>
+  <% end %>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <% Pro::ClientsController::RENEW_MONTHS.each do |m| %>
+      <%= button_to "+#{m} #{m == 1 ? "month" : "months"}", plan_pro_client_path(client, months: m), method: :patch %>
+    <% end %>
+  </div>
+  <%= form_with url: plan_pro_client_path(client), method: :patch, class: "inline" do |f| %>
+    <%= f.date_field :expires_on, min: client.today + 1, value: (@link.expires_at.in_time_zone(client.time_zone).to_date if @link.expires_at&.future?) %>
+    <%= f.submit "Set end date" %>
+  <% end %>
+  <% if @link.expires_at %>
+    <%= button_to "Make open-ended", plan_pro_client_path(client, clear: 1), method: :patch %>
+  <% end %>
+</div>
 
 <h2>Access</h2>
 <div class="card">

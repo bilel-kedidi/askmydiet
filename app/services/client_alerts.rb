@@ -4,6 +4,7 @@ class ClientAlerts
   QUIET_DAYS = 3
   WINDOW_DAYS = 7
   MIN_LOGGED_DAYS = 3
+  EXPIRING_DAYS = 7
   OVER = 1.15
   UNDER = 0.70
 
@@ -31,6 +32,14 @@ class ClientAlerts
 
     if last_meal.nil? ? linked_long_enough : last_meal <= today - QUIET_DAYS
       alerts << Alert.new(:inactive, last_meal ? "No meal logged for #{(today - last_meal).to_i} days" : "Has not logged any meal yet")
+    end
+
+    if (ends = client.coach_link&.expires_at)
+      if ends.past?
+        alerts << Alert.new(:expired, "Premium ended on #{ends.to_date}: renew it to keep them on your plan")
+      elsif ends <= EXPIRING_DAYS.days.from_now
+        alerts << Alert.new(:expiring, "Premium ends on #{ends.to_date}")
+      end
     end
 
     recent = days.select { |(_, date), _| date > today - WINDOW_DAYS && date <= today }.values.select(&:positive?)

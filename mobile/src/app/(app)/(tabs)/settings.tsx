@@ -144,7 +144,8 @@ export default function Settings() {
               <Text variant="caption">{tr("screens.settings.estimates", { left: leftToday(estimateMeter(sub)) })}</Text>
             </>
           ) : null}
-          {sub.sponsored_by ? <Text variant="caption">{tr("coachLink.sponsored", { name: sub.sponsored_by })}</Text> : null}
+          {sub.sponsored_by ? <Text variant="caption">{sub.sponsored_until ? tr("coachLink.sponsoredUntil", { name: sub.sponsored_by, date: new Date(sub.sponsored_until).toLocaleDateString() }) : tr("coachLink.sponsored", { name: sub.sponsored_by })}</Text> : null}
+          {sub.sponsor_expired_by ? <Text variant="caption" style={{ color: theme.danger }}>{tr("coachLink.sponsorExpired", { name: sub.sponsor_expired_by })}</Text> : null}
           <Button title={sub.premium ? tr("screens.settings.managePlan") : tr("screens.settings.seePremium")} variant="secondary" onPress={() => router.push("/paywall")} />
           {coachLink && !coachLink.nutritionist ? <NavRow icon="qr-code-outline" label={tr("coachLink.scanRow")} last onPress={() => router.push("/join")} /> : null}
         </Card>

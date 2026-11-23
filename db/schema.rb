@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_110001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -87,6 +87,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_110001) do
     t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "expires_at"
     t.index ["nutritionist_id"], name: "index_coach_links_on_nutritionist_id"
     t.index ["user_id"], name: "index_coach_links_on_user_id", unique: true
   end

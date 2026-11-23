@@ -95,7 +95,9 @@
     "leave": "Paylaşımı durdur",
     "leaveTitle": "Diyetisyeninle paylaşım durdurulsun mu?",
     "leaveBody": "{{name}} artık verilerini göremez ve dahil Premium erişim sona erer.",
-    "scanRow": "Diyetisyeninizin QR kodunu tarayın"
+    "scanRow": "Diyetisyeninizin QR kodunu tarayın",
+    "sponsoredUntil": "{{name}} tarafından Premium, {{date}} tarihine kadar",
+    "sponsorExpired": "{{name}} tarafından sağlanan Premium sona erdi. {{name}} ile yenilemesini isteyin."
   },
   "energy": {
     "title": "Yenen ve yakılan",

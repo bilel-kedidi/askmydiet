@@ -95,7 +95,9 @@
     "leave": "Arrêter le partage",
     "leaveTitle": "Arrêter de partager avec ton nutritionniste ?",
     "leaveBody": "{{name}} ne verra plus tes données et l'accès Premium offert prend fin.",
-    "scanRow": "Scanner le QR code de votre nutritionniste"
+    "scanRow": "Scanner le QR code de votre nutritionniste",
+    "sponsoredUntil": "Premium offert par {{name}}, jusqu'au {{date}}",
+    "sponsorExpired": "Ton Premium offert par {{name}} est terminé. Demande à {{name}} de le renouveler."
   },
   "energy": {
     "title": "Mangé vs brûlé",

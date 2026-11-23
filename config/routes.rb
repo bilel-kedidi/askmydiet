@@ -12,10 +12,13 @@ Rails.application.routes.draw do
     delete "logout", to: "sessions#destroy"
 
     root to: "dashboard#show"
-    resources :nutritionists, only: %i[index show new create edit update]
-    resources :promos, except: :show
+    resources :nutritionists, only: %i[index show new create edit update] do
+      post :impersonate, on: :member
+    end
+    resources :promos, only: %i[index new create edit update destroy]
     resources :users, only: %i[index show destroy] do
       member do
+        get :chat
         patch :plan
         patch :confirm_email
         patch :clear_safety_mode
@@ -31,8 +34,10 @@ Rails.application.routes.draw do
 
     root to: "clients#index"
     resources :invites, only: %i[create show destroy]
+    delete "impersonation", to: "impersonations#destroy"
     resources :clients, only: %i[show destroy] do
       get "days/:date", action: :day, on: :member, as: :day
+      patch :plan, on: :member
     end
   end
 

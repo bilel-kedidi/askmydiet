@@ -1,6 +1,6 @@
 module Admin
   class NutritionistsController < BaseController
-    before_action :set_nutritionist, only: %i[show edit update]
+    before_action :set_nutritionist, only: %i[show edit update impersonate]
     helper_method :month
 
     def index
@@ -16,6 +16,16 @@ module Admin
         format.html
         format.csv { send_data @billing.to_csv, filename: "invoice-#{@nutritionist.name.parameterize}-#{month.strftime('%Y-%m')}.csv", type: "text/csv" }
       end
+    end
+
+    # Opens the nutritionists' area as this nutritionist, to see exactly what they see or to help them. The admin's own
+    # session is kept so one click returns here; the pro pages show a banner while it lasts.
+    def impersonate
+      session[:pro_id] = @nutritionist.id
+      session[:pro_at] = Time.current.to_i
+      session[:impersonated_by] = current_admin.id
+      Rails.logger.info("[impersonation] admin=#{current_admin.email} started as nutritionist=#{@nutritionist.id} (#{@nutritionist.email})")
+      redirect_to pro_root_path
     end
 
     def new

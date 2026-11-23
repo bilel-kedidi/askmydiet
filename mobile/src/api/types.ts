@@ -273,6 +273,10 @@ export type Subscription = {
   plan: "free" | "premium";
   premium: boolean;
   sponsored_by: string | null;
+  /** When the nutritionist's sponsored Premium ends (null = open-ended). */
+  sponsored_until?: string | null;
+  /** Set when the nutritionist's sponsored Premium has run out: the user renews through them. */
+  sponsor_expired_by?: string | null;
   expires_at: string | null;
   limits: { coach_messages_per_day: number; estimates_per_day: number };
   usage: { coach_messages_today: number; estimates_today: number };

@@ -13,6 +13,7 @@ import { notifications } from "@/lib/notifications";
 import { PurchasesBridge } from "@/purchases/PurchasesBridge";
 import { WidgetSync } from "@/widgets/WidgetSync";
 import { OfflineSync } from "@/ui/OfflineSync";
+import { PremiumInvite } from "@/ui/PremiumInvite";
 import { PromoPopup } from "@/ui/PromoPopup";
 import { Centered, QueryState, useTheme } from "@/ui";
 
@@ -57,6 +58,7 @@ export default function AppLayout() {
     <OfflineSync />
     <WidgetSync />
     <PromoPopup />
+    <PremiumInvite />
     <LocaleSync />
     <TimeZoneSync />
     <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>

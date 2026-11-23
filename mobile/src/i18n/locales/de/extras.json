@@ -95,7 +95,9 @@
     "leave": "Teilen beenden",
     "leaveTitle": "Teilen mit deinem Ernährungsberater beenden?",
     "leaveBody": "{{name}} sieht deine Daten nicht mehr und der inkludierte Premium-Zugang endet.",
-    "scanRow": "QR-Code deiner Ernährungsberatung scannen"
+    "scanRow": "QR-Code deiner Ernährungsberatung scannen",
+    "sponsoredUntil": "Premium von {{name}}, bis {{date}}",
+    "sponsorExpired": "Dein Premium von {{name}} ist abgelaufen. Bitte {{name}}, es zu verlängern."
   },
   "energy": {
     "title": "Gegessen vs. verbrannt",

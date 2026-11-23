@@ -89,5 +89,12 @@
     "latest": "En son",
     "deleteTitle": "Bu sohbet silinsin mi?",
     "deleteBody": "Mesajları kalıcı olarak silinecek."
+  },
+  "premiumInvite": {
+    "cta": "Premium'u gör"
+  },
+  "pitch": {
+    "perMonth": "{{amount}} / ay",
+    "save": "%{{pct}} tasarruf"
   }
 }

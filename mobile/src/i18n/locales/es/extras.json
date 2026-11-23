@@ -95,7 +95,9 @@
     "leave": "Dejar de compartir",
     "leaveTitle": "¿Dejar de compartir con tu nutricionista?",
     "leaveBody": "{{name}} dejará de ver tus datos y el acceso Premium incluido termina.",
-    "scanRow": "Escanea el código QR de tu nutricionista"
+    "scanRow": "Escanea el código QR de tu nutricionista",
+    "sponsoredUntil": "Premium de {{name}}, hasta el {{date}}",
+    "sponsorExpired": "Tu Premium de {{name}} ha terminado. Pídele a {{name}} que lo renueve."
   },
   "energy": {
     "title": "Comido vs quemado",

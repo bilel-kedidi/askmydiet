@@ -10,6 +10,7 @@
     <tr><th>Joined</th><td><%= @nutritionist.created_at.to_date %></td></tr>
   </table>
   <p><a href="<%= edit_admin_nutritionist_path(@nutritionist) %>">Edit</a></p>
+  <%= button_to "Open as this nutritionist", impersonate_admin_nutritionist_path(@nutritionist), method: :post, form: { target: "_self" } %>
 </div>
 
 <h2>Invoice for <%= month.strftime("%B %Y") %></h2>

@@ -8,8 +8,9 @@ const mockBack = jest.fn();
 const mockBuy = jest.fn();
 let mockPlans: unknown[] = [];
 
+jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack }) }));
+jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack, replace: jest.fn() }), useLocalSearchParams: () => ({}), Stack: { Screen: () => null } }));
 jest.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
 jest.mock("@/api/hooks", () => ({ useSubscription: () => ({ data: mockCurrent, isPending: false, error: null, refetch: jest.fn() }) }));
 jest.mock("@/api/client", () => ({ api: { get: jest.fn(async () => ({ premium: true })) } }));
@@ -26,23 +27,33 @@ describe("Paywall", () => {
     mockCurrent = mockSub;
   });
 
-  it("lists the store's plans and buys the chosen one, then waits for the server to confirm", async () => {
-    mockPlans = [{ id: "monthly", title: "Premium", price: "$4.99", period: "month", trial: "7 days free", pkg: {} }];
+  const product = (price: number, period: string, priceString: string) => ({ price, subscriptionPeriod: period, priceString, currencyCode: "USD" });
+
+  it("pitches Premium to free users and buys the chosen plan, then waits for the server to confirm", async () => {
+    mockPlans = [{ id: "monthly", title: "Premium", price: "$4.99", period: "month", trial: "7 days free", pkg: { product: product(4.99, "P1M", "$4.99") } }];
     await render(<Paywall />);
-    const button = await screen.findByText("7 days free, then $4.99 / month");
-    await fireEvent.press(button);
+    expect(await screen.findByText("Go further, faster")).toBeTruthy();
+    expect(await screen.findByText("$4.99 / month")).toBeTruthy();
+    expect(screen.getByText("7 days free")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(mockBuy).toHaveBeenCalledWith(expect.objectContaining({ id: "monthly" })));
   });
 
-  it("shows today's free usage and the premium limits", async () => {
-    mockPlans = [];
-    mockCurrent = { ...mockSub, usage: { coach_messages_today: 2, estimates_today: 3 } };
+  it("shows the yearly plan's monthly price and how much it saves", async () => {
+    mockPlans = [
+      { id: "annual", title: "Premium", price: "$60.00", period: "year", trial: null, pkg: { product: product(60, "P1Y", "$60.00") } },
+      { id: "monthly", title: "Premium", price: "$10.00", period: "month", trial: null, pkg: { product: product(10, "P1M", "$10.00") } },
+    ];
     await render(<Paywall />);
-    expect(screen.getByText("Go further with Premium")).toBeTruthy();
-    expect(screen.getByText("Coach messages: 3 of 5 left today")).toBeTruthy();
-    expect(screen.getByText("Calorie estimates: Daily limit reached")).toBeTruthy();
-    expect(screen.getByText("Premium: Up to 50 a day")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Maybe later" }));
+    expect(await screen.findByText("$5.00 / month")).toBeTruthy();
+    expect(screen.getByText("Save 50%")).toBeTruthy();
+    expect(screen.getByText("Best value")).toBeTruthy();
+  });
+
+  it("lets a free user leave without buying", async () => {
+    mockPlans = [];
+    await render(<Paywall />);
+    await fireEvent.press(await screen.findByText("Not now"));
     expect(mockBack).toHaveBeenCalled();
   });
 

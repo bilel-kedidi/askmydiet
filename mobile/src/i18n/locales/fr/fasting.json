@@ -89,5 +89,12 @@
     "latest": "Dernière",
     "deleteTitle": "Supprimer cette discussion ?",
     "deleteBody": "Ses messages seront supprimés définitivement."
+  },
+  "premiumInvite": {
+    "cta": "Découvrir Premium"
+  },
+  "pitch": {
+    "perMonth": "{{amount}} / mois",
+    "save": "Économise {{pct}} %"
   }
 }

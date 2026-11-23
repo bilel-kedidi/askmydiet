@@ -40,13 +40,14 @@
   <p class="muted">No clients yet.</p>
 <% else %>
   <table>
-    <tr><th>Client</th><th>Goal</th><th>Latest weight</th><th>Last meal logged</th></tr>
+    <tr><th>Client</th><th>Goal</th><th>Latest weight</th><th>Last meal logged</th><th>Premium until</th></tr>
     <% @clients.each do |c| %>
       <tr>
         <td><a href="<%= pro_client_path(c) %>"><%= c.name.presence || c.email %></a></td>
         <td><%= c.profile&.goal_type %></td>
         <td><%= @latest_weight[c.id] ? "#{@latest_weight[c.id].to_f} kg" : "–" %></td>
         <td><%= @last_meal[c.id] || "never" %></td>
+        <td><% ends = c.coach_link&.expires_at %><%= ends ? (ends.past? ? "expired #{ends.to_date}" : ends.to_date.to_s) : "open-ended" %></td>
       </tr>
     <% end %>
   </table>

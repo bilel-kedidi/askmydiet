@@ -95,7 +95,9 @@
     "leave": "Smetti di condividere",
     "leaveTitle": "Smettere di condividere con il tuo nutrizionista?",
     "leaveBody": "{{name}} non vedrà più i tuoi dati e l'accesso Premium incluso termina.",
-    "scanRow": "Scansiona il QR code del tuo nutrizionista"
+    "scanRow": "Scansiona il QR code del tuo nutrizionista",
+    "sponsoredUntil": "Premium da {{name}}, fino al {{date}}",
+    "sponsorExpired": "Il tuo Premium da {{name}} è scaduto. Chiedi a {{name}} di rinnovarlo."
   },
   "energy": {
     "title": "Mangiato vs bruciato",

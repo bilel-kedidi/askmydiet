@@ -16,6 +16,48 @@
   </table>
 </div>
 
+<h2>Calories per day <span class="muted">(last 30 days<%= ", target #{@calorie_target} kcal" if @calorie_target %>)</span></h2>
+<% if @days.empty? %>
+  <div class="card muted">No meals logged in the last 30 days.</div>
+<% else %>
+  <table>
+    <tr><th>Day</th><th>Meals</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr>
+    <% @days.each do |day, meals, kcal, protein, carbs, fat| %>
+      <tr>
+        <td><%= day %></td><td><%= meals %></td>
+        <td><%= kcal %><% if @calorie_target&.positive? %> <span class="muted">(<%= (kcal.to_f * 100 / @calorie_target).round %>%)</span><% end %></td>
+        <td><%= protein.to_f.round %> g</td><td><%= carbs.to_f.round %> g</td><td><%= fat.to_f.round %> g</td>
+      </tr>
+    <% end %>
+  </table>
+<% end %>
+
+<h2>History</h2>
+<h3>Latest meals</h3>
+<% if @recent_meals.empty? %><div class="card muted">No meals.</div><% else %>
+  <table>
+    <tr><th>Day</th><th>Type</th><th>Meal</th><th>Calories</th><th>Source</th></tr>
+    <% @recent_meals.each do |m| %><tr><td><%= m.eaten_on %></td><td><%= m.meal_type %></td><td><%= m.name %></td><td><%= m.calories %></td><td><%= m.calorie_source %></td></tr><% end %>
+  </table>
+<% end %>
+<h3>Weigh-ins</h3>
+<% if @weigh_ins.empty? %><div class="card muted">No weigh-ins.</div><% else %>
+  <table>
+    <tr><th>Day</th><th>Weight</th><th>Source</th></tr>
+    <% @weigh_ins.each do |w| %><tr><td><%= w.measured_on %></td><td><%= w.weight_kg %> kg</td><td><%= w.source %></td></tr><% end %>
+  </table>
+<% end %>
+<h3>Workouts</h3>
+<% if @workouts.empty? %><div class="card muted">No workouts.</div><% else %>
+  <table>
+    <tr><th>Day</th><th>Type</th><th>Duration</th><th>Burned</th><th>Status</th></tr>
+    <% @workouts.each do |w| %><tr><td><%= w.performed_on %></td><td><%= w.workout_type %></td><td><%= w.duration_min ? "#{w.duration_min} min" : "-" %></td><td><%= w.calories_burned ? "#{w.calories_burned} kcal" : "-" %></td><td><%= w.status %></td></tr><% end %>
+  </table>
+<% end %>
+
+<h2>Coach chat</h2>
+<p><a href="<%= chat_admin_user_path(@user) %>">Read the conversation &rarr;</a></p>
+
 <h2>Coach cost by month</h2>
 <% if @monthly_cost.empty? %>
   <div class="card muted">No coach usage in the last 6 months.</div>

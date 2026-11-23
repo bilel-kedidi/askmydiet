@@ -12,6 +12,8 @@ module Api
           plan: current_user.effective_plan,
           premium: current_user.premium?,
           sponsored_by: current_user.sponsored? ? current_user.nutritionist.name : nil,
+          sponsored_until: current_user.sponsored? ? current_user.coach_link.expires_at : nil,
+          sponsor_expired_by: current_user.sponsor_expired? ? current_user.nutritionist.name : nil,
           expires_at: current_user.premium? && !current_user.sponsored? ? current_user.plan_expires_at : nil,
           limits: { coach_messages_per_day: limits.coach_messages_per_day, estimates_per_day: limits.estimates_per_day },
           usage: { coach_messages_today: usage[:messages_today], estimates_today: usage[:estimates_today] },

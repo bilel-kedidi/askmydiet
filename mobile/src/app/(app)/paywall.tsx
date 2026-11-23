@@ -2,7 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Linking, Platform } from "react-native";
+import { ActivityIndicator, Alert, Linking, Platform, View } from "react-native";
+import { Stack } from "expo-router";
 
 import { useSubscription } from "@/api/hooks";
 import { LegalLinks } from "@/ui/LegalLinks";
@@ -10,11 +11,13 @@ import { errorMessage } from "@/lib/forms";
 import { coachMeter, estimateMeter, featureRows, leftToday } from "@/lib/plan";
 import { waitForPremium } from "@/purchases/confirm";
 import { buy, loadPlans, PurchaseCancelled, purchasesAvailable, restore, type Plan } from "@/purchases";
+import Promo from "./promo";
 import { Button, Card, ErrorText, QueryState, Screen, Text } from "@/ui";
 
 const MANAGE_URL = Platform.OS === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions";
 
-export default function Paywall() {
+/** Premium users manage their subscription here; everyone else gets the pitch. */
+function ManagePlan() {
   const { t: tr } = useTranslation();
   const router = useRouter();
   const qc = useQueryClient();
@@ -118,4 +121,13 @@ export default function Paywall() {
       ) : null}
     </Screen>
   );
+}
+
+export default function Paywall() {
+  const sub = useSubscription();
+  const s = sub.data;
+  // Free users (and trials) see the full-screen pitch, the same one the launch invite and onboarding open.
+  if (s && (!s.premium || s.trial)) return (<><Stack.Screen options={{ headerShown: false }} /><Promo /></>);
+  if (!s && sub.isPending) return <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator /></View>;
+  return (<><Stack.Screen options={{ headerShown: true }} /><ManagePlan /></>);
 }

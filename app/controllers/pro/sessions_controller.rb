@@ -20,6 +20,14 @@ module Pro
     end
 
     def destroy
+      if impersonator
+        # An admin looking in as a nutritionist: leave that view, keep the back-office login.
+        session.delete(:pro_id)
+        session.delete(:pro_at)
+        session.delete(:impersonated_by)
+        return redirect_to admin_root_path
+      end
+
       reset_session
       redirect_to pro_login_path
     end

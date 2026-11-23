@@ -57,7 +57,10 @@ class User < ApplicationRecord
   end
 
   # Premium paid for by the user's nutritionist: lasts while they are linked and the nutritionist's own plan is active.
-  def sponsored? = nutritionist&.active? || false
+  def sponsored? = (nutritionist&.active? && coach_link&.active?) || false
+
+  # Linked to a nutritionist whose sponsored Premium for this client has run out: they renew through the nutritionist.
+  def sponsor_expired? = coach_link.present? && !coach_link.active?
 
   def premium? = effective_plan == "premium"
 

@@ -3,12 +3,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { useSubscription } from "@/api/hooks";
 import { errorMessage } from "@/lib/forms";
+import { perMonth, savingsPercent } from "@/purchases/pricing";
 import { buy, loadPlans, PurchaseCancelled, purchasesAvailable, restore, type Plan } from "@/purchases";
 import { waitForPremium } from "@/purchases/confirm";
 import { Button, ErrorText, Text, gradient, spacing } from "@/ui";
@@ -88,6 +90,14 @@ export default function Promo() {
 
   const plan = plans?.[picked];
   const isYear = (p: Plan) => p.pkg.product.subscriptionPeriod === "P1Y";
+  const priced = (plans ?? []).map((p) => ({ price: p.pkg.product.price, period: p.pkg.product.subscriptionPeriod }));
+  const money = (p: Plan, amount: number) => {
+    try {
+      return new Intl.NumberFormat(i18n.language, { style: "currency", currency: p.pkg.product.currencyCode }).format(amount);
+    } catch {
+      return amount.toFixed(2);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: INK }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
@@ -103,6 +113,7 @@ export default function Promo() {
         </View>
         <Text variant="title" style={{ color: "#FFFFFF", fontSize: 34, lineHeight: 40 }}>{tr("promo.title")}</Text>
         <Text style={{ color: "rgba(255,255,255,0.78)" }}>{tr("promo.subtitle")}</Text>
+        {s?.sponsor_expired_by ? <Text style={{ color: gradient.to, fontWeight: "600" }}>{tr("coachLink.sponsorExpired", { name: s.sponsor_expired_by })}</Text> : null}
 
         <View style={{ gap: spacing.md, marginTop: spacing.sm }}>
           {BENEFITS.map((b, i) => (
@@ -127,6 +138,8 @@ export default function Promo() {
                   </View>
                 ) : null}
                 <Text style={{ color: "#FFFFFF", fontSize: 20, fontWeight: "700" }}>{tr("paywall.price", { price: p.price, period: p.period })}</Text>
+                {isYear(p) && perMonth(priced[i]) !== null ? <Text style={{ color: "rgba(255,255,255,0.78)" }}>{tr("pitch.perMonth", { amount: money(p, perMonth(priced[i])!) })}</Text> : null}
+                {savingsPercent(priced[i], priced) ? <Text style={{ color: gradient.mid, fontWeight: "700" }}>{tr("pitch.save", { pct: savingsPercent(priced[i], priced) })}</Text> : null}
                 {p.trial ? <Text style={{ color: gradient.mid }}>{p.trial}</Text> : null}
               </Pressable>
             );
@@ -151,6 +164,7 @@ export default function Promo() {
             </Pressable>
           ) : null}
         </View>
+        <Text variant="caption" style={{ color: "rgba(255,255,255,0.7)", textAlign: "center" }}>{tr("promo.note")}</Text>
         <Text variant="caption" style={{ color: "rgba(255,255,255,0.55)", textAlign: "center" }}>{tr(Platform.OS === "ios" ? "paywall.legalIos" : "paywall.legalAndroid")}</Text>
         <LegalLinks />
       </View>

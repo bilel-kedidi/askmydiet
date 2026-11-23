@@ -16,6 +16,12 @@
       <%= button_to "Sign out", pro_logout_path, method: :delete %>
     <% end %>
   </header>
+  <% if impersonator %>
+    <div class="flash alert" style="display:flex;gap:12px;align-items:center;justify-content:center">
+      Viewing as <b><%= current_nutritionist.name %></b>, signed in as admin <%= impersonator.email %>. What you do here counts as their account.
+      <%= button_to "Back to admin", pro_impersonation_path, method: :delete %>
+    </div>
+  <% end %>
   <main>
     <% flash.each do |type, message| %><div class="flash <%= type == "alert" ? "alert" : "notice" %>"><%= message %></div><% end %>
     <%= yield %>

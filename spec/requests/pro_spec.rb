@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Nutritionist area", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:nutritionist) { create(:nutritionist, password: "password1234") }
   let!(:client) { create(:user, name: "Alex Client", email: "alex@example.com") }
   let!(:stranger) { create(:user, name: "Not Mine", email: "stranger@example.com") }
@@ -68,6 +70,67 @@ RSpec.describe "Nutritionist area", type: :request do
       expect(response.body).to include("Eaten vs burned").and include("79.2")
       get "/pro/clients/#{client.id}/days/#{client.today}"
       expect(response.body).to include("Lentil soup")
+    end
+
+    it "charts a client's workouts and never exposes the coach chat" do
+      create(:workout_log, user: client, workout_type: "cycling", duration_min: 45, calories_burned: 320, performed_on: client.today)
+      convo = client.conversations.create!(title: "Private talk")
+      convo.messages.create!(role: "user", content: "my secret worry")
+
+      get "/pro/clients/#{client.id}"
+      expect(response.body).to include("Workouts").and include("cycling").and include("45 min").and include("<svg")
+      expect(response.body).not_to include("Private talk")
+      expect(response.body).not_to include("my secret worry")
+      get "/pro/clients/#{client.id}/chat"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    describe "assigning the Premium end date" do
+      let(:link) { client.coach_link }
+
+      it "extends from now when open-ended, then from the current end date" do
+        freeze_time = Time.zone.local(2026, 11, 23, 12)
+        travel_to(freeze_time) do
+          patch "/pro/clients/#{client.id}/plan", params: { months: 3 }
+          expect(link.reload.expires_at).to be_within(1.second).of(freeze_time + 3.months)
+          patch "/pro/clients/#{client.id}/plan", params: { months: 1 }
+          expect(link.reload.expires_at).to be_within(1.second).of(freeze_time + 4.months)
+        end
+      end
+
+      it "sets a specific date, and refuses a past one" do
+        patch "/pro/clients/#{client.id}/plan", params: { expires_on: (client.today + 20).iso8601 }
+        expect(link.reload.expires_at.in_time_zone(client.time_zone).to_date).to eq(client.today + 20)
+        patch "/pro/clients/#{client.id}/plan", params: { expires_on: (client.today - 1).iso8601 }
+        expect(flash[:alert]).to include("future")
+        patch "/pro/clients/#{client.id}/plan", params: { expires_on: "nope" }
+        expect(flash[:alert]).to include("Invalid")
+      end
+
+      it "makes it open-ended again" do
+        link.update!(expires_at: 5.days.from_now)
+        patch "/pro/clients/#{client.id}/plan", params: { clear: 1 }
+        expect(link.reload.expires_at).to be_nil
+      end
+
+      it "ends the client's Premium when the date passes, and flags the client" do
+        link.update!(expires_at: 2.days.from_now)
+        expect(client.reload.premium?).to be(true)
+        travel_to(3.days.from_now) do
+          expect(client.reload.premium?).to be(false)
+          expect(client.sponsor_expired?).to be(true)
+          sign_in # the web session itself lapses after a few hours
+          get "/pro"
+          expect(response.body).to include("Needs attention").and include("Premium ended on").and include("expired")
+          get "/pro/clients/#{client.id}"
+          expect(response.body).to include("Premium ended on")
+        end
+      end
+
+      it "cannot touch a user who is not linked" do
+        patch "/pro/clients/#{stranger.id}/plan", params: { months: 1 }
+        expect(response).to have_http_status(:not_found)
+      end
     end
 
     it "404s on a user who is not linked" do

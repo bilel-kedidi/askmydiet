@@ -89,5 +89,12 @@
     "latest": "Neuester",
     "deleteTitle": "Diesen Chat löschen?",
     "deleteBody": "Die Nachrichten werden endgültig gelöscht."
+  },
+  "premiumInvite": {
+    "cta": "Premium ansehen"
+  },
+  "pitch": {
+    "perMonth": "{{amount}} / Monat",
+    "save": "Spare {{pct}} %"
   }
 }

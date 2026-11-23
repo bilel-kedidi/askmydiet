@@ -42,5 +42,28 @@ module ProChartsHelper
     %(<svg class="chart" viewBox="0 0 #{W} #{H}" role="img">#{axis}#{ends}#{bars}</svg>).html_safe
   end
 
+  # One bar per day for the minutes of exercise logged (hover for the sessions and calories burned).
+  def workout_chart(range, workouts)
+    return content_tag(:p, "No workouts in this period.", class: "muted") if workouts.empty?
+
+    days = range.to_a
+    by_day = workouts.group_by(&:performed_on)
+    minutes = days.map { |d| (by_day[d] || []).sum { |w| w.duration_min.to_i } }
+    top = [ minutes.max, 1 ].max.ceil(-1)
+    slot = (W - PAD[:l] - PAD[:r]).to_f / days.size
+    bar = [ slot * 0.6, 18 ].min
+    y = ->(v) { PAD[:t] + (1 - v / top.to_f) * (H - PAD[:t] - PAD[:b]) }
+    bars = days.each_with_index.filter_map do |d, i|
+      next if minutes[i].zero?
+
+      sessions = by_day[d].map { |w| "#{w.workout_type} #{w.duration_min ? "#{w.duration_min} min" : ""}#{w.calories_burned ? ", #{w.calories_burned} kcal" : ""}".strip }.join("; ")
+      x0 = PAD[:l] + i * slot + (slot - bar) / 2
+      %(<rect x="#{x0.round(1)}" y="#{y.(minutes[i]).round(1)}" width="#{bar.round(1)}" height="#{(H - PAD[:b] - y.(minutes[i])).round(1)}" fill="var(--accent)"><title>#{ERB::Util.h(d.to_s)}: #{ERB::Util.h(sessions)}</title></rect>)
+    end.join
+    axis = [ 0, top / 2, top ].map { |v| %(<text x="0" y="#{y.(v).round(1) + 4}">#{v} min</text>) }.join
+    ends = %(<text x="#{PAD[:l]}" y="#{H - 4}">#{days.first}</text><text x="#{W - PAD[:r]}" y="#{H - 4}" text-anchor="end">#{days.last}</text>)
+    %(<svg class="chart" viewBox="0 0 #{W} #{H}" role="img">#{axis}#{ends}#{bars}</svg>).html_safe
+  end
+
   def signed_kcal(n) = n.nil? ? "–" : format("%+d", n)
 end

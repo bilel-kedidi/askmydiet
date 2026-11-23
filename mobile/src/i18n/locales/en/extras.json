@@ -95,7 +95,9 @@
     "leave": "Stop sharing",
     "leaveTitle": "Stop sharing with your nutritionist?",
     "leaveBody": "{{name}} will no longer see your data and the included Premium access ends.",
-    "scanRow": "Scan your nutritionist's QR code"
+    "scanRow": "Scan your nutritionist's QR code",
+    "sponsoredUntil": "Premium from {{name}}, until {{date}}",
+    "sponsorExpired": "Your Premium from {{name}} has ended. Ask {{name}} to renew it."
   },
   "energy": {
     "title": "Eaten vs burned",

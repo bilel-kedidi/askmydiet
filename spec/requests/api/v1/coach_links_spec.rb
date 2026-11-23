@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Nutritionist invitations", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:nutritionist) { create(:nutritionist) }
   let(:user) { create(:user) }
   let(:headers) { auth_headers(user) }
@@ -27,6 +29,21 @@ RSpec.describe "Nutritionist invitations", type: :request do
     delete "/api/v1/coach_link", headers: headers
     expect(response).to have_http_status(:no_content)
     expect(user.reload.premium?).to be(false)
+  end
+
+  it "tells the client when the sponsored Premium ends and when it has to be renewed" do
+    join nutritionist.issue_invite!
+    user.coach_link.update!(expires_at: 10.days.from_now)
+    get "/api/v1/subscription", headers: headers
+    expect(json).to include("premium" => true, "sponsored_by" => "Dr Nina Martin", "sponsor_expired_by" => nil)
+    expect(Time.zone.parse(json["sponsored_until"])).to be_within(1.second).of(user.coach_link.expires_at)
+
+    travel_to(11.days.from_now) do
+      get "/api/v1/subscription", headers: headers
+      expect(json).to include("premium" => false, "sponsored_by" => nil, "sponsored_until" => nil, "sponsor_expired_by" => "Dr Nina Martin", "upgrade_available" => true)
+      get "/api/v1/coach_link", headers: headers
+      expect(json["nutritionist"]).to be_present # still linked: only the sponsored Premium ended
+    end
   end
 
   it "accepts an invite only once" do

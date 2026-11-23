@@ -89,5 +89,12 @@
     "latest": "Último",
     "deleteTitle": "¿Eliminar este chat?",
     "deleteBody": "Sus mensajes se borrarán para siempre."
+  },
+  "premiumInvite": {
+    "cta": "Ver Premium"
+  },
+  "pitch": {
+    "perMonth": "{{amount}} / mes",
+    "save": "Ahorra un {{pct}} %"
   }
 }

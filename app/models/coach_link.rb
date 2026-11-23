@@ -11,6 +11,10 @@ class CoachLink < ApplicationRecord
   after_create { nutritionist.coach_engagements.create!(user: user, user_email: user.email, user_name: user.name, started_at: Time.current) }
   after_destroy :close_engagement
 
+  # Sponsored Premium runs until `expires_at`; the nutritionist renews it. The link itself (and the data sharing) is not
+  # tied to it: the client can still stop sharing at any time.
+  def active? = expires_at.nil? || expires_at.future?
+
   private
 
   def close_engagement
