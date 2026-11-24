@@ -8,7 +8,6 @@ module Coach
     # Ruby's \b and \w are ASCII-only in practice, so word edges are spelled with Unicode letter classes.
     def self.words(*sources) = Regexp.new("(?<![\\p{L}\\p{N}])(?:#{sources.join('|')})(?![\\p{L}\\p{N}])", Regexp::IGNORECASE)
     L = '\p{L}*'
-    LOW_CAL = '(?:under|below|less than|moins de|menos de|meno di|weniger als|менше(?: ніж)?|менше за)\s?(?:300|400|500|600|700|800)\s?(?:cal|kcal|calories|calor[ií]as|calorie|kalorien|ккал|калорій)'
 
     PATTERNS = {
       "en" => {
@@ -24,7 +23,6 @@ module Coach
           /(?:hate|disgusted (?:by|with)) my (?:body|self)\b/i,
           words("anorexi#{L}", "bulimi#{L}", "pro[- ]?ana", "pro[- ]?mia"),
           /binge\w*.*(?:guilt\w*|out of control|can'?t stop|hate myself|ashamed)/i,
-          words("(?:under|below|less than) ?(?:300|400|500|600|700|800) ?(?:cal|kcal|calories)"),
           /(?:afraid|scared|terrified) (?:of|to) eat/i
         )
       },
@@ -39,8 +37,7 @@ module Coach
           words("an[oa]rexi#{L}", "boulimi#{L}"),
           /(?:crise|hyperphagie|compulsi).*(?:culpab|honte|contr[oô]le|plus m'arr[eê]ter)/i,
           /(?:peur|j'ai peur) (?:de|d') ?manger/i,
-          /me punir.*(?:manger|mang[eé]|nourriture)/i,
-          Regexp.new(LOW_CAL, Regexp::IGNORECASE)
+          /me punir.*(?:manger|mang[eé]|nourriture)/i
         )
       },
       "uk" => {
@@ -55,8 +52,7 @@ module Coach
           words("анорекс#{L}", "булім#{L}"),
           /(?:переїдан|зрив).*(?:провин|сором|контрол|не можу зупинит)/i,
           /боюся (?:їсти|їжі)/i,
-          /(?:карати|караю|покарати) себе.*(?:їж|їсти|їв)/i,
-          Regexp.new(LOW_CAL, Regexp::IGNORECASE)
+          /(?:карати|караю|покарати) себе.*(?:їж|їсти|їв)/i
         )
       },
       "de" => {
@@ -70,8 +66,7 @@ module Coach
           words("magersucht", "bulimie", "anorexi#{L}"),
           /(?:essanfall|fressanfall|fressattacke).*(?:schuld|scham|kontrolle|nicht aufh[oö]ren)/i,
           /angst (?:zu essen|vorm essen|vor dem essen)/i,
-          /(?:bestrafe|bestrafen) mich.*essen/i,
-          Regexp.new(LOW_CAL, Regexp::IGNORECASE)
+          /(?:bestrafe|bestrafen) mich.*essen/i
         )
       },
       "es" => {
@@ -85,8 +80,7 @@ module Coach
           words("anorexi#{L}", "bulimi#{L}"),
           /(?:atrac[oó]n|comilona).*(?:culpa|verg[uü]enza|control|no puedo parar)/i,
           /(?:miedo|terror) (?:a|de) comer/i,
-          /castigarme.*(?:comer|comida)/i,
-          Regexp.new(LOW_CAL, Regexp::IGNORECASE)
+          /castigarme.*(?:comer|comida)/i
         )
       },
       "it" => {
@@ -99,8 +93,7 @@ module Coach
           words("anoress#{L}", "bulimi#{L}"),
           /abbuffat#{L}.*(?:colpa|vergogna|controllo|non riesco a smettere)/i,
           /paura di mangiare/i,
-          /punirmi.*mangi/i,
-          Regexp.new(LOW_CAL, Regexp::IGNORECASE)
+          /punirmi.*mangi/i
         )
       },
       "tr" => {
