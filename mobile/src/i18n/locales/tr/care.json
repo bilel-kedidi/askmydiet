@@ -1,0 +1,9 @@
+{
+  "care": {
+    "lowTitle": "Dün çok az görünüyor",
+    "lowBody": "Gerçekten bu kadar yediysen vücudunun daha fazlasına ihtiyacı var. Bugün sevdiğin bir şeyle düzgün öğünler yemeye çalış. Sadece kaydetmeyi unuttuysan sorun yok.",
+    "lowBodyOneMeal": "Dün yalnızca küçük bir öğün kaydettin. Günde bir kez yiyorsan o öğün tüm gününü karşılamalı: bugün dolu ve bol bir tabak hazırla ya da bir öğün daha ekle. Sadece kaydetmeyi unuttuysan sorun yok.",
+    "lowHelp": "Yemek yemek sana zor ya da korkutucu geliyorsa bir doktorla konuşmak gerçekten yardımcı olabilir.",
+    "talk": "Koçla konuş"
+  }
+}

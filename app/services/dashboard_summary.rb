@@ -22,6 +22,8 @@ class DashboardSummary
       streak_milestone: streak_milestone,
       weekly_budget: @date == @user.today ? WeeklyBudget.new(@user, date: @date).call : nil,
       wellbeing_mode: @user.coach_safety_mode?,
+      low_intake_yesterday: low_intake.present?,
+      low_intake_one_meal: low_intake&.one_meal || false,
       weight: {
         latest_kg: latest&.weight_kg&.to_f,
         start_kg: profile&.start_weight_kg&.to_f,
@@ -66,6 +68,13 @@ class DashboardSummary
   # The badge the current streak has reached: the highest milestone at or below it, or nil before the first.
   def streak_milestone
     STREAK_MILESTONES.reverse.find { |m| streak >= m }
+  end
+
+  # Yesterday's log had food but very little; only shown on today's dashboard.
+  def low_intake
+    return @low_intake if defined?(@low_intake)
+
+    @low_intake = @date == @user.today ? LowIntake.on(@user, @date - 1) : nil
   end
 
   private

@@ -1,0 +1,23 @@
+{
+  "steps": {
+    "title": "Passi",
+    "open": "Vedi i tuoi passi",
+    "connectTitle": "Segui i tuoi passi",
+    "connectBody": "Collega l'app salute del telefono per vedere qui i tuoi passi.",
+    "connectBtn": "Collega i dati salute",
+    "today": "Oggi",
+    "reached": "Obiettivo raggiunto. Ottimo!",
+    "toGo": "Mancano {{n}} passi",
+    "noToday": "Nessun passo sincronizzato per oggi.",
+    "week": "Ultimi 7 giorni",
+    "dashed": "Linea tratteggiata: il tuo obiettivo di {{n}} passi",
+    "average": "Media giornaliera",
+    "daysReached": "Giorni a obiettivo",
+    "goal": "Obiettivo di passi giornaliero",
+    "goalLabel": "Passi al giorno",
+    "goalRange": "Inserisci un numero intero da {{min}} a {{max}}.",
+    "save": "Salva obiettivo",
+    "source": "I passi arrivano da Health Connect o Apple Salute.",
+    "chartLabel": "Passi degli ultimi 7 giorni"
+  }
+}

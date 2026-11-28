@@ -16,6 +16,8 @@ import { usePendingMeals } from "@/ui/OfflineSync";
 import { FastingStrip } from "@/ui/FastingCard";
 import { UpsellCard } from "@/ui/UpsellCard";
 import { WeeklyBudgetCard } from "@/ui/WeeklyBudgetCard";
+import { ChallengeCard } from "@/ui/ChallengeParts";
+import { LowIntakeCard } from "@/ui/LowIntakeCard";
 
 export default function Today() {
   const { t: tr } = useTranslation();
@@ -94,6 +96,8 @@ export default function Today() {
             </Card>
           </Pressable>
 
+          {isToday && d.low_intake_yesterday ? <LowIntakeCard oneMeal={!!d.low_intake_one_meal} /> : null}
+
           {isToday && d.weekly_budget ? <WeeklyBudgetCard budget={d.weekly_budget} today={today} /> : null}
 
           <ButtonRow>
@@ -135,13 +139,16 @@ export default function Today() {
           </Card>
 
           {d.activity ? (
+            <Pressable accessibilityRole="button" accessibilityHint={tr("steps.open")} onPress={() => router.push("/steps")}>
             <Card>
               <Row>
                 <Text variant="heading">{tr("screens.today.steps")}</Text>
                 <Text muted>{d.activity.active_kcal != null ? tr("screens.today.activeKcal", { n: d.activity.active_kcal }) : ""}</Text>
               </Row>
               <Text style={{ fontSize: 28, fontWeight: "700" }}>{d.activity.steps.toLocaleString()}</Text>
+              <LinkText>{tr("steps.open")}</LinkText>
             </Card>
+            </Pressable>
           ) : null}
 
           {suggestion ? (
@@ -162,6 +169,8 @@ export default function Today() {
             <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push("/workouts")}><Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card></Pressable>
             <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push("/weight")}><Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card></Pressable>
           </Row>
+
+          {isToday ? <ChallengeCard /> : null}
 
           {d.streak_milestone ? (
             <Card><Text variant="heading">{tr("screens.today.streakBadge", { days: tr("screens.today.streakDays", { count: d.streak_milestone }) })}</Text></Card>

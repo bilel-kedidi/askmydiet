@@ -1,0 +1,38 @@
+{
+  "challenges": {
+    "title": "Challenges",
+    "invite": "Eine Gewohnheit aufbauen, Tag für Tag.",
+    "choose": "Challenge wählen",
+    "intro": "Wähle eine Gewohnheit. Eine perfekte Serie brauchst du nicht.",
+    "start": "Starten",
+    "stop": "Challenge beenden",
+    "stopTitle": "Diese Challenge beenden?",
+    "stopBody": "Deine Abzeichen bleiben. Du kannst eine neue starten.",
+    "todayDone": "Heute ist geschafft. Super!",
+    "todayOpen": "Heute ist noch offen.",
+    "noReset": "Ein verpasster Tag setzt nichts zurück.",
+    "outOfReach": "Diesmal ist das Ziel nicht mehr erreichbar, und das ist okay. Jeder geschaffte Tag zählt. Mach zu Ende oder fang neu an.",
+    "paused": "Challenges sind gerade pausiert. Pass zuerst auf dich auf.",
+    "won": "Challenge geschafft!",
+    "badges": "Deine Abzeichen",
+    "progress": "{{done}} von {{goal}} Tagen",
+    "target": "{{goal}} von {{length}} Tagen",
+    "name": {
+      "log_meals": "Mahlzeiten eintragen",
+      "water": "Wasser trinken",
+      "steps": "Dein Schrittziel gehen",
+      "habit": "Die Gewohnheit aufbauen"
+    },
+    "rule": {
+      "log_meals": "Trage mindestens eine Mahlzeit am Tag ein.",
+      "water": "Erreiche {{amount}} Wasser am Tag.",
+      "steps": "Gehe {{amount}} Schritte am Tag.",
+      "habit": "Trage eine Mahlzeit, Wasser, ein Training oder dein Gewicht ein."
+    },
+    "dayDone": "Tag {{n}}: geschafft",
+    "dayOpen": "Tag {{n}}: nicht geschafft",
+    "dayAhead": "Tag {{n}}: kommt noch",
+    "daysLeft_one": "Noch {{count}} Tag, heute eingeschlossen",
+    "daysLeft_other": "Noch {{count}} Tage, heute eingeschlossen"
+  }
+}

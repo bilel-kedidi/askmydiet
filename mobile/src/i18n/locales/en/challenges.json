@@ -1,0 +1,38 @@
+{
+  "challenges": {
+    "title": "Challenges",
+    "invite": "Build a habit, one day at a time.",
+    "choose": "Choose a challenge",
+    "intro": "Pick one habit. You don't need a perfect streak.",
+    "start": "Start",
+    "stop": "Stop challenge",
+    "stopTitle": "Stop this challenge?",
+    "stopBody": "Your badges stay. You can start another one.",
+    "todayDone": "Today is done. Nice!",
+    "todayOpen": "Today is still open.",
+    "noReset": "A missed day doesn't reset anything.",
+    "outOfReach": "This round can't reach its goal now, and that's fine. Every day you did still counts. Finish it or start fresh.",
+    "paused": "Challenges are paused for now. Take care of yourself first.",
+    "won": "Challenge complete!",
+    "badges": "Your badges",
+    "progress": "{{done}} of {{goal}} days",
+    "target": "{{goal}} days out of {{length}}",
+    "name": {
+      "log_meals": "Log your meals",
+      "water": "Drink your water",
+      "steps": "Walk to your goal",
+      "habit": "Build the habit"
+    },
+    "rule": {
+      "log_meals": "Log at least one meal in a day.",
+      "water": "Reach {{amount}} of water in a day.",
+      "steps": "Walk {{amount}} steps in a day.",
+      "habit": "Log a meal, water, a workout or your weight."
+    },
+    "dayDone": "Day {{n}}: done",
+    "dayOpen": "Day {{n}}: not done",
+    "dayAhead": "Day {{n}}: coming",
+    "daysLeft_one": "{{count}} day left, including today",
+    "daysLeft_other": "{{count}} days left, including today"
+  }
+}

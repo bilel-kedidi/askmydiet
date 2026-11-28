@@ -1,0 +1,23 @@
+{
+  "steps": {
+    "title": "Pas",
+    "open": "Voir mes pas",
+    "connectTitle": "Suis tes pas",
+    "connectBody": "Connecte l'application santé de ton téléphone pour voir tes pas ici.",
+    "connectBtn": "Connecter les données santé",
+    "today": "Aujourd'hui",
+    "reached": "Objectif atteint. Bravo !",
+    "toGo": "Encore {{n}} pas",
+    "noToday": "Aucun pas synchronisé pour aujourd'hui.",
+    "week": "7 derniers jours",
+    "dashed": "Ligne pointillée : ton objectif de {{n}} pas",
+    "average": "Moyenne par jour",
+    "daysReached": "Jours à l'objectif",
+    "goal": "Objectif de pas par jour",
+    "goalLabel": "Pas par jour",
+    "goalRange": "Saisis un nombre entier entre {{min}} et {{max}}.",
+    "save": "Enregistrer l'objectif",
+    "source": "Les pas viennent de Health Connect ou d'Apple Santé.",
+    "chartLabel": "Pas des 7 derniers jours"
+  }
+}

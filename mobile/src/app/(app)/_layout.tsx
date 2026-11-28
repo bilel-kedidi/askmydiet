@@ -79,6 +79,8 @@ export default function AppLayout() {
       <Stack.Screen name="workouts" options={{ title: tr("screens.tabs.workouts") }} />
       <Stack.Screen name="weight" options={{ title: tr("screens.tabs.weight") }} />
       <Stack.Screen name="promo" options={{ headerShown: false, presentation: "fullScreenModal" }} />
+      <Stack.Screen name="challenges" options={{ title: tr("challenges.title") }} />
+      <Stack.Screen name="steps" options={{ title: tr("steps.title") }} />
       <Stack.Screen name="health" options={{ title: "Health data" }} />
       <Stack.Screen name="recipes" options={{ title: tr("recipes.title") }} />
       <Stack.Screen name="recipe" options={{ title: tr("recipes.title") }} />

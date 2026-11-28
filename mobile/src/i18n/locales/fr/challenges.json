@@ -1,0 +1,38 @@
+{
+  "challenges": {
+    "title": "Défis",
+    "invite": "Prends une habitude, un jour à la fois.",
+    "choose": "Choisir un défi",
+    "intro": "Choisis une habitude. Pas besoin d'une série parfaite.",
+    "start": "Commencer",
+    "stop": "Arrêter le défi",
+    "stopTitle": "Arrêter ce défi ?",
+    "stopBody": "Tes badges restent. Tu peux en commencer un autre.",
+    "todayDone": "C'est fait pour aujourd'hui. Bravo !",
+    "todayOpen": "Aujourd'hui reste à faire.",
+    "noReset": "Un jour manqué ne remet rien à zéro.",
+    "outOfReach": "Cette fois l'objectif n'est plus atteignable, et ce n'est pas grave. Chaque jour réussi compte. Termine ou repars de zéro.",
+    "paused": "Les défis sont en pause. Prends d'abord soin de toi.",
+    "won": "Défi réussi !",
+    "badges": "Tes badges",
+    "progress": "{{done}} jours sur {{goal}}",
+    "target": "{{goal}} jours sur {{length}}",
+    "name": {
+      "log_meals": "Note tes repas",
+      "water": "Bois ton eau",
+      "steps": "Marche jusqu'à ton objectif",
+      "habit": "Prends l'habitude"
+    },
+    "rule": {
+      "log_meals": "Note au moins un repas dans la journée.",
+      "water": "Atteins {{amount}} d'eau dans la journée.",
+      "steps": "Fais {{amount}} pas dans la journée.",
+      "habit": "Note un repas, de l'eau, une séance ou ton poids."
+    },
+    "dayDone": "Jour {{n}} : fait",
+    "dayOpen": "Jour {{n}} : pas fait",
+    "dayAhead": "Jour {{n}} : à venir",
+    "daysLeft_one": "Encore {{count}} jour, aujourd'hui compris",
+    "daysLeft_other": "Encore {{count}} jours, aujourd'hui compris"
+  }
+}

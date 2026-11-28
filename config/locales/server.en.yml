@@ -58,3 +58,6 @@ en:
     trial:
       ending_title: "Your free trial ends soon"
       ending_body: "Keep your coach, photo estimates and weekly check-ins by subscribing in the app. You can cancel any time."
+    wellbeing:
+      fast_limit: "While wellbeing mode is on, fasts are limited to %{n} hours."
+      goal_paused: "While wellbeing mode is on, your plan can't be made stricter. It can stay as it is or become gentler."

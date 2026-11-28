@@ -1,0 +1,9 @@
+{
+  "care": {
+    "lowTitle": "Ayer parece muy escaso",
+    "lowBody": "Si de verdad es todo lo que comiste, tu cuerpo necesita más. Intenta hacer comidas completas hoy, con algo que te guste. Si solo olvidaste registrarlo, no pasa nada.",
+    "lowBodyOneMeal": "Ayer registraste una sola comida pequeña. Si comes una vez al día, esa comida tiene que cubrir todo tu día: hoy prepara un plato completo y generoso, o añade otra comida. Si solo olvidaste registrarlo, no pasa nada.",
+    "lowHelp": "Si comer te resulta difícil o te da miedo, hablar con un médico puede ayudar mucho.",
+    "talk": "Hablar con el coach"
+  }
+}

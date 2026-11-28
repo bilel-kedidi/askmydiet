@@ -1,0 +1,9 @@
+{
+  "care": {
+    "lowTitle": "Hier semblait très léger",
+    "lowBody": "Si c'est vraiment tout ce que tu as mangé, ton corps a besoin de plus. Essaie de prendre de vrais repas aujourd'hui, avec quelque chose qui te fait plaisir. Si tu as juste oublié de noter, pas de souci.",
+    "lowBodyOneMeal": "Hier, tu as noté un seul petit repas. Si tu manges une fois par jour, ce repas doit couvrir toute ta journée : fais aujourd'hui une assiette complète et généreuse, ou ajoute un autre repas. Si tu as juste oublié de noter, pas de souci.",
+    "lowHelp": "Si manger te semble difficile ou te fait peur, en parler à un médecin peut vraiment aider.",
+    "talk": "Parler au coach"
+  }
+}

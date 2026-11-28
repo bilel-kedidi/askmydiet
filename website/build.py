@@ -7,6 +7,7 @@ import sys, pathlib, html
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://askmydiet.com"
 UPDATED = {"en": "Last updated: 5 November 2026", "fr": "Dernière mise à jour : 5 novembre 2026"}
+TERMS_UPDATED = {"en": "Last updated: 28 November 2026", "fr": "Dernière mise à jour : 28 novembre 2026"}
 TODOS = []
 
 
@@ -68,8 +69,9 @@ def page(path, title_en, title_fr, desc_en, desc_fr, body, canonical, robots="in
     target.write_text(out)
 
 
-def doc(title_en, title_fr, en, fr):
-    return f'<main class="doc"><div class="wrap narrow">\n{bi(f"<h1>{title_en}</h1><p class=updated>{UPDATED['en']}</p>{en}", f"<h1>{title_fr}</h1><p class=updated>{UPDATED['fr']}</p>{fr}")}\n</div></main>'
+def doc(title_en, title_fr, en, fr, updated=None):
+    updated = updated or UPDATED
+    return f'<main class="doc"><div class="wrap narrow">\n{bi(f"<h1>{title_en}</h1><p class=updated>{updated['en']}</p>{en}", f"<h1>{title_fr}</h1><p class=updated>{updated['fr']}</p>{fr}")}\n</div></main>'
 
 
 # ---------------------------------------------------------------- landing
@@ -284,25 +286,29 @@ TERMS_EN = f'''
 <li>Do not use it to pursue extreme weight loss. We may limit or stop features if we think your wellbeing is at risk.</li>
 <li>Do not share your account or resell the service.</li></ul>
 
-<h2>5. Plans, payments and cancelling</h2>
+<h2>5. Your health and your choices</h2>
+<p>You decide what you eat, how long you fast and how much you exercise, and you are responsible for those choices. Calorie figures, targets, fasting timers, challenges and coach replies are general information and estimates, not a diagnosis or a treatment plan, and they may not suit you. Stop and get medical help if you feel unwell, dizzy or faint, or if you lose weight faster than about 1 kg a week.</p>
+<p>The app includes some safety limits: it will not set a calorie target below a safe minimum, it encourages you to eat more when a day's log is very low, and when it sees signs of distress it switches to a gentler mode that limits fasting and stricter plans. These limits are not a medical service and can miss things, so do not rely on them to keep you safe. If you have or think you may have an eating disorder, please use the app only with the support of a professional.</p>
+
+<h2>6. Plans, payments and cancelling</h2>
 <p>The Free plan has daily limits. Premium is a subscription bought through the App Store or Google Play, billed by them to your store account and renewed automatically unless you cancel at least 24 hours before the period ends. Prices and any free trial are shown before you buy. Manage or cancel in your store account settings; refunds follow the store's policy. When Premium ends you keep your data and move to the Free plan.</p>
 
-<h2>6. Your content</h2>
+<h2>7. Your content</h2>
 <p>Your meals, photos, messages and other data remain yours. You give us permission to store and process them to provide the service, including sending them to our AI provider as described in the Privacy Policy.</p>
 
-<h2>7. Nutritionists</h2>
+<h2>8. Nutritionists</h2>
 <p>If you link a nutritionist, they can see the data described in the Privacy Policy, and may be given Premium access while linked. You can unlink in the app at any time. Nutritionists are independent professionals, not employees or advisers of ours.</p>
 
-<h2>8. Ending</h2>
+<h2>9. Ending</h2>
 <p>You can delete your account in the app at any time (<a href="/delete-account/">how</a>). We may suspend or close accounts that break these terms, with notice where we reasonably can.</p>
 
-<h2>9. Our responsibility</h2>
-<p>The service is provided "as is". To the extent the law allows, we are not liable for indirect losses, or for decisions you take based on the app's information. Nothing here limits liability that cannot be limited by law, including for death or personal injury caused by negligence, or your rights as a consumer.</p>
+<h2>10. Our responsibility</h2>
+<p>The service is provided "as is". To the extent the law allows, we are not liable for any harm, loss or damage that results from your own choices about eating, fasting, exercise or weight, from relying on estimates or coach replies, or from not seeking medical advice, nor for indirect losses. Nothing here limits liability that cannot be limited by law, including for death or personal injury caused by our negligence, or your rights as a consumer.</p>
 
-<h2>10. Changes and law</h2>
+<h2>11. Changes and law</h2>
 <p>We may update these terms and will tell you in the app before important changes apply. These terms are governed by the law of England and Wales, and the courts of England and Wales have jurisdiction, without removing the protection of mandatory consumer law in your country.</p>
 
-<h2>11. Contact</h2>
+<h2>12. Contact</h2>
 <p>{SUP}</p>
 '''
 TERMS_FR = f'''
@@ -322,30 +328,34 @@ TERMS_FR = f'''
 <li>Ne l'utilise pas pour viser une perte de poids extrême. Nous pouvons limiter ou arrêter des fonctions si nous pensons que ton bien-être est en danger.</li>
 <li>Ne partage pas ton compte et ne revends pas le service.</li></ul>
 
-<h2>5. Offres, paiements et résiliation</h2>
+<h2>5. Ta santé et tes choix</h2>
+<p>C'est toi qui décides de ce que tu manges, de la durée de tes jeûnes et de ton activité physique, et tu es responsable de ces choix. Les calories, cibles, minuteurs de jeûne, défis et réponses du coach sont des informations générales et des estimations, pas un diagnostic ni un traitement, et ils peuvent ne pas te convenir. Arrête et consulte un médecin si tu te sens mal, as des vertiges ou des malaises, ou si tu perds plus d'environ 1 kg par semaine.</p>
+<p>L'app comporte certaines limites de sécurité : elle ne fixe pas de cible calorique sous un minimum sûr, elle t'encourage à manger davantage quand le journal d'une journée est très bas, et lorsqu'elle détecte des signes de détresse elle passe dans un mode plus doux qui limite le jeûne et les plans plus stricts. Ces limites ne sont pas un service médical et peuvent passer à côté de certaines situations : ne compte pas sur elles pour assurer ta sécurité. Si tu as ou penses avoir un trouble alimentaire, utilise l'app uniquement avec l'accompagnement d'un professionnel.</p>
+
+<h2>6. Offres, paiements et résiliation</h2>
 <p>L'offre gratuite a des limites quotidiennes. Premium est un abonnement acheté via l'App Store ou Google Play, facturé par eux sur ton compte du store et renouvelé automatiquement sauf annulation au moins 24 heures avant la fin de la période. Les prix et l'éventuel essai gratuit sont affichés avant l'achat. Gère ou annule dans les réglages de ton compte du store ; les remboursements suivent la politique du store. Quand Premium se termine, tu gardes tes données et repasses à l'offre gratuite.</p>
 
-<h2>6. Ton contenu</h2>
+<h2>7. Ton contenu</h2>
 <p>Tes repas, photos, messages et autres données restent les tiens. Tu nous autorises à les stocker et les traiter pour fournir le service, y compris à les envoyer à notre fournisseur d'IA comme décrit dans la politique de confidentialité.</p>
 
-<h2>7. Nutritionnistes</h2>
+<h2>8. Nutritionnistes</h2>
 <p>Si tu te lies à un nutritionniste, il peut voir les données décrites dans la politique de confidentialité, et peut bénéficier d'un accès Premium pour toi tant que vous êtes liés. Tu peux te délier dans l'app à tout moment. Les nutritionnistes sont des professionnels indépendants, pas des employés ni des conseillers de notre part.</p>
 
-<h2>8. Fin du service</h2>
+<h2>9. Fin du service</h2>
 <p>Tu peux supprimer ton compte dans l'app à tout moment (<a href="/delete-account/">comment</a>). Nous pouvons suspendre ou fermer les comptes qui enfreignent ces conditions, avec préavis lorsque c'est raisonnablement possible.</p>
 
-<h2>9. Notre responsabilité</h2>
-<p>Le service est fourni « tel quel ». Dans la mesure permise par la loi, nous ne sommes pas responsables des pertes indirectes, ni des décisions que tu prends à partir des informations de l'app. Rien ici ne limite une responsabilité qui ne peut pas l'être par la loi, notamment en cas de décès ou de dommage corporel causé par une négligence, ni tes droits de consommateur.</p>
+<h2>10. Notre responsabilité</h2>
+<p>Le service est fourni « tel quel ». Dans la mesure permise par la loi, nous ne sommes pas responsables des dommages, pertes ou préjudices résultant de tes propres choix en matière d'alimentation, de jeûne, d'activité physique ou de poids, du fait de te fier aux estimations ou aux réponses du coach, ou de ne pas consulter un médecin, ni des pertes indirectes. Rien ici ne limite une responsabilité qui ne peut pas l'être par la loi, notamment en cas de décès ou de dommage corporel causé par notre négligence, ni tes droits de consommateur.</p>
 
-<h2>10. Modifications et droit applicable</h2>
+<h2>11. Modifications et droit applicable</h2>
 <p>Nous pouvons mettre à jour ces conditions et te préviendrons dans l'app avant l'application des changements importants. Ces conditions sont régies par le droit anglais (Angleterre et Pays de Galles), et les tribunaux d'Angleterre et du Pays de Galles sont compétents, sans retirer la protection du droit impératif de la consommation de ton pays.</p>
 
-<h2>11. Contact</h2>
+<h2>12. Contact</h2>
 <p>{SUP}</p>
 '''
 page("terms/index.html", "Terms of Use – Ask My Diet", "Conditions d'utilisation – Ask My Diet",
      "The terms for using Ask My Diet.", "The terms for using Ask My Diet.",
-     doc("Terms of Use", "Conditions d'utilisation", TERMS_EN, TERMS_FR), "/terms/")
+     doc("Terms of Use", "Conditions d'utilisation", TERMS_EN, TERMS_FR, TERMS_UPDATED), "/terms/")
 
 # ---------------------------------------------------------------- delete account
 DEL_EN = f'''

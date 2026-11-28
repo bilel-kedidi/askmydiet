@@ -58,3 +58,6 @@ de:
     trial:
       ending_title: "Deine kostenlose Testphase endet bald"
       ending_body: "Behalte deinen Coach, Foto-Schätzungen und wöchentliche Check-ins, indem du in der App abonnierst. Jederzeit kündbar."
+    wellbeing:
+      fast_limit: "Solange der Wohlfühlmodus aktiv ist, ist Fasten auf %{n} Stunden begrenzt."
+      goal_paused: "Solange der Wohlfühlmodus aktiv ist, kann dein Plan nicht strenger werden. Er kann so bleiben oder sanfter werden."

@@ -1,0 +1,38 @@
+{
+  "challenges": {
+    "title": "Retos",
+    "invite": "Crea un hábito, día a día.",
+    "choose": "Elegir un reto",
+    "intro": "Elige un hábito. No necesitas una racha perfecta.",
+    "start": "Empezar",
+    "stop": "Dejar el reto",
+    "stopTitle": "¿Dejar este reto?",
+    "stopBody": "Tus insignias se quedan. Puedes empezar otro.",
+    "todayDone": "Hoy ya está. ¡Bien!",
+    "todayOpen": "Hoy aún está pendiente.",
+    "noReset": "Un día perdido no reinicia nada.",
+    "outOfReach": "Esta vez ya no se puede alcanzar la meta, y no pasa nada. Cada día cumplido cuenta. Termínalo o empieza de nuevo.",
+    "paused": "Los retos están en pausa. Primero cuídate.",
+    "won": "¡Reto completado!",
+    "badges": "Tus insignias",
+    "progress": "{{done}} de {{goal}} días",
+    "target": "{{goal}} días de {{length}}",
+    "name": {
+      "log_meals": "Registra tus comidas",
+      "water": "Bebe tu agua",
+      "steps": "Camina hasta tu objetivo",
+      "habit": "Crea el hábito"
+    },
+    "rule": {
+      "log_meals": "Registra al menos una comida al día.",
+      "water": "Llega a {{amount}} de agua al día.",
+      "steps": "Camina {{amount}} pasos al día.",
+      "habit": "Registra una comida, agua, un entrenamiento o tu peso."
+    },
+    "dayDone": "Día {{n}}: hecho",
+    "dayOpen": "Día {{n}}: sin hacer",
+    "dayAhead": "Día {{n}}: por venir",
+    "daysLeft_one": "Queda {{count}} día, contando hoy",
+    "daysLeft_other": "Quedan {{count}} días, contando hoy"
+  }
+}

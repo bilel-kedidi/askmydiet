@@ -1,0 +1,23 @@
+{
+  "steps": {
+    "title": "Schritte",
+    "open": "Schritte ansehen",
+    "connectTitle": "Verfolge deine Schritte",
+    "connectBody": "Verbinde die Gesundheits-App deines Telefons, um deine Schritte hier zu sehen.",
+    "connectBtn": "Gesundheitsdaten verbinden",
+    "today": "Heute",
+    "reached": "Ziel erreicht. Gut gemacht!",
+    "toGo": "Noch {{n}} Schritte",
+    "noToday": "Für heute wurden noch keine Schritte synchronisiert.",
+    "week": "Letzte 7 Tage",
+    "dashed": "Gestrichelte Linie: dein Ziel von {{n}} Schritten",
+    "average": "Tagesdurchschnitt",
+    "daysReached": "Tage am Ziel",
+    "goal": "Tägliches Schrittziel",
+    "goalLabel": "Schritte pro Tag",
+    "goalRange": "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
+    "save": "Ziel speichern",
+    "source": "Die Schritte stammen aus Health Connect oder Apple Health.",
+    "chartLabel": "Schritte der letzten 7 Tage"
+  }
+}

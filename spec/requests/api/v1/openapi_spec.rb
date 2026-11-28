@@ -391,6 +391,62 @@ RSpec.describe "API v1 docs", type: :request do
     end
   end
 
+  path "/api/v1/challenges" do
+    get "The running habit challenge, the ones that can be started and the badges won" do
+      tags "Challenges"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        schema type: :object, required: %w[available catalog completed], properties: {
+          available: { type: :boolean, description: "False in wellbeing mode" },
+          active: { type: :object, nullable: true, properties: {
+            id: { type: :string }, key: { type: :string }, started_on: { type: :string, format: :date }, ends_on: { type: :string, format: :date },
+            length: { type: :integer }, goal: { type: :integer }, threshold: { type: :integer, nullable: true }, done_days: { type: :integer },
+            today_done: { type: :boolean }, days_left: { type: :integer }, reachable: { type: :boolean },
+            days: { type: :array, items: { type: :object, properties: { date: { type: :string, format: :date }, done: { type: :boolean, nullable: true } } } } } },
+          catalog: { type: :array, items: { type: :object, properties: { key: { type: :string }, length: { type: :integer }, goal: { type: :integer }, needs_health: { type: :boolean } } } },
+          completed: { type: :array, items: { type: :object, properties: { key: { type: :string }, completed_on: { type: :string, format: :date } } } }
+        }
+        run_test!
+      end
+    end
+
+    post "Start a challenge (one at a time)" do
+      tags "Challenges"
+      security [ { bearer: [] } ]
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :body, in: :body, schema: { type: :object, required: %w[challenge], properties: { challenge: { type: :object, properties: { key: { type: :string, enum: Challenge::CATALOG.keys } } } } }
+      response("201", "started") { let(:body) { { challenge: { key: "log_meals" } } }; run_test! }
+    end
+  end
+
+  path "/api/v1/challenges/{id}" do
+    parameter name: :id, in: :path, type: :string
+    delete "Stop the running challenge" do
+      tags "Challenges"
+      security [ { bearer: [] } ]
+      response("204", "stopped") { let(:id) { user.challenges.create!(key: "habit", started_on: user.today).id }; run_test! }
+    end
+  end
+
+  path "/api/v1/steps" do
+    get "The last 7 days of synced steps against the daily step goal" do
+      tags "Health sync"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      response "200", "ok" do
+        schema type: :object, required: %w[connected days], properties: {
+          connected: { type: :boolean }, target: { type: :integer, nullable: true, description: "Null in wellbeing mode" },
+          today: { type: :integer, nullable: true }, average: { type: :integer, nullable: true, description: "Over finished days with steps" },
+          days_reached: { type: :integer, nullable: true },
+          days: { type: :array, items: { type: :object, properties: { date: { type: :string, format: :date }, steps: { type: :integer, nullable: true } } } }
+        }
+        run_test!
+      end
+    end
+  end
+
   path "/api/v1/health" do
     get "Health platform connection status" do
       tags "Health sync"

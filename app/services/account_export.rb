@@ -15,6 +15,7 @@ class AccountExport
       profile: @user.profile && ProfileResource.new(@user.profile).to_h,
       plan_items: list(PlanItemResource, @user.plan_items.order(:created_at)),
       meals: list(MealLogResource, @user.meal_logs.order(:eaten_on, :created_at)),
+      challenges: @user.challenges.order(:started_on).map { |c| c.slice(:key, :started_on, :completed_on, :closed_at) },
       weigh_ins: list(WeighInResource, @user.weigh_ins.order(:measured_on)),
       waist_measurements: list(WaistMeasurementResource, @user.waist_measurements.order(:measured_on)),
       workouts: list(WorkoutLogResource, @user.workout_logs.order(:created_at)),

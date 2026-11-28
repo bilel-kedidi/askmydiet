@@ -44,6 +44,26 @@ export const protocolLabel = (key: string, hours: number) =>
   key === "custom" ? t("fasting.hours", { n: hours }) : key === "omad" ? "OMAD" : key.replace("_", ":");
 
 const GOAL_NOTIFICATION = "fast-goal";
+const FOLLOW_UP_NOTIFICATION = "fast-follow-up";
+/** One gentle "still fasting?" nudge this long after the goal, in case the user forgot to end the fast. */
+export const FOLLOW_UP_MS = 3 * 3600e3;
+/** Past the goal by this much, ending "now" is probably not when the fast really ended, so the app asks. */
+export const LATE_MS = 3600e3;
+
+export type EndChoice = { key: "goal" | "meal" | "now"; at: Date };
+
+/**
+ * The end times to offer: the goal time when the fast is well past it, the time a meal was logged during it, and now.
+ * A single choice means there is nothing to ask.
+ */
+export function endChoices(f: Fast, mealLoggedAt: string | null | undefined, now: number = Date.now()): EndChoice[] {
+  const choices: EndChoice[] = [];
+  if (now - goalMs(f) > LATE_MS) choices.push({ key: "goal", at: new Date(goalMs(f)) });
+  const meal = mealLoggedAt ? parseTime(mealLoggedAt).getTime() : NaN;
+  if (meal > startMs(f) && meal < now && Math.abs(meal - goalMs(f)) > 60_000) choices.push({ key: "meal", at: new Date(meal) });
+  choices.push({ key: "now", at: new Date(now) });
+  return choices;
+}
 
 /** A local notification for when the fast reaches its goal. Quietly does nothing where notifications aren't available. */
 export async function scheduleGoalReminder(f: Fast): Promise<void> {
@@ -56,6 +76,12 @@ export async function scheduleGoalReminder(f: Fast): Promise<void> {
       content: { title: t("fasting.notifTitle"), body: t("fasting.notifBody", { goal: f.target_hours }) },
       trigger: { type: "date", date: new Date(goalMs(f)) } as never,
     });
+    await N.cancelScheduledNotificationAsync(FOLLOW_UP_NOTIFICATION);
+    await N.scheduleNotificationAsync({
+      identifier: FOLLOW_UP_NOTIFICATION,
+      content: { title: t("fasting.followTitle"), body: t("fasting.followBody", { goal: f.target_hours }) },
+      trigger: { type: "date", date: new Date(goalMs(f) + FOLLOW_UP_MS) } as never,
+    });
   } catch {
     // reminders are a nicety
   }
@@ -63,7 +89,9 @@ export async function scheduleGoalReminder(f: Fast): Promise<void> {
 
 export async function cancelGoalReminder(): Promise<void> {
   try {
-    await (await import("@/lib/notifications")).notifications()?.cancelScheduledNotificationAsync(GOAL_NOTIFICATION);
+    const N = (await import("@/lib/notifications")).notifications();
+    await N?.cancelScheduledNotificationAsync(GOAL_NOTIFICATION);
+    await N?.cancelScheduledNotificationAsync(FOLLOW_UP_NOTIFICATION);
   } catch {
     // nothing scheduled
   }

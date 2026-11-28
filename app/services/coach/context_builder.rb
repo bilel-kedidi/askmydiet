@@ -17,8 +17,13 @@ module Coach
 
       if @user.coach_safety_mode?
         lines << "Wellbeing mode is active for this user: no numbers, targets or plans."
+        lines << wellbeing_facts(local)
+        if (low = LowIntake.on(@user, local.to_date - 1))
+          lines << "Yesterday's log shows very little food#{', in a single meal' if low.one_meal}. Gently encourage #{low.one_meal ? 'a full meal that covers the day, or more meals' : 'regular, nourishing meals'} today, without numbers."
+        end
       else
         lines.concat(numbers(local.to_date))
+        lines << app_limits_line
       end
 
       lines << "Earlier conversation summary: #{@conversation.summary}" if @conversation&.summary.present?
@@ -26,6 +31,45 @@ module Coach
     end
 
     private
+
+    PAUSED_IN_WELLBEING = "calorie and macro targets, the weekly budget, AI meal photo estimates, the recipe catalog, " \
+                          "the step goal, activity-level suggestions and proactive check-ins. Limited: fasts stop at " \
+                          "#{Fast::WELLBEING_MAX_HOURS} hours, and the plan can't be made stricter (no lower calorie target, " \
+                          "lower target weight, earlier target date or switch to weight loss)"
+
+    # So the coach can answer "why is this paused?" plainly instead of guessing.
+    def wellbeing_facts(local)
+      ends = @user.coach_safety_until.in_time_zone(local.time_zone)
+      "Wellbeing mode facts (you may share them when asked): it turned on #{long_date(ends - User::SAFETY_MODE_DURATION)} after a message that sounded like " \
+        "the user was going through a hard time; it is an automatic, temporary safety measure, not a judgement. It ends on its own on #{long_date(ends)} (write the date the way people do in the user's language). " \
+        "Paused until then: #{PAUSED_IN_WELLBEING}. Still available: logging meals, water, weight and workouts, challenges, short fasts, and talking with you. " \
+        "There is no switch in the app to end it early; if they want it lifted sooner they can email #{SUPPORT_EMAIL}. Never promise it will be lifted."
+    end
+
+    SUPPORT_EMAIL = "support@askmydiet.com"
+
+    def long_date(time) = time.strftime("%A %-d %B %Y")
+
+    # What the app limits or keeps for Premium, so the coach can explain a blocked feature instead of guessing.
+    def app_limits_line
+      limiter = RateLimiter.new(@user, now: @now)
+      l = limiter.limits
+      s = limiter.status
+      plan = if l.trial then "Premium trial" elsif l.premium? then "Premium" else "Free" end
+      line = "App limits: plan #{plan}. Coach messages today #{s[:messages_today]} of #{l.coach_messages_per_day}; AI meal estimates today " \
+             "#{s[:estimates_today]} of #{l.estimates_per_day} (both reset at midnight local time)."
+      line += " Fasting plans 18:6, 20:4, OMAD and custom lengths are Premium only; 12:12, 14:10 and 16:8 are free." unless l.premium?
+      line += " Steps, the step goal and the steps challenge need Apple Health or Health Connect connected (Settings > Health data); not connected." unless @user.health_connected?
+      line + " Challenges: one at a time. Plan changes you suggest only apply after the user accepts them in the app. " \
+             "If asked about something not listed here, say you are not sure rather than guessing; for account or billing problems: #{SUPPORT_EMAIL}."
+    end
+
+    def low_intake_line(today)
+      low = LowIntake.on(@user, today - 1) or return
+
+      meal = low.one_meal ? " in a single meal (they may eat once a day, with or without the OMAD timer: that one meal has to cover the whole day)" : ""
+      "LOW INTAKE: yesterday's log totals #{low.kcal} kcal#{meal}, under #{Profile::LOW_INTAKE_KCAL}. Follow EATING TOO LITTLE."
+    end
 
     # Weaker models ignore a general "answer in the user's language" rule, so when the message's language is clear it is named.
     def language_line
@@ -48,6 +92,7 @@ module Coach
       lines << workout_line(summary[:workouts_done])
       lines << plan_line(today)
       lines << week_line(today)
+      lines << low_intake_line(today)
       lines << budget_line(today)
       lines << intake_line(today)
       lines << recent_meals_line(today)

@@ -16,9 +16,8 @@ module Coach
 
     def run
       User.where(coach_checkins_enabled: true).where(id: Device.select(:user_id)).find_each do |user|
-        next if user.coach_safety_mode? # no numbers/targets while in wellbeing mode
-
-        kind = due_kind(user)
+        # In wellbeing mode only the "eat enough" nudge goes out, from a template with no numbers.
+        kind = user.coach_safety_mode? ? (low_intake_due?(user) ? "low_intake" : nil) : due_kind(user)
         deliver(user, kind) if kind
       end
     end
@@ -27,6 +26,7 @@ module Coach
 
     def due_kind(user)
       local = @now.in_time_zone(ActiveSupport::TimeZone[user.time_zone] || ActiveSupport::TimeZone["UTC"])
+      return "low_intake" if low_intake_due?(user)
       return "weekly" if local.wday.zero? && local.hour == WEEKLY_HOUR
       return "daily" if local.hour == DAILY_HOUR && logged_today?(user, local.to_date)
       return "missed_day" if local.hour == MISSED_DAY_HOUR && missed_yesterday?(user, local.to_date)
@@ -47,6 +47,17 @@ module Coach
       return false if user.coach_checkins.where(kind: "missed_day", local_date: (today - MISSED_DAY_COOLDOWN.in_days.to_i)..).exists?
 
       true
+    end
+
+    # The morning after a day with food logged but under the low-intake line: encourage eating enough, every few days at most.
+    def low_intake_due?(user)
+      local = @now.in_time_zone(ActiveSupport::TimeZone[user.time_zone] || ActiveSupport::TimeZone["UTC"])
+      return false unless local.hour == MISSED_DAY_HOUR
+
+      today = local.to_date
+      return false unless LowIntake.on(user, today - 1)
+
+      !user.coach_checkins.where(kind: "low_intake", local_date: (today - OVERSHOOT_COOLDOWN.in_days.to_i)..).exists?
     end
 
     # The morning after a big day is when "oh well, too late" sets in. Not sent to gain goals, and not every day.
@@ -73,12 +84,13 @@ module Coach
     def generate(user, conversation, kind)
       # Free plans get the same check-ins from templates, so they cost nothing; premium gets personalised text.
       limiter = RateLimiter.new(user, now: @now)
-      return fallback(kind, user) unless limiter.limits.ai_checkins && limiter.budget_left?
+      return fallback(kind, user) unless limiter.limits.ai_checkins && limiter.budget_left? && !user.coach_safety_mode?
 
       context = ContextBuilder.new(user, conversation: conversation, now: @now).call
       ask = case kind
       when "weekly" then "It is the end of the week. Recap how the week went and suggest one focus for next week."
       when "daily" then "It is the end of the day. Recap today in one or two sentences (calories vs target, workouts, water; use the context numbers only) and finish with a warm word of encouragement or one small idea for tomorrow."
+      when "low_intake" then "#{'Yesterday the user logged a single small meal: if they eat once a day, that meal has to cover the whole day. ' if LowIntake.on(user, yesterday(user))&.one_meal}Yesterday's log shows very little food. Kindly ask if the log was complete, and if they really ate that little, encourage proper meals today. No guilt, never praise eating little."
       when "after_overshoot" then "Yesterday the user ate well over their target. Fight the 'oh well, too late' effect: no guilt, say today is a fresh start, and use only the Weekly budget numbers from the context (loss week still, or the gentle plan for today). End with one small easy step."
       else "The user logged nothing yesterday. Check in gently."
       end
@@ -93,7 +105,11 @@ module Coach
       fallback(kind, user)
     end
 
+    def yesterday(user) = @now.in_time_zone(ActiveSupport::TimeZone[user.time_zone] || ActiveSupport::TimeZone["UTC"]).to_date - 1
+
     def fallback(kind, user)
+      return Texts.low_intake_one_meal(user.locale) if kind == "low_intake" && LowIntake.on(user, yesterday(user))&.one_meal
+
       Texts.checkin_fallback(kind, user.locale)
     end
   end

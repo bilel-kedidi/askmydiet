@@ -58,3 +58,6 @@ it:
     trial:
       ending_title: "La prova gratuita sta per finire"
       ending_body: "Mantieni il coach, le stime da foto e i check-in settimanali abbonandoti nell'app. Puoi annullare quando vuoi."
+    wellbeing:
+      fast_limit: "Finché la modalità benessere è attiva, i digiuni sono limitati a %{n} ore."
+      goal_paused: "Finché la modalità benessere è attiva, il tuo piano non può diventare più rigido. Può restare così o diventare più morbido."

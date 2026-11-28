@@ -32,6 +32,7 @@ export type Profile = {
   daily_calorie_target: number | null;
   daily_water_target_ml: number | null;
   water_target_ml: number;
+  daily_step_target?: number | null;
 };
 
 export type CalorieSuggestion = {
@@ -103,8 +104,8 @@ export type WorkoutLog = {
 
 export type WeighIn = { id: string; measured_on: string; weight_kg: number; note: string | null };
 export type Fast = { id: string; protocol: string; target_hours: number; started_at: string; ended_at: string | null; goal_at: string; elapsed_seconds: number; completed: boolean };
-export type FastProtocol = { key: string; hours: number | null; premium: boolean; available: boolean };
-export type CurrentFast = { fast: Fast | null; protocols: FastProtocol[] };
+export type FastProtocol = { key: string; hours: number | null; premium: boolean; available: boolean; locked?: "premium" | "wellbeing" | null };
+export type CurrentFast = { fast: Fast | null; protocols: FastProtocol[]; meal_logged_at?: string | null; wellbeing_max_hours?: number | null };
 
 export type WaistMeasurement = { id: string; measured_on: string; waist_cm: number };
 
@@ -136,6 +137,8 @@ export type WeeklyBudget = {
 export type Dashboard = {
   date: string;
   weekly_budget?: WeeklyBudget | null;
+  low_intake_yesterday?: boolean;
+  low_intake_one_meal?: boolean;
   calories: { consumed: number; target: number | null; remaining: number | null };
   macros: { protein_g: number; carbs_g: number; fat_g: number; targets: { protein_g: number; carbs_g: number; fat_g: number } | null; share_pct: { protein: number | null; carbs: number | null; fat: number | null }; meals_total: number; meals_without_macros: number; protein_tip: { avg_g: number; target_g: number; days: number } | null };
   water: { consumed_ml: number; target_ml: number | null };
@@ -339,6 +342,40 @@ export type HealthStatus = {
   connected_at: string | null;
   last_synced_at: string | null;
   share_activity_with_coach: boolean;
+};
+
+export type ChallengeKey = "log_meals" | "water" | "steps" | "habit";
+export type ChallengeDay = { date: string; done: boolean | null };
+export type ActiveChallenge = {
+  id: string;
+  key: ChallengeKey;
+  started_on: string;
+  ends_on: string;
+  length: number;
+  goal: number;
+  threshold: number | null;
+  done_days: number;
+  today_done: boolean;
+  days_left: number;
+  reachable: boolean;
+  days: ChallengeDay[];
+};
+export type ChallengeBoard = {
+  available: boolean;
+  active: ActiveChallenge | null;
+  catalog: { key: ChallengeKey; length: number; goal: number; needs_health: boolean }[];
+  completed: { key: ChallengeKey; completed_on: string }[];
+};
+
+export type StepDay = { date: string; steps: number | null };
+
+export type StepSummary = {
+  connected: boolean;
+  target: number | null;
+  today: number | null;
+  average: number | null;
+  days_reached: number | null;
+  days: StepDay[];
 };
 
 export type SyncCounts = { created: number; updated: number; skipped: number; invalid: number };

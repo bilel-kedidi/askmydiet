@@ -1,0 +1,23 @@
+{
+  "steps": {
+    "title": "Steps",
+    "open": "See your steps",
+    "connectTitle": "Follow your steps",
+    "connectBody": "Connect your phone's health app to see your steps here.",
+    "connectBtn": "Connect health data",
+    "today": "Today",
+    "reached": "Goal reached. Well done!",
+    "toGo": "{{n}} steps to go",
+    "noToday": "No steps synced for today yet.",
+    "week": "Last 7 days",
+    "dashed": "Dashed line: your goal of {{n}} steps",
+    "average": "Daily average",
+    "daysReached": "Days at goal",
+    "goal": "Daily step goal",
+    "goalLabel": "Steps per day",
+    "goalRange": "Enter a whole number from {{min}} to {{max}}.",
+    "save": "Save goal",
+    "source": "Steps come from Health Connect or Apple Health.",
+    "chartLabel": "Steps over the last 7 days"
+  }
+}

@@ -7,6 +7,9 @@ class Profile < ApplicationRecord
   MIN_TARGET_BMI = 18.5
   MIN_AGE = 18 # plans are for adults
   SEXES = %w[female male].freeze
+  # A logged day with food but under this many kcal is too little to live on: the app and the coach encourage eating more.
+  LOW_INTAKE_KCAL = 700
+  DEFAULT_STEP_TARGET = 8000 # a starting point the user can change, not a health recommendation
   ACTIVITY_LEVELS = %w[sedentary light moderate active very_active].freeze
 
   belongs_to :user
@@ -19,10 +22,14 @@ class Profile < ApplicationRecord
   validates :daily_calorie_target, numericality: { only_integer: true, greater_than_or_equal_to: CALORIE_FLOOR, less_than_or_equal_to: 6000 },
                                    allow_nil: true
   validates :daily_water_target_ml, numericality: { only_integer: true, greater_than_or_equal_to: 500, less_than_or_equal_to: 6000 }, allow_nil: true
+  validates :daily_step_target, numericality: { only_integer: true, greater_than_or_equal_to: 1000, less_than_or_equal_to: 50_000 }, allow_nil: true
   validate :adult
+  validate :gentle_in_wellbeing_mode
   validate :target_matches_goal
   validate :target_bmi_is_healthy
   validate :target_pace_is_safe
+
+  def step_target = daily_step_target || DEFAULT_STEP_TARGET
 
   # ~35 ml per kg of body weight, rounded to 50 ml and kept in a sensible range, unless the user set their own.
   def water_target_ml
@@ -42,7 +49,22 @@ class Profile < ApplicationRecord
     years
   end
 
+  # A change that pushes towards eating less or losing faster: a lower calorie target, switching to a weight-loss goal,
+  # a lower target weight or an earlier target date.
+  def tightens_diet?
+    return false unless persisted?
+
+    lower = ->(attr) { attribute_changed?(attr) && self[attr] && attribute_was(attr) && self[attr] < attribute_was(attr) }
+    lower.(:daily_calorie_target) || (goal_type_changed? && goal_type == "lose") ||
+      (goal_type == "lose" && (lower.(:target_weight_kg) || lower.(:target_date)))
+  end
+
   private
+
+  # Wellbeing mode never lets the plan get stricter, from the app, a coach suggestion or anywhere else.
+  def gentle_in_wellbeing_mode
+    errors.add(:base, :wellbeing_paused, message: I18n.t("server.wellbeing.goal_paused")) if user&.coach_safety_mode? && tightens_diet?
+  end
 
   def adult
     return unless birth_date

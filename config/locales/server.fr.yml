@@ -58,3 +58,6 @@ fr:
     trial:
       ending_title: "Ton essai gratuit se termine bientôt"
       ending_body: "Garde ton coach, les estimations par photo et les bilans hebdomadaires en t'abonnant dans l'app. Résiliable à tout moment."
+    wellbeing:
+      fast_limit: "Tant que le mode bien-être est actif, les jeûnes sont limités à %{n} heures."
+      goal_paused: "Tant que le mode bien-être est actif, ton plan ne peut pas devenir plus strict. Il peut rester tel quel ou devenir plus doux."

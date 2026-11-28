@@ -1,0 +1,23 @@
+{
+  "steps": {
+    "title": "Pasos",
+    "open": "Ver mis pasos",
+    "connectTitle": "Sigue tus pasos",
+    "connectBody": "Conecta la app de salud de tu teléfono para ver aquí tus pasos.",
+    "connectBtn": "Conectar datos de salud",
+    "today": "Hoy",
+    "reached": "Objetivo cumplido. ¡Bien hecho!",
+    "toGo": "Faltan {{n}} pasos",
+    "noToday": "Aún no hay pasos sincronizados de hoy.",
+    "week": "Últimos 7 días",
+    "dashed": "Línea discontinua: tu objetivo de {{n}} pasos",
+    "average": "Media diaria",
+    "daysReached": "Días cumplidos",
+    "goal": "Objetivo diario de pasos",
+    "goalLabel": "Pasos al día",
+    "goalRange": "Escribe un número entero entre {{min}} y {{max}}.",
+    "save": "Guardar objetivo",
+    "source": "Los pasos vienen de Health Connect o Apple Salud.",
+    "chartLabel": "Pasos de los últimos 7 días"
+  }
+}

@@ -70,6 +70,8 @@ Rails.application.routes.draw do
         end
       end
       resource :energy_balance, only: :show
+      resource :steps, only: :show
+      resources :challenges, only: %i[index create destroy]
       resource :coach_link, only: %i[show create destroy]
       get "coach_invites/:token", to: "coach_links#preview"
       resource :dashboard, only: :show

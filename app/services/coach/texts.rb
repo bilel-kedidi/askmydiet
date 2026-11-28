@@ -63,11 +63,32 @@ module Coach
       "tr" => "Dün çok yediğin bir gündü ve sorun değil: tek bir gün ilerlemeni silmez. Bugün yeni bir başlangıç; bir bardak su ve her zamanki kahvaltınla başla."
     }.freeze
 
+    CHECKIN_LOW_INTAKE = {
+      "en" => "Yesterday's log looks very light. If that's really all you ate, your body needs more: try to have proper meals today, with something you enjoy.",
+      "fr" => "Ton journal d'hier semble très léger. Si c'est vraiment tout ce que tu as mangé, ton corps a besoin de plus : essaie de prendre de vrais repas aujourd'hui, avec quelque chose qui te fait plaisir.",
+      "uk" => "Учорашній запис виглядає дуже мізерним. Якщо ти справді з'їв(-ла) лише це, твоєму тілу потрібно більше: спробуй сьогодні нормально поїсти, обравши щось смачне.",
+      "de" => "Dein Eintrag von gestern sieht sehr knapp aus. Wenn das wirklich alles war, braucht dein Körper mehr: Versuch heute, richtige Mahlzeiten zu essen, mit etwas, das dir schmeckt.",
+      "es" => "Tu registro de ayer parece muy escaso. Si de verdad es todo lo que comiste, tu cuerpo necesita más: intenta hacer comidas completas hoy, con algo que te guste.",
+      "it" => "Il tuo diario di ieri sembra molto scarso. Se è davvero tutto ciò che hai mangiato, il tuo corpo ha bisogno di più: prova a fare pasti veri oggi, con qualcosa che ti piace.",
+      "tr" => "Dünkü kaydın çok az görünüyor. Gerçekten bu kadar yediysen vücudunun daha fazlasına ihtiyacı var: bugün sevdiğin bir şeyle düzgün öğünler yemeye çalış."
+    }.freeze
+
+    CHECKIN_LOW_INTAKE_ONE_MEAL = {
+      "en" => "Yesterday you logged one small meal. If you eat once a day, that meal needs to cover your whole day: make today's a full, generous plate, or add another meal.",
+      "fr" => "Hier, tu as noté un seul petit repas. Si tu manges une fois par jour, ce repas doit couvrir toute ta journée : fais aujourd'hui une assiette complète et généreuse, ou ajoute un autre repas.",
+      "uk" => "Учора ти записав(-ла) лише один невеликий прийом їжі. Якщо ти їси раз на день, цей прийом має покривати весь день: зроби сьогодні повну, щедру тарілку або додай ще один прийом їжі.",
+      "de" => "Gestern hast du nur eine kleine Mahlzeit eingetragen. Wenn du einmal am Tag isst, muss diese Mahlzeit den ganzen Tag abdecken: Mach heute einen vollen, großzügigen Teller oder nimm noch eine Mahlzeit dazu.",
+      "es" => "Ayer registraste una sola comida pequeña. Si comes una vez al día, esa comida tiene que cubrir todo tu día: hoy prepara un plato completo y generoso, o añade otra comida.",
+      "it" => "Ieri hai registrato un solo pasto piccolo. Se mangi una volta al giorno, quel pasto deve coprire tutta la giornata: oggi fai un piatto completo e abbondante, oppure aggiungi un altro pasto.",
+      "tr" => "Dün yalnızca küçük bir öğün kaydettin. Günde bir kez yiyorsan o öğün tüm gününü karşılamalı: bugün dolu ve bol bir tabak hazırla ya da bir öğün daha ekle."
+    }.freeze
+
     LANGUAGE_NAMES = { "en" => "English", "fr" => "French", "uk" => "Ukrainian", "de" => "German", "es" => "Spanish", "it" => "Italian", "tr" => "Turkish" }.freeze
 
+    def self.low_intake_one_meal(locale) = pick(CHECKIN_LOW_INTAKE_ONE_MEAL, locale)
     def self.crisis_reply(locale) = pick(CRISIS_REPLY, locale)
     def self.fallback_reply(locale) = pick(FALLBACK_REPLY, locale)
-    def self.checkin_fallback(kind, locale) = pick({ "weekly" => CHECKIN_WEEKLY, "daily" => CHECKIN_DAILY, "after_overshoot" => CHECKIN_AFTER_OVERSHOOT }.fetch(kind, CHECKIN_MISSED_DAY), locale)
+    def self.checkin_fallback(kind, locale) = pick({ "weekly" => CHECKIN_WEEKLY, "daily" => CHECKIN_DAILY, "after_overshoot" => CHECKIN_AFTER_OVERSHOOT, "low_intake" => CHECKIN_LOW_INTAKE }.fetch(kind, CHECKIN_MISSED_DAY), locale)
     def self.language_name(locale) = LANGUAGE_NAMES.fetch(locale.to_s, "English")
 
     def self.pick(table, locale) = table.fetch(locale.to_s) { table.fetch("en") }

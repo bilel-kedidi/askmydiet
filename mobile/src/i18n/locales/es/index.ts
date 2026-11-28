@@ -10,5 +10,8 @@ import nutrition from "./nutrition.json";
 import onboarding from "./onboarding.json";
 import screens from "./screens.json";
 import weekly from "./weekly.json";
+import steps from "./steps.json";
+import challenges from "./challenges.json";
+import care from "./care.json";
 
-export default { common, lib, auth, apiErrors, fields, onboarding, nutrition, screens, forms, ...fasting, ...extras, ...weekly };
+export default { common, lib, auth, apiErrors, fields, onboarding, nutrition, screens, forms, ...fasting, ...extras, ...weekly, ...steps, ...challenges, ...care };

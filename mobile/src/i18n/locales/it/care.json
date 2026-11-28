@@ -1,0 +1,9 @@
+{
+  "care": {
+    "lowTitle": "Ieri sembra molto scarso",
+    "lowBody": "Se è davvero tutto ciò che hai mangiato, il tuo corpo ha bisogno di più. Prova a fare pasti veri oggi, con qualcosa che ti piace. Se hai solo dimenticato di registrare, nessun problema.",
+    "lowBodyOneMeal": "Ieri hai registrato un solo pasto piccolo. Se mangi una volta al giorno, quel pasto deve coprire tutta la giornata: oggi fai un piatto completo e abbondante, oppure aggiungi un altro pasto. Se hai solo dimenticato di registrare, nessun problema.",
+    "lowHelp": "Se mangiare ti sembra difficile o ti fa paura, parlarne con un medico può davvero aiutare.",
+    "talk": "Parla con il coach"
+  }
+}

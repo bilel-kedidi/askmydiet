@@ -1,19 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiError } from "@/api/client";
-import { useAddWater, useCurrentFast, useDashboard, useEndFast, useFasts, useStartFast } from "@/api/hooks";
-import { cancelGoalReminder, clock, progressOf, protocolLabel, scheduleGoalReminder, STAGES, stageIndex, TIERS, tierColor, whenLabel } from "@/lib/fasting";
+import { useAddWater, useCurrentFast, useDashboard, useDeleteFast, useEndFast, useFasts, useStartFast } from "@/api/hooks";
+import type { Fast } from "@/api/types";
+import { cancelGoalReminder, clock, endChoices, progressOf, protocolLabel, scheduleGoalReminder, STAGES, stageIndex, TIERS, whenLabel } from "@/lib/fasting";
 import { errorMessage } from "@/lib/forms";
 import { formatVolume, waterPresets } from "@/lib/units";
 import { useAppearance } from "@/stores/appearance";
 import { selectUnits, useAuth } from "@/stores/auth";
 import { ErrorText, QueryState, Text, spacing, useTheme } from "@/ui";
+import { FastingDial } from "@/ui/FastingDial";
+import { FastEndChoice } from "@/ui/FastEndChoice";
 import { useNow } from "@/ui/useNow";
 
 /** Colours from the app theme (light by default, dark when switched in Settings); `ink` is the dark text that sits on the coloured plan tiles. */
@@ -54,6 +57,9 @@ export default function Fasting() {
   const history = useFasts();
   const start = useStartFast();
   const end = useEndFast();
+  const remove = useDeleteFast();
+  const [asking, setAsking] = useState(false);
+  const [mealAnswered, setMealAnswered] = useState<string | null>(null);
   const addWater = useAddWater();
   const dash = useDashboard().data;
   const [picked, setPicked] = useState("16_8");
@@ -68,19 +74,31 @@ export default function Fasting() {
   const customOk = Number.isInteger(customHours) && customHours >= 1 && customHours <= 72;
   const canStart = picked !== "custom" || customOk;
 
+  const maxHours = current.data?.wellbeing_max_hours ?? null;
+  // In wellbeing mode the longer plans are locked: start on one that is allowed.
+  useEffect(() => {
+    if (maxHours && find(picked)?.locked === "wellbeing") setPicked(protocols.find((x) => x.available)?.key ?? "12_12");
+  }, [maxHours, protocols]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const begin = () => {
     setError(null);
+    if (find(picked)?.locked === "wellbeing") return setError(tr("fasting.wellbeingLimit", { n: maxHours }));
     if (!find(picked)?.available) return router.push("/promo");
     start.mutate({ protocol: picked, target_hours: picked === "custom" ? customHours : undefined }, {
       onSuccess: (f) => void scheduleGoalReminder(f),
-      onError: (e) => (e instanceof ApiError && e.status === 403 ? router.push("/promo") : setError(errorMessage(e))),
+      onError: (e) => (e instanceof ApiError && e.code === "premium_required" ? router.push("/promo") : setError(errorMessage(e))),
     });
   };
+
+  const mealLoggedAt = current.data?.meal_logged_at ?? null;
+  const endAt = (at?: Date) =>
+    end.mutate(at?.toISOString(), { onSuccess: () => { setAsking(false); void cancelGoalReminder(); }, onError: (e) => setError(errorMessage(e)) });
 
   const stop = () => {
     if (!fast) return;
     const p = progressOf(fast);
-    const finish = () => end.mutate(undefined, { onSuccess: () => void cancelGoalReminder() });
+    const finish = () => endAt();
+    if (endChoices(fast, mealLoggedAt).length > 1) return setAsking(true);
     if (p.reached) return finish();
     Alert.alert(tr("fasting.endTitle"), tr("fasting.endBody", { hours: Math.floor(p.elapsed / 3600), goal: fast.target_hours }), [
       { text: tr("fasting.keepGoing"), style: "cancel" },
@@ -88,34 +106,50 @@ export default function Fasting() {
     ]);
   };
 
+  const confirmDelete = (f: Fast) =>
+    Alert.alert(tr("fasting.deleteTitle"), tr("fasting.deleteBody"), [
+      { text: tr("screens.cancel"), style: "cancel" },
+      { text: tr("screens.delete"), style: "destructive", onPress: () => remove.mutate(f.id, { onError: (e) => setError(errorMessage(e)) }) },
+    ]);
+
   const finished = (history.data?.data ?? []).filter((f) => f.ended_at).slice(0, 10);
   const water = waterPresets(units)[0];
 
   if (fast) {
     const p = progressOf(fast, now);
-    const color = tierColor(fast.protocol);
     const current_stage = stageIndex(p.elapsed);
+    const meal = endChoices(fast, mealLoggedAt, now).find((c) => c.key === "meal");
+    const askMeal = meal && !asking && mealAnswered !== `${fast.id}:${mealLoggedAt}`;
     return (
       <View style={{ flex: 1, backgroundColor: d.bg }}>
         <StatusBar style={mode === "dark" ? "light" : "dark"} />
         <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl * 2, gap: spacing.md }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Light style={{ fontSize: 24, fontWeight: "700" }}>{protocolLabel(fast.protocol, fast.target_hours)}</Light>
-            <Dim>{Math.round(p.fraction * 100)}%</Dim>
+          <Light style={{ fontSize: 24, fontWeight: "700", textAlign: "center" }}>{protocolLabel(fast.protocol, fast.target_hours)}</Light>
+
+          {askMeal ? (
+            <View style={{ backgroundColor: d.card, borderRadius: 18, borderWidth: 0.5, borderColor: d.border, padding: spacing.md, gap: spacing.sm }}>
+              <Light style={{ fontWeight: "700" }}>{tr("fasting.mealPrompt", { when: whenLabel(meal.at.toISOString()) })}</Light>
+              <View style={{ flexDirection: "row", gap: spacing.sm }}>
+                <Btn title={tr("fasting.mealYes", { when: whenLabel(meal.at.toISOString()) })} onPress={() => endAt(meal.at)} loading={end.isPending} />
+                <Btn quiet title={tr("fasting.mealNo")} onPress={() => setMealAnswered(`${fast.id}:${mealLoggedAt}`)} />
+              </View>
+            </View>
+          ) : null}
+          {asking ? <FastEndChoice fast={fast} choices={endChoices(fast, mealLoggedAt)} onEnd={endAt} onCancel={() => setAsking(false)} busy={end.isPending} /> : null}
+          <ErrorText>{error}</ErrorText>
+          {maxHours && p.elapsed >= maxHours * 3600 ? (
+            <View style={{ backgroundColor: d.card, borderRadius: 18, borderWidth: 0.5, borderColor: d.border, padding: spacing.md, gap: spacing.sm }}>
+              <Light style={{ fontWeight: "700" }}>{tr("fasting.wellbeingStop", { n: maxHours })}</Light>
+              <Btn title={tr("fasting.end")} onPress={stop} loading={end.isPending} />
+            </View>
+          ) : null}
+          <FastingDial elapsed={p.elapsed} targetHours={fast.target_hours} stages={!maxHours} />
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Dim>{tr("fasting.startedAt", { when: whenLabel(fast.started_at) })}</Dim>
+            <Dim>{tr("fasting.endsAt", { when: whenLabel(fast.goal_at) })}</Dim>
           </View>
 
-          <View style={{ backgroundColor: color, borderRadius: 24, padding: spacing.xl, gap: spacing.xs }}>
-            <Text variant="caption" style={{ color: d.ink }}>{p.reached ? tr("fasting.goalReached") : tr("fasting.timeLeft")}</Text>
-            <Text style={{ color: d.ink, fontSize: 46, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{p.reached ? clock(p.elapsed) : clock(p.remaining)}</Text>
-            <View style={{ height: 8, borderRadius: 99, backgroundColor: "rgba(16,36,27,0.2)", marginTop: spacing.sm }}>
-              <View style={{ width: `${Math.round(p.fraction * 100)}%`, height: 8, borderRadius: 99, backgroundColor: d.ink }} />
-            </View>
-            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text variant="caption" style={{ color: d.ink }}>{whenLabel(fast.started_at)}</Text>
-              <Text variant="caption" style={{ color: d.ink }}>{whenLabel(fast.goal_at)}</Text>
-            </View>
-          </View>
-
+          {maxHours ? null : (<>
           <Light style={{ fontSize: 16, fontWeight: "700", marginTop: spacing.sm }}>{tr("fasting.body")}</Light>
           <View style={{ backgroundColor: d.card, borderRadius: 20, borderWidth: 0.5, borderColor: d.border, paddingHorizontal: spacing.lg }}>
             {STAGES.map((s, i) => {
@@ -131,6 +165,7 @@ export default function Fasting() {
             })}
           </View>
           <Dim>{tr("fasting.stagesNote")}</Dim>
+          </>)}
           {dash ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: d.card, borderRadius: 16, borderWidth: 0.5, borderColor: d.border, padding: spacing.md }}>
               <Ionicons name="water" size={18} color={d.water} />
@@ -153,6 +188,7 @@ export default function Fasting() {
       <StatusBar style={mode === "dark" ? "light" : "dark"} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xl * 2, gap: spacing.sm }}>
         <QueryState loading={current.isPending} error={current.error} onRetry={current.refetch} />
+        {maxHours ? <View style={{ backgroundColor: d.card, borderRadius: 16, borderWidth: 0.5, borderColor: d.border, padding: spacing.md }}><Light>{tr("fasting.wellbeingLimit", { n: maxHours })}</Light></View> : null}
         {TIERS.map((tier) => (
           <View key={tier.key} style={{ gap: spacing.sm, marginTop: spacing.sm }}>
             <Light style={{ fontWeight: "700" }}>{tr(`fasting.tier.${tier.key}`)}{tier.key !== "custom" ? <Text style={{ color: d.muted, fontWeight: "400" }}>{`  ·  ${tr(`fasting.tier.${tier.key}Hint`)}`}</Text> : null}</Light>
@@ -161,11 +197,11 @@ export default function Fasting() {
                 const x = find(key);
                 const on = picked === key;
                 return (
-                  <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${protocolLabel(key, x?.hours ?? 0)}${x && !x.available ? `, ${tr("fasting.premium")}` : ""}`} onPress={() => setPicked(key)}
+                  <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${protocolLabel(key, x?.hours ?? 0)}${x && !x.available ? `, ${x.locked === "wellbeing" ? tr("fasting.wellbeingLocked") : tr("fasting.premium")}` : ""}`} onPress={() => setPicked(key)}
                     style={{ flex: 1, backgroundColor: tier.color, borderRadius: 18, padding: spacing.md, borderWidth: 3, borderColor: on ? d.text : "transparent", minHeight: 78, justifyContent: "space-between" }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                       <Text style={{ color: d.ink, fontSize: 22, fontWeight: "700" }}>{key === "custom" ? tr("fasting.tier.custom") : protocolLabel(key, x?.hours ?? 0)}</Text>
-                      {x && !x.available ? <View accessibilityLabel={tr("fasting.premium")} style={{ backgroundColor: d.ink, borderRadius: 99, width: 26, height: 26, alignItems: "center", justifyContent: "center" }}><Ionicons name="lock-closed" size={14} color={tier.color} /></View> : on ? <Ionicons name="checkmark-circle" size={20} color={d.ink} /> : null}
+                      {x && !x.available ? <View accessibilityLabel={x.locked === "wellbeing" ? tr("fasting.wellbeingLocked") : tr("fasting.premium")} style={{ backgroundColor: d.ink, borderRadius: 99, width: 26, height: 26, alignItems: "center", justifyContent: "center" }}><Ionicons name="lock-closed" size={14} color={tier.color} /></View> : on ? <Ionicons name="checkmark-circle" size={20} color={d.ink} /> : null}
                     </View>
                     <Text variant="caption" style={{ color: d.ink }}>{tr(`fasting.desc.${key}`)}</Text>
                   </Pressable>
@@ -188,16 +224,19 @@ export default function Fasting() {
         {finished.length === 0 ? <Dim>{tr("fasting.noHistory")}</Dim> : null}
         {finished.map((f) => (
           <View key={f.id} style={{ backgroundColor: d.card, borderRadius: 16, borderWidth: 0.5, borderColor: d.border, padding: spacing.md, gap: 2 }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Light>{protocolLabel(f.protocol, f.target_hours)} · {whenLabel(f.started_at)}</Light>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm }}>
+              <Light style={{ flex: 1 }}>{protocolLabel(f.protocol, f.target_hours)} · {whenLabel(f.started_at)}</Light>
               <Text variant="caption" style={{ color: f.completed ? d.accentText : d.muted }}>{f.completed ? tr("fasting.completed") : tr("fasting.endedEarly")}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr("fasting.deleteFast", { when: whenLabel(f.started_at) })} onPress={() => confirmDelete(f)} hitSlop={10}>
+                <Ionicons name="trash-outline" size={18} color={d.muted} />
+              </Pressable>
             </View>
             <Dim>{clock(f.elapsed_seconds)} / {tr("fasting.hours", { n: f.target_hours })}</Dim>
           </View>
         ))}
       </ScrollView>
       <Bar>
-        <Btn title={selected && !selected.available ? tr("fasting.unlock") : tr("fasting.startPlan", { plan: planName })} onPress={begin} loading={start.isPending} disabled={!canStart} />
+        <Btn title={selected && selected.locked === "premium" ? tr("fasting.unlock") : tr("fasting.startPlan", { plan: planName })} onPress={begin} loading={start.isPending} disabled={!canStart} />
       </Bar>
     </View>
   );

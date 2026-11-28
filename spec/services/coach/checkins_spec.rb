@@ -45,7 +45,7 @@ RSpec.describe Coach::Checkins do
   end
 
   it "does not nag when yesterday had a log" do
-    create(:meal_log, user: user, eaten_on: Date.new(2026, 10, 25))
+    create(:meal_log, user: user, eaten_on: Date.new(2026, 10, 25), calories: 1600)
     run(monday_9am)
     expect(notifier).not_to have_received(:notify)
   end

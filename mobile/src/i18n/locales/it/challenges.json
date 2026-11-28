@@ -1,0 +1,38 @@
+{
+  "challenges": {
+    "title": "Sfide",
+    "invite": "Crea un'abitudine, un giorno alla volta.",
+    "choose": "Scegli una sfida",
+    "intro": "Scegli un'abitudine. Non serve una serie perfetta.",
+    "start": "Inizia",
+    "stop": "Interrompi la sfida",
+    "stopTitle": "Interrompere questa sfida?",
+    "stopBody": "I tuoi badge restano. Puoi iniziarne un'altra.",
+    "todayDone": "Oggi è fatto. Bene!",
+    "todayOpen": "Oggi è ancora da fare.",
+    "noReset": "Un giorno saltato non azzera nulla.",
+    "outOfReach": "Stavolta l'obiettivo non è più raggiungibile, e va bene così. Ogni giorno fatto conta. Finiscila o ricomincia.",
+    "paused": "Le sfide sono in pausa. Prima pensa a te.",
+    "won": "Sfida completata!",
+    "badges": "I tuoi badge",
+    "progress": "{{done}} giorni su {{goal}}",
+    "target": "{{goal}} giorni su {{length}}",
+    "name": {
+      "log_meals": "Registra i pasti",
+      "water": "Bevi la tua acqua",
+      "steps": "Cammina fino all'obiettivo",
+      "habit": "Crea l'abitudine"
+    },
+    "rule": {
+      "log_meals": "Registra almeno un pasto al giorno.",
+      "water": "Raggiungi {{amount}} di acqua al giorno.",
+      "steps": "Fai {{amount}} passi al giorno.",
+      "habit": "Registra un pasto, acqua, un allenamento o il peso."
+    },
+    "dayDone": "Giorno {{n}}: fatto",
+    "dayOpen": "Giorno {{n}}: non fatto",
+    "dayAhead": "Giorno {{n}}: in arrivo",
+    "daysLeft_one": "Resta {{count}} giorno, oggi compreso",
+    "daysLeft_other": "Restano {{count}} giorni, oggi compreso"
+  }
+}

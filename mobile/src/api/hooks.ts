@@ -4,7 +4,7 @@ import { ApiError, api } from "./client";
 import { offlineQueue } from "@/lib/offlineQueue";
 import { uploadProgressPhoto, uploadRecipePhoto } from "./meals";
 import type {
-  ActivitySuggestion, CoachChat, HealthStatus,
+  ActivitySuggestion, CoachChat, HealthStatus, StepSummary, ChallengeBoard, ChallengeKey,
   CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PromoResponse, PlanItem, Profile, MealType, Recipe, RecipePreferences, RecipePreferencesResponse, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
@@ -35,11 +35,13 @@ export const keys = {
   subscription: ["subscription"] as const,
   promo: ["promo"] as const,
   health: ["health"] as const,
+  steps: ["steps"] as const,
+  challenges: ["challenges"] as const,
   activitySuggestion: ["activity_suggestion"] as const,
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
-const derived: QueryKey[] = [keys.dashboard, keys.weekly, ["plan"], keys.energy];
+const derived: QueryKey[] = [keys.dashboard, keys.weekly, ["plan"], keys.energy, keys.challenges];
 
 function useInvalidating<TVars, TData>(fn: (v: TVars) => Promise<TData>, ...affected: QueryKey[]) {
   const qc = useQueryClient();
@@ -52,7 +54,7 @@ function useInvalidating<TVars, TData>(fn: (v: TVars) => Promise<TData>, ...affe
 export const useProfile = (enabled = true) => useQuery({ queryKey: keys.profile, queryFn: () => api.get<Profile>("/profile"), enabled });
 
 export const useUpdateProfile = () =>
-  useInvalidating((profile: Partial<Profile>) => api.patch<Profile>("/profile", { profile }), keys.profile);
+  useInvalidating((profile: Partial<Profile>) => api.patch<Profile>("/profile", { profile }), keys.profile, keys.steps);
 
 export const useUpdateAccount = () =>
   useInvalidating((user: Partial<Pick<User, "name" | "time_zone" | "unit_system" | "locale" | "coach_checkins_enabled">>) => api.patch<User>("/account", { user }));
@@ -149,7 +151,10 @@ export const useFasts = () => useQuery({ queryKey: [...keys.fasts, "history"], q
 export const useStartFast = () =>
   useInvalidating((fast: { protocol: string; target_hours?: number }) => api.post<Fast>("/fasts", { fast }), keys.fasts);
 
-export const useEndFast = () => useInvalidating(() => api.post<Fast>("/fasts/end"), keys.fasts);
+/** `endedAt` (ISO) is when the user really stopped, for a fast they forgot to end. */
+export const useEndFast = () => useInvalidating((endedAt?: string) => api.post<Fast>("/fasts/end", endedAt ? { ended_at: endedAt } : undefined), keys.fasts);
+
+export const useDeleteFast = () => useInvalidating((id: string) => api.delete(`/fasts/${id}`), keys.fasts);
 
 /** Eaten vs burned for the last `days` days, oldest first. */
 export const useEnergyBalance = (days = 14) =>
@@ -279,13 +284,21 @@ export const useSubscription = () => useQuery({ queryKey: keys.subscription, que
 
 export const usePromo = () => useQuery({ queryKey: keys.promo, queryFn: () => api.get<PromoResponse>("/promo"), staleTime: 60_000 });
 
+export const useSteps = () => useQuery({ queryKey: keys.steps, queryFn: () => api.get<StepSummary>("/steps") });
+
+export const useChallenges = () => useQuery({ queryKey: keys.challenges, queryFn: () => api.get<ChallengeBoard>("/challenges") });
+
+export const useStartChallenge = () => useInvalidating((key: ChallengeKey) => api.post<ChallengeBoard>("/challenges", { challenge: { key } }), keys.challenges);
+
+export const useStopChallenge = () => useInvalidating((id: string) => api.delete(`/challenges/${id}`), keys.challenges);
+
 export const useHealthStatus = () => useQuery({ queryKey: keys.health, queryFn: () => api.get<HealthStatus>("/health") });
 
 export const useConnectHealth = () =>
-  useInvalidating((source: "apple_health" | "health_connect") => api.post<HealthStatus>("/health/connect", { source }), keys.health, keys.subscription);
+  useInvalidating((source: "apple_health" | "health_connect") => api.post<HealthStatus>("/health/connect", { source }), keys.health, keys.subscription, keys.steps);
 
 export const useDisconnectHealth = () =>
-  useInvalidating(() => api.delete("/health/connection"), keys.health, keys.subscription, keys.weighIns, keys.workouts, keys.activitySuggestion);
+  useInvalidating(() => api.delete("/health/connection"), keys.health, keys.subscription, keys.weighIns, keys.workouts, keys.activitySuggestion, keys.steps);
 
 export const useShareActivityWithCoach = () =>
   useInvalidating((share: boolean) => api.patch<HealthStatus>("/health", { share_activity_with_coach: share }), keys.health);

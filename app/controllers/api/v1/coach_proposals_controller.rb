@@ -11,7 +11,8 @@ module Api
         @proposal.accept!
         render_resource PlanChangeProposalResource, @proposal
       rescue ActiveRecord::RecordInvalid => e
-        render_error("validation_failed", e.record.errors.full_messages.to_sentence, status: :unprocessable_content)
+        code = e.record.errors.added?(:base, :wellbeing_paused) ? "wellbeing_paused" : "validation_failed"
+        render_error(code, e.record.errors.full_messages.to_sentence, status: code == "wellbeing_paused" ? :forbidden : :unprocessable_content)
       end
 
       def reject

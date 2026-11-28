@@ -1,0 +1,23 @@
+{
+  "steps": {
+    "title": "Adımlar",
+    "open": "Adımlarını gör",
+    "connectTitle": "Adımlarını takip et",
+    "connectBody": "Adımlarını burada görmek için telefonunun sağlık uygulamasını bağla.",
+    "connectBtn": "Sağlık verilerini bağla",
+    "today": "Bugün",
+    "reached": "Hedefe ulaştın. Tebrikler!",
+    "toGo": "{{n}} adım kaldı",
+    "noToday": "Bugün için henüz adım eşitlenmedi.",
+    "week": "Son 7 gün",
+    "dashed": "Kesikli çizgi: {{n}} adımlık hedefin",
+    "average": "Günlük ortalama",
+    "daysReached": "Hedefe ulaşılan gün",
+    "goal": "Günlük adım hedefi",
+    "goalLabel": "Günlük adım",
+    "goalRange": "{{min}} ile {{max}} arasında bir tam sayı gir.",
+    "save": "Hedefi kaydet",
+    "source": "Adımlar Health Connect veya Apple Sağlık'tan gelir.",
+    "chartLabel": "Son 7 günün adımları"
+  }
+}

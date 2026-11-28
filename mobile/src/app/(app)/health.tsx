@@ -8,9 +8,11 @@ import { getHealthProvider, healthUnavailableReason, type Availability } from "@
 import { useHealthSyncNow } from "@/health/useHealthSync";
 import { Button, Card, ErrorText, QueryState, Row, Screen, Text } from "@/ui";
 import { useEffect } from "react";
+import { useRouter } from "expo-router";
 
 export default function HealthScreen() {
   const { t: tr } = useTranslation();
+  const router = useRouter();
   const provider = getHealthProvider();
   const status = useHealthStatus();
   const connect = useConnectHealth();
@@ -102,6 +104,7 @@ export default function HealthScreen() {
 
       {s?.connected ? (
         <>
+          <Button title={tr("steps.open")} onPress={() => router.push("/steps")} />
           <Card>
             <Text variant="heading">{tr("health.connectedTo", { label: provider.label })}</Text>
             <Text muted>{s.last_synced_at ? tr("health.lastSynced", { date: new Date(s.last_synced_at).toLocaleString() }) : tr("health.notSynced")}</Text>

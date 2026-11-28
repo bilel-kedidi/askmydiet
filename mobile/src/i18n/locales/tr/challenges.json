@@ -1,0 +1,38 @@
+{
+  "challenges": {
+    "title": "Görevler",
+    "invite": "Her gün bir adımla alışkanlık edin.",
+    "choose": "Bir görev seç",
+    "intro": "Bir alışkanlık seç. Kusursuz bir seriye gerek yok.",
+    "start": "Başla",
+    "stop": "Görevi bırak",
+    "stopTitle": "Bu görev bırakılsın mı?",
+    "stopBody": "Rozetlerin kalır. Yenisine başlayabilirsin.",
+    "todayDone": "Bugün tamam. Harika!",
+    "todayOpen": "Bugün henüz tamamlanmadı.",
+    "noReset": "Kaçırılan bir gün hiçbir şeyi sıfırlamaz.",
+    "outOfReach": "Bu turda hedefe artık ulaşılamıyor, sorun değil. Tamamladığın her gün değerli. Bitir ya da yeniden başla.",
+    "paused": "Görevler şimdilik duraklatıldı. Önce kendine iyi bak.",
+    "won": "Görev tamamlandı!",
+    "badges": "Rozetlerin",
+    "progress": "{{goal}} günün {{done}} günü",
+    "target": "{{length}} günde {{goal}} gün",
+    "name": {
+      "log_meals": "Öğünlerini kaydet",
+      "water": "Suyunu iç",
+      "steps": "Adım hedefine yürü",
+      "habit": "Alışkanlık edin"
+    },
+    "rule": {
+      "log_meals": "Günde en az bir öğün kaydet.",
+      "water": "Günde {{amount}} suya ulaş.",
+      "steps": "Günde {{amount}} adım at.",
+      "habit": "Bir öğün, su, antrenman ya da kilonu kaydet."
+    },
+    "dayDone": "{{n}}. gün: tamam",
+    "dayOpen": "{{n}}. gün: yapılmadı",
+    "dayAhead": "{{n}}. gün: sırada",
+    "daysLeft_one": "Bugün dahil {{count}} gün kaldı",
+    "daysLeft_other": "Bugün dahil {{count}} gün kaldı"
+  }
+}

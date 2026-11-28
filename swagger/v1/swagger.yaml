@@ -1381,6 +1381,181 @@ paths:
                         type: boolean
                       ads:
                         type: boolean
+  "/api/v1/challenges":
+    get:
+      summary: The running habit challenge, the ones that can be started and the badges
+        won
+      tags:
+      - Challenges
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - available
+                - catalog
+                - completed
+                properties:
+                  available:
+                    type: boolean
+                    description: False in wellbeing mode
+                  active:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                      key:
+                        type: string
+                      started_on:
+                        type: string
+                        format: date
+                      ends_on:
+                        type: string
+                        format: date
+                      length:
+                        type: integer
+                      goal:
+                        type: integer
+                      threshold:
+                        type: integer
+                        nullable: true
+                      done_days:
+                        type: integer
+                      today_done:
+                        type: boolean
+                      days_left:
+                        type: integer
+                      reachable:
+                        type: boolean
+                      days:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              format: date
+                            done:
+                              type: boolean
+                              nullable: true
+                  catalog:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        length:
+                          type: integer
+                        goal:
+                          type: integer
+                        needs_health:
+                          type: boolean
+                  completed:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        completed_on:
+                          type: string
+                          format: date
+    post:
+      summary: Start a challenge (one at a time)
+      tags:
+      - Challenges
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: started
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - challenge
+              properties:
+                challenge:
+                  type: object
+                  properties:
+                    key:
+                      type: string
+                      enum:
+                      - log_meals
+                      - water
+                      - steps
+                      - habit
+  "/api/v1/challenges/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    delete:
+      summary: Stop the running challenge
+      tags:
+      - Challenges
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: stopped
+  "/api/v1/steps":
+    get:
+      summary: The last 7 days of synced steps against the daily step goal
+      tags:
+      - Health sync
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - connected
+                - days
+                properties:
+                  connected:
+                    type: boolean
+                  target:
+                    type: integer
+                    nullable: true
+                    description: Null in wellbeing mode
+                  today:
+                    type: integer
+                    nullable: true
+                  average:
+                    type: integer
+                    nullable: true
+                    description: Over finished days with steps
+                  days_reached:
+                    type: integer
+                    nullable: true
+                  days:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          format: date
+                        steps:
+                          type: integer
+                          nullable: true
   "/api/v1/health":
     get:
       summary: Health platform connection status
