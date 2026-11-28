@@ -32,6 +32,9 @@ de:
       water: "Wasser eingetragen: %{ml} ml"
       recipe: "Rezept gespeichert: %{name}"
       reminder: "Erinnerung gesetzt: %{title} um %{time}"
+      remembered: "Gemerkt: %{name} (%{kcal} kcal)"
+      forgotten: "Vergessen: %{name}"
+      portions_left: " · noch %{n}"
     meal_types:
       breakfast: "Frühstück"
       lunch: "Mittagessen"

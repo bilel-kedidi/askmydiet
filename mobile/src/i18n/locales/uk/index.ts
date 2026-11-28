@@ -9,5 +9,6 @@ import lib from "./lib.json";
 import nutrition from "./nutrition.json";
 import onboarding from "./onboarding.json";
 import screens from "./screens.json";
+import weekly from "./weekly.json";
 
-export default { common, lib, auth, apiErrors, fields, onboarding, nutrition, screens, forms, ...fasting, ...extras };
+export default { common, lib, auth, apiErrors, fields, onboarding, nutrition, screens, forms, ...fasting, ...extras, ...weekly };

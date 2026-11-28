@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+<g transform="translate(512 512) scale(0.7921) translate(-512 -512)">
+<circle cx="512" cy="512" r="372" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="64"/>
+<path d="M512 140 A372 372 0 1 1 140 512" fill="none" stroke="url(#ring)" stroke-width="64" stroke-linecap="round"/>
+<g transform="translate(512 512) scale(0.64) translate(-512 -487)">
+ <path d="M512 345 C440 292 328 312 286 414 C244 516 286 708 378 776 C430 814 474 798 512 782 C550 798 594 814 646 776 C738 708 780 516 738 414 C696 312 584 292 512 345 Z" fill="#FFFFFF"/>
+ <path d="M520 338 C500 252 540 186 626 160 C650 246 612 318 520 338 Z" fill="#BEF264"/>
+</g></g>
+</svg>

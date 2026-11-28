@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -171,7 +171,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_100001) do
     t.datetime "updated_at", null: false
     t.string "calorie_source", default: "manual", null: false
     t.jsonb "estimate_details", default: {}, null: false
+    t.uuid "saved_food_id"
+    t.decimal "portions", precision: 5, scale: 2
     t.index ["plan_item_id"], name: "index_meal_logs_on_plan_item_id"
+    t.index ["saved_food_id"], name: "index_meal_logs_on_saved_food_id"
     t.index ["user_id", "eaten_on"], name: "index_meal_logs_on_user_id_and_eaten_on"
     t.index ["user_id"], name: "index_meal_logs_on_user_id"
   end
@@ -325,6 +328,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_100001) do
     t.decimal "fat_g", precision: 6, scale: 1
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "portions_total", precision: 7, scale: 2
+    t.date "expires_on"
     t.index ["user_id", "name"], name: "index_saved_foods_on_user_id_and_name"
     t.index ["user_id"], name: "index_saved_foods_on_user_id"
   end
@@ -449,6 +454,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_100001) do
   add_foreign_key "devices", "users"
   add_foreign_key "fasts", "users"
   add_foreign_key "meal_logs", "plan_items", on_delete: :nullify
+  add_foreign_key "meal_logs", "saved_foods", on_delete: :nullify
   add_foreign_key "meal_logs", "users"
   add_foreign_key "messages", "conversations"
   add_foreign_key "plan_change_proposals", "messages", on_delete: :nullify

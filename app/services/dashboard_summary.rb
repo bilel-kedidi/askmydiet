@@ -20,6 +20,7 @@ class DashboardSummary
       streak_days: streak,
       best_streak_days: best_streak,
       streak_milestone: streak_milestone,
+      weekly_budget: @date == @user.today ? WeeklyBudget.new(@user, date: @date).call : nil,
       wellbeing_mode: @user.coach_safety_mode?,
       weight: {
         latest_kg: latest&.weight_kg&.to_f,

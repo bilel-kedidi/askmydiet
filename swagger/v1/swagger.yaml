@@ -4,7 +4,7 @@ info:
   title: AskMyDiet API
   version: v1
   description: 'Diet & fitness tracking API. Auth: `Authorization: Bearer <token>`
-    from signup/login. Errors always look like `{ error: { code, message, details
+    from `POST /auth/google`. Errors always look like `{ error: { code, message, details
     } }`.'
 servers:
 - url: http://localhost:3000
@@ -428,72 +428,24 @@ paths:
                     type: string
         '400':
           description: unknown platform
-  "/api/v1/auth/signup":
+  "/api/v1/auth/google":
     post:
-      summary: Sign up
+      summary: Sign in or sign up with a Google ID token
       tags:
       - Auth
-      parameters: []
-      responses:
-        '201':
-          description: created
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/auth_response"
-        '422':
-          description: validation failed
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/error"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - user
-              properties:
-                user:
-                  type: object
-                  required:
-                  - email
-                  - password
-                  properties:
-                    email:
-                      type: string
-                    password:
-                      type: string
-                      minLength: 8
-                    name:
-                      type: string
-                    time_zone:
-                      type: string
-                      example: Europe/Paris
-                    unit_system:
-                      type: string
-                    locale:
-                      type: string
-                      example: fr-FR
-                      description: Device language; unsupported ones become en
-                device_name:
-                  type: string
-  "/api/v1/auth/login":
-    post:
-      summary: Log in
-      tags:
-      - Auth
+      description: The only way to authenticate the mobile app. Creates the account
+        on first use (start of the free trial when `device_id` has not had one) and
+        links an existing account with the same email.
       parameters: []
       responses:
         '200':
-          description: ok
+          description: signed in
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/auth_response"
         '401':
-          description: invalid credentials
+          description: invalid token
           content:
             application/json:
               schema:
@@ -504,15 +456,25 @@ paths:
             schema:
               type: object
               required:
-              - email
-              - password
+              - id_token
               properties:
-                email:
+                id_token:
                   type: string
-                password:
+                device_id:
                   type: string
                 device_name:
                   type: string
+                name:
+                  type: string
+                time_zone:
+                  type: string
+                  example: Europe/Paris
+                unit_system:
+                  type: string
+                locale:
+                  type: string
+                  example: fr-FR
+                  description: Device language; unsupported ones become en
   "/api/v1/auth/logout":
     delete:
       summary: Log out (revokes this token)
@@ -523,52 +485,6 @@ paths:
       responses:
         '204':
           description: no content
-  "/api/v1/auth/password_reset":
-    post:
-      summary: Request a password reset email (always 204)
-      tags:
-      - Auth
-      parameters: []
-      responses:
-        '204':
-          description: no content
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - email
-              properties:
-                email:
-                  type: string
-    patch:
-      summary: Set a new password with the emailed token (revokes all sessions)
-      tags:
-      - Auth
-      parameters: []
-      responses:
-        '204':
-          description: no content
-        '422':
-          description: invalid or expired token
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/error"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - token
-              - password
-              properties:
-                token:
-                  type: string
-                password:
-                  type: string
   "/api/v1/account":
     get:
       summary: Current user
@@ -635,40 +551,6 @@ paths:
               properties:
                 profile:
                   "$ref": "#/components/schemas/profile"
-  "/api/v1/auth/email_confirmation":
-    post:
-      summary: Resend the confirmation email (no-op once confirmed)
-      tags:
-      - Auth
-      security:
-      - bearer: []
-      responses:
-        '204':
-          description: no content
-    patch:
-      summary: Confirm an email address with the emailed token
-      tags:
-      - Auth
-      parameters: []
-      responses:
-        '204':
-          description: confirmed
-        '422':
-          description: invalid or expired token
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/error"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - token
-              properties:
-                token:
-                  type: string
   "/api/v1/profile/goal_preview":
     post:
       summary: Preview a target weight, daily calories and target date per pace (saves
@@ -1482,9 +1364,6 @@ paths:
                     properties:
                       ai_checkins:
                         type: boolean
-                      recipe_catalog:
-                        type: boolean
-                        description: Feature flag. Recipe catalog endpoints answer 404 when false.
                   upgrade_available:
                     type: boolean
                   ads_enabled:
@@ -1833,6 +1712,76 @@ paths:
                     nullable: true
                     description: Highest streak badge reached (7, 14, 30, 60, 100,
                       200, 365), or null
+                  weekly_budget:
+                    type: object
+                    nullable: true
+                    description: 'Today only: the week as 7 x the daily target, with
+                      a temporary gentle recovery plan when over. Null for other days,
+                      gain goals, wellbeing mode, no target or an empty week'
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                        - on_track
+                        - week_over
+                        - today_over
+                      from:
+                        type: string
+                        format: date
+                      to:
+                        type: string
+                        format: date
+                      daily_target:
+                        type: integer
+                      weekly_budget:
+                        type: integer
+                      eaten_kcal:
+                        type: integer
+                      remaining_kcal:
+                        type: integer
+                      today_over_kcal:
+                        type: integer
+                      week_over_kcal:
+                        type: integer
+                      adjusted_target:
+                        type: integer
+                        nullable: true
+                      daily_cut:
+                        type: integer
+                      plan_days:
+                        type: integer
+                      recovered_kcal:
+                        type: integer
+                      leftover_kcal:
+                        type: integer
+                        description: Does not fit in a gentle plan and is let go
+                      days:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              format: date
+                            target:
+                              type: integer
+                            eaten:
+                              type: integer
+                              nullable: true
+                      balance_kcal:
+                        type: integer
+                        nullable: true
+                        description: Estimated week burn minus planned intake; positive
+                          is still a loss week
+                      light_snacks:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            key:
+                              type: string
+                            kcal:
+                              type: integer
                   weight:
                     type: object
                     properties:

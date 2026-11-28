@@ -32,6 +32,9 @@ en:
       water: "Logged water: %{ml} ml"
       recipe: "Saved recipe: %{name}"
       reminder: "Reminder set: %{title} at %{time}"
+      remembered: "Remembered: %{name} (%{kcal} kcal)"
+      forgotten: "Forgot: %{name}"
+      portions_left: " · %{n} left"
     meal_types:
       breakfast: "breakfast"
       lunch: "lunch"

@@ -1,0 +1,27 @@
+{
+  "weekly": {
+    "title": "Haftalık bütçe",
+    "left": "Bu hafta {{total}} kcal'den {{n}} kcal kaldı",
+    "usedUp": "Bu haftanın {{total}} kcal bütçesi doldu",
+    "bigDay": "Çok mu yedin? Şimdi vazgeçme",
+    "weekOver": "Bu hafta biraz fazla, sorun değil",
+    "covered": "Bugün hedefi aştın ama hafif günlerin bunu karşılıyor. Değiştirecek bir şey yok.",
+    "stillUnder": "İyi haber: haftan hâlâ harcadığından yaklaşık {{n}} kcal az. Devam et.",
+    "above": "Bu hafta harcadığından yaklaşık {{n}} kcal fazla. Tek bir hafta ilerlemeni silmez.",
+    "plan_one": "Yumuşak plan: {{count}} gün boyunca günde yaklaşık {{kcal}} kcal.",
+    "plan_other": "Yumuşak plan: {{count}} gün boyunca günde yaklaşık {{kcal}} kcal.",
+    "leftover": "{{n}} kcal yumuşak plana sığmıyor. Boş ver, telafi etmek için aç kalma.",
+    "newWeek": "Telafi edilecek bir şey yok: pazartesi yeni bir hafta başlıyor.",
+    "noSkip": "Öğün atlama. Bir sonraki öğünde planına dön yeter.",
+    "hungry": "Hâlâ aç mısın? Önce su iç, sonra hafif bir şey seç:",
+    "talk": "Koçla konuş",
+    "snack": "{{name}} · {{kcal}} kcal",
+    "snacks": {
+      "herbal_tea": "Bitki çayı",
+      "cucumber_tomato": "Salatalık ve domates",
+      "orange": "1 portakal",
+      "apple": "1 elma",
+      "yogurt": "Sade yağsız yoğurt"
+    }
+  }
+}

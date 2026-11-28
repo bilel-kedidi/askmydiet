@@ -48,8 +48,10 @@ module Coach
       lines << workout_line(summary[:workouts_done])
       lines << plan_line(today)
       lines << week_line(today)
+      lines << budget_line(today)
       lines << intake_line(today)
       lines << recent_meals_line(today)
+      lines << remembered_foods_line(today)
       lines << recipes_line
       lines << reminders_line
       lines << weight_line
@@ -114,6 +116,25 @@ module Coach
       "This week (kcal/day): #{days}. Days logged #{week[:days_logged]}, workouts done #{week[:workouts_done]}, skipped #{week[:workouts_skipped]}."
     end
 
+    # The week as one budget, so the coach can answer an overshoot with real numbers and a gentle plan.
+    def budget_line(today)
+      b = WeeklyBudget.new(@user, date: today).call
+      return unless b
+
+      line = "Weekly budget: #{b[:weekly_budget]} kcal (#{b[:daily_target]} x 7), #{b[:remaining_kcal]} left for the week. Status: #{b[:status]}."
+      line += " Today is #{b[:today_over_kcal]} kcal over the daily target." if b[:today_over_kcal].positive?
+      line += " Week is #{b[:week_over_kcal]} kcal over pace." if b[:week_over_kcal].positive?
+      if b[:adjusted_target]
+        line += " Gentle recovery plan (already shown in the app, temporary): #{b[:adjusted_target]} kcal a day for #{b[:plan_days]} day(s) (-#{b[:daily_cut]})."
+        line += " #{b[:leftover_kcal]} kcal do not fit and are simply let go." if b[:leftover_kcal].positive?
+      end
+      if b[:balance_kcal]
+        line += b[:balance_kcal].positive? ? " Estimated: the week still ends about #{b[:balance_kcal]} kcal UNDER what they burn, so it is still a loss week." : " Estimated: the week ends about #{-b[:balance_kcal]} kcal over what they burn."
+      end
+      line += " Light snack ideas if still hungry: #{b[:light_snacks].map { |s| "#{s[:key].tr('_', ' ')} ~#{s[:kcal]} kcal" }.join(', ')}." if b[:light_snacks].any?
+      line
+    end
+
     # Last week's eating, so advice can build on it ("protein has been low, make the next plate a protein one").
     def intake_line(today)
       i = NutritionInsights.new(@user, date: today).call
@@ -136,6 +157,25 @@ module Coach
       end
       "Meals ALREADY LOGGED in the app, by date (never log these again; they are history, not new meals): #{by_day.join(' | ')}."
     end
+
+    MAX_REMEMBERED = 40
+
+    # The user's own foods ("My foods") with their values, so "I had a Yopro" needs no numbers and batches count down.
+    def remembered_foods_line(today)
+      foods = @user.saved_foods.with_portions_eaten.order(updated_at: :desc).limit(MAX_REMEMBERED * 2).select { |f| f.active?(today) }.first(MAX_REMEMBERED)
+      return "Remembered foods: none yet." if foods.empty?
+
+      entries = foods.map do |f|
+        macros = { "P" => f.protein_g, "C" => f.carbs_g, "F" => f.fat_g }.filter_map { |k, v| "#{k} #{fmt(v)} g" if v }
+        extra = []
+        extra << "#{fmt(f.portions_left)} portion(s) left" if f.portions_total
+        extra << "until #{f.expires_on}" if f.expires_on
+        "#{f.name}#{" (#{f.serving})" if f.serving.present?}: #{f.calories} kcal#{", #{macros.join(', ')}" if macros.any?}#{" [#{extra.join(', ')}]" if extra.any?} (id #{f.id})"
+      end
+      "Remembered foods (the user's own values per serving; use them, never ask again): #{entries.join('; ')}."
+    end
+
+    def fmt(value) = value.to_f == value.to_i ? value.to_i.to_s : value.to_f.round(1).to_s
 
     def recipes_line
       titles = @user.recipes.order(created_at: :desc).limit(8).pluck(:title)

@@ -108,12 +108,13 @@ export const useCreateMeal = () =>
       await offlineQueue.add(meal_log);
       return null;
     }
-  }, keys.meals);
+  }, keys.meals, keys.savedFoods);
 
+// A meal from My foods counts against its batch, so editing or deleting it changes the portions left.
 export const useUpdateMeal = () =>
-  useInvalidating(({ id, ...meal_log }: Partial<MealLog> & { id: string }) => api.patch<MealLog>(`/meal_logs/${id}`, { meal_log }), keys.meals);
+  useInvalidating(({ id, ...meal_log }: Partial<MealLog> & { id: string }) => api.patch<MealLog>(`/meal_logs/${id}`, { meal_log }), keys.meals, keys.savedFoods);
 
-export const useDeleteMeal = () => useInvalidating((id: string) => api.delete(`/meal_logs/${id}`), keys.meals);
+export const useDeleteMeal = () => useInvalidating((id: string) => api.delete(`/meal_logs/${id}`), keys.meals, keys.savedFoods);
 
 export const useWorkouts = (days = 14) =>
   useQuery({ queryKey: [...keys.workouts, days], queryFn: () => api.get<Collection<WorkoutLog>>("/workout_logs", recent(days)) });
@@ -243,7 +244,7 @@ export const useDeleteRecipe = () => useInvalidating((id: string) => api.delete(
 export const useSavedFoods = () => useQuery({ queryKey: keys.savedFoods, queryFn: () => api.get<Collection<SavedFood>>("/saved_foods") });
 
 export const useCreateSavedFood = () =>
-  useInvalidating((saved_food: Omit<SavedFood, "id">) => api.post<SavedFood>("/saved_foods", { saved_food }), keys.savedFoods);
+  useInvalidating((saved_food: Omit<SavedFood, "id" | "portions_left" | "expires_on"> & Partial<Pick<SavedFood, "portions_left" | "expires_on">>) => api.post<SavedFood>("/saved_foods", { saved_food }), keys.savedFoods);
 
 export const useDeleteSavedFood = () => useInvalidating((id: string) => api.delete(`/saved_foods/${id}`), keys.savedFoods);
 

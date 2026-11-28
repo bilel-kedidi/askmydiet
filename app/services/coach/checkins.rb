@@ -5,6 +5,8 @@ module Coach
     WEEKLY_HOUR = 18 # Sundays
     DAILY_HOUR = 21
     MISSED_DAY_COOLDOWN = 3.days
+    OVERSHOOT_KCAL = 300 # yesterday this far over the target gets a "don't give up" note in the morning
+    OVERSHOOT_COOLDOWN = 3.days
 
     def initialize(llm: LlmClient.new, notifier: PushNotifier.new, now: Time.current)
       @llm = llm
@@ -28,6 +30,7 @@ module Coach
       return "weekly" if local.wday.zero? && local.hour == WEEKLY_HOUR
       return "daily" if local.hour == DAILY_HOUR && logged_today?(user, local.to_date)
       return "missed_day" if local.hour == MISSED_DAY_HOUR && missed_yesterday?(user, local.to_date)
+      return "after_overshoot" if local.hour == MISSED_DAY_HOUR && overshot_yesterday?(user, local.to_date)
 
       nil
     end
@@ -44,6 +47,15 @@ module Coach
       return false if user.coach_checkins.where(kind: "missed_day", local_date: (today - MISSED_DAY_COOLDOWN.in_days.to_i)..).exists?
 
       true
+    end
+
+    # The morning after a big day is when "oh well, too late" sets in. Not sent to gain goals, and not every day.
+    def overshot_yesterday?(user, today)
+      profile = user.profile
+      return false unless profile&.daily_calorie_target && profile.goal_type != "gain"
+      return false if user.meal_logs.where(eaten_on: today - 1).sum(:calories) < profile.daily_calorie_target + OVERSHOOT_KCAL
+
+      !user.coach_checkins.where(kind: "after_overshoot", local_date: (today - OVERSHOOT_COOLDOWN.in_days.to_i)..).exists?
     end
 
     def deliver(user, kind)
@@ -67,6 +79,7 @@ module Coach
       ask = case kind
       when "weekly" then "It is the end of the week. Recap how the week went and suggest one focus for next week."
       when "daily" then "It is the end of the day. Recap today in one or two sentences (calories vs target, workouts, water; use the context numbers only) and finish with a warm word of encouragement or one small idea for tomorrow."
+      when "after_overshoot" then "Yesterday the user ate well over their target. Fight the 'oh well, too late' effect: no guilt, say today is a fresh start, and use only the Weekly budget numbers from the context (loss week still, or the gentle plan for today). End with one small easy step."
       else "The user logged nothing yesterday. Check in gently."
       end
       response = @llm.complete(system: [ { type: "text", text: Prompts::SYSTEM }, { type: "text", text: "CONTEXT\n#{context}\n\nTASK\n#{Prompts::CHECKIN}\n#{ask}" } ],

@@ -41,7 +41,7 @@ module Api
       def set_record = @record = current_user.meal_logs.find(params[:id])
 
       def record_params
-        params.expect(meal_log: [ :plan_item_id, :eaten_on, :meal_type, :name, :calories, :protein_g, :carbs_g, :fat_g, :calorie_source,
+        params.expect(meal_log: [ :plan_item_id, :saved_food_id, :portions, :eaten_on, :meal_type, :name, :calories, :protein_g, :carbs_g, :fat_g, :calorie_source,
                                   { estimate_details: {} } ])
       end
 

@@ -1,0 +1,27 @@
+{
+  "weekly": {
+    "title": "Budget de la semaine",
+    "left": "Il reste {{n}} kcal sur {{total}} cette semaine",
+    "usedUp": "Le budget de {{total}} kcal de la semaine est utilisé",
+    "bigDay": "Grosse journée ? Pas de « tant pis »",
+    "weekOver": "Un peu au-dessus cette semaine, et ce n'est pas grave",
+    "covered": "La journée dépasse, mais tes jours plus légers compensent. Rien à changer.",
+    "stillUnder": "Bonne nouvelle : ta semaine reste environ {{n}} kcal sous ta dépense. Continue.",
+    "above": "Cette semaine dépasse ta dépense d'environ {{n}} kcal. Une semaine n'efface pas tes progrès.",
+    "plan_one": "Plan en douceur : environ {{kcal}} kcal par jour pendant {{count}} jour.",
+    "plan_other": "Plan en douceur : environ {{kcal}} kcal par jour pendant {{count}} jours.",
+    "leftover": "{{n}} kcal ne rentrent pas dans un plan en douceur. Laisse-les, pas besoin de te priver.",
+    "newWeek": "Rien à rattraper : une nouvelle semaine commence lundi.",
+    "noSkip": "Ne saute pas de repas. Reviens simplement à ton plan au prochain.",
+    "hungry": "Encore faim ? Bois d'abord de l'eau, puis choisis quelque chose de léger :",
+    "talk": "Parler au coach",
+    "snack": "{{name}} · {{kcal}} kcal",
+    "snacks": {
+      "herbal_tea": "Tisane",
+      "cucumber_tomato": "Concombre et tomates",
+      "orange": "1 orange",
+      "apple": "1 pomme",
+      "yogurt": "Yaourt nature 0 %"
+    }
+  }
+}

@@ -32,6 +32,9 @@ it:
       water: "Acqua registrata: %{ml} ml"
       recipe: "Ricetta salvata: %{name}"
       reminder: "Promemoria impostato: %{title} alle %{time}"
+      remembered: "Memorizzato: %{name} (%{kcal} kcal)"
+      forgotten: "Dimenticato: %{name}"
+      portions_left: " · ne restano %{n}"
     meal_types:
       breakfast: "colazione"
       lunch: "pranzo"

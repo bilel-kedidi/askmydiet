@@ -53,11 +53,21 @@ module Coach
       "tr" => "Gün tamam! Bugün kayıt girdiğin için teşekkürler. Her kayıt değerli: iyi dinlen, yarın devam ediyoruz."
     }.freeze
 
+    CHECKIN_AFTER_OVERSHOOT = {
+      "en" => "Yesterday was a big day, and that's okay: one day doesn't undo your progress. Today is a fresh start, so begin with a glass of water and your usual breakfast.",
+      "fr" => "Hier a été une grosse journée, et ce n'est pas grave : un jour n'efface pas tes progrès. Pas de « tant pis » : on repart aujourd'hui avec un verre d'eau et ton petit-déjeuner habituel.",
+      "uk" => "Учора був ситний день, і це нормально: один день не перекреслює твій прогрес. Сьогодні новий старт: почни зі склянки води та звичного сніданку.",
+      "de" => "Gestern war ein üppiger Tag, und das ist okay: Ein Tag macht deine Fortschritte nicht zunichte. Heute ist ein neuer Start, beginn mit einem Glas Wasser und deinem üblichen Frühstück.",
+      "es" => "Ayer fue un día de comer mucho, y no pasa nada: un día no borra tu progreso. Hoy empiezas de nuevo con un vaso de agua y tu desayuno de siempre.",
+      "it" => "Ieri è stata una giornata abbondante, e va bene così: un giorno non cancella i tuoi progressi. Oggi si riparte con un bicchiere d'acqua e la tua solita colazione.",
+      "tr" => "Dün çok yediğin bir gündü ve sorun değil: tek bir gün ilerlemeni silmez. Bugün yeni bir başlangıç; bir bardak su ve her zamanki kahvaltınla başla."
+    }.freeze
+
     LANGUAGE_NAMES = { "en" => "English", "fr" => "French", "uk" => "Ukrainian", "de" => "German", "es" => "Spanish", "it" => "Italian", "tr" => "Turkish" }.freeze
 
     def self.crisis_reply(locale) = pick(CRISIS_REPLY, locale)
     def self.fallback_reply(locale) = pick(FALLBACK_REPLY, locale)
-    def self.checkin_fallback(kind, locale) = pick({ "weekly" => CHECKIN_WEEKLY, "daily" => CHECKIN_DAILY }.fetch(kind, CHECKIN_MISSED_DAY), locale)
+    def self.checkin_fallback(kind, locale) = pick({ "weekly" => CHECKIN_WEEKLY, "daily" => CHECKIN_DAILY, "after_overshoot" => CHECKIN_AFTER_OVERSHOOT }.fetch(kind, CHECKIN_MISSED_DAY), locale)
     def self.language_name(locale) = LANGUAGE_NAMES.fetch(locale.to_s, "English")
 
     def self.pick(table, locale) = table.fetch(locale.to_s) { table.fetch("en") }

@@ -32,6 +32,9 @@ tr:
       water: "Su kaydedildi: %{ml} ml"
       recipe: "Tarif kaydedildi: %{name}"
       reminder: "Hatırlatıcı kuruldu: %{title}, saat %{time}"
+      remembered: "Hatırlandı: %{name} (%{kcal} kcal)"
+      forgotten: "Unutuldu: %{name}"
+      portions_left: " · %{n} kaldı"
     meal_types:
       breakfast: "kahvaltı"
       lunch: "öğle yemeği"

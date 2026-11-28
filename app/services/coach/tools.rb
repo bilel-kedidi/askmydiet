@@ -7,11 +7,15 @@ module Coach
     DEFINITIONS = [
       {
         name: "log_meal",
-        description: "Log a meal or snack the user says they ate. Only use for food the user actually reported. Always estimate protein, carbs and fat in grams too: the dashboard shows them.",
+        description: "Log a meal or snack the user says they ate. Only use for food the user actually reported. Always estimate protein, carbs and fat in grams too: the dashboard shows them. " \
+                     "For a food in \"Remembered foods\" pass its saved_food_id and the portions eaten: the app then uses the remembered values (calories and macros are taken from it) and counts the portions down.",
         input_schema: {
           type: "object",
           properties: {
             name: { type: "string", description: "What was eaten" },
+            saved_food_id: { type: "string", description: "id of a remembered food from the context, when the meal is (only) that food" },
+            portions: { type: "number", description: "With saved_food_id: servings eaten, e.g. 2 brownies = 2, 150 g of a 300 g pot = 0.5. Defaults to 1." },
+            repeat: { type: "boolean", description: "true when the user says they ate the same thing AGAIN today (another portion), so it is not taken for a duplicate" },
             calories: { type: "integer", description: "kcal; estimate if unknown" },
             protein_g: { type: "number", description: "grams of protein (estimate if unknown)" },
             carbs_g: { type: "number", description: "grams of carbohydrates (estimate if unknown)" },
@@ -21,6 +25,34 @@ module Coach
           },
           required: %w[name calories protein_g carbs_g fat_g meal_type]
         }
+      },
+      {
+        name: "remember_food",
+        description: "Remember a food so the user never has to give its values again: a local or packaged product with its label values " \
+                     "(\"Yopro, 300 g pot: 24 g protein\"), a home-made batch (\"I baked brownies, 8 pieces\"), or a dish they eat often with known values. " \
+                     "Values are for ONE serving (say what a serving is). Remembering a name that already exists updates it (a new batch, corrected values). " \
+                     "The user sees and edits these in My foods. It logs nothing: if they ate some now, call log_meal next with the saved_food_id it returns.",
+        input_schema: {
+          type: "object",
+          properties: {
+            name: { type: "string", description: "The name the user uses for it, in their words (e.g. 'Yopro', 'Home brownies')" },
+            serving: { type: "string", description: "What one serving is, e.g. '1 piece', '300 g pot', '1 bowl'" },
+            calories: { type: "integer", description: "kcal per serving (from the label or the user; estimate only what they did not give)" },
+            protein_g: { type: "number", description: "grams of protein per serving" },
+            carbs_g: { type: "number", description: "grams of carbohydrates per serving" },
+            fat_g: { type: "number", description: "grams of fat per serving" },
+            portions: { type: "number", description: "For a batch only: how many servings it has now, INCLUDING any the user is eating in this message " \
+                                                     "(you log those next with log_meal, which counts them down). Leave out for a product they buy again and again. 0 when the rest is gone." },
+            until: { type: "string", description: "YYYY-MM-DD, last day to remember it (when the batch will be gone or go off). Only when the user gives a time." },
+            saved_food_id: { type: "string", description: "To update a remembered food under a new name; otherwise leave out" }
+          },
+          required: %w[name calories]
+        }
+      },
+      {
+        name: "forget_food",
+        description: "Remove a remembered food when the user asks you to forget it or says they will not eat it again.",
+        input_schema: { type: "object", properties: { saved_food_id: { type: "string" } }, required: %w[saved_food_id] }
       },
       {
         name: "log_workout",
@@ -145,6 +177,8 @@ module Coach
       return error("Tool input must be a JSON object") unless input.is_a?(Hash)
       case name
       when "log_meal" then log_meal(input)
+      when "remember_food" then remember_food(input)
+      when "forget_food" then forget_food(input)
       when "log_workout" then log_workout(input)
       when "log_weight" then log_weight(input)
       when "log_water" then log_water(input)
@@ -167,13 +201,73 @@ module Coach
 
     def log_meal(input)
       day = date(input)
-      dup = @user.meal_logs.find_by(eaten_on: day, calories: input["calories"], name: input["name"].to_s.strip)
-      return ok({ logged: "already_logged", id: dup.id, date: dup.eaten_on, note: "This meal is already logged; nothing was added." }, nil) if dup
+      food = nil
+      if input["saved_food_id"].present?
+        food = @user.saved_foods.find_by(id: input["saved_food_id"])
+        return error("Unknown saved_food_id; use an id from \"Remembered foods\" in the context, or log without it") unless food
 
-      meal = @user.meal_logs.create!(name: input["name"], calories: input["calories"], meal_type: input["meal_type"], eaten_on: date(input),
-                                    protein_g: input["protein_g"], carbs_g: input["carbs_g"], fat_g: input["fat_g"])
-      ok({ logged: "meal", id: meal.id, date: meal.eaten_on }, I18n.t("server.tools.meal", type: I18n.t("server.meal_types.#{meal.meal_type}", default: meal.meal_type), name: meal.name, kcal: meal.calories))
+        input = input.merge(remembered_values(food, input["portions"]))
+        input["name"] = food.name if input["name"].blank?
+      end
+      unless input["repeat"] == true
+        dup = @user.meal_logs.find_by(eaten_on: day, calories: input["calories"], name: input["name"].to_s.strip)
+        return ok({ logged: "already_logged", id: dup.id, date: dup.eaten_on, note: "This meal is already logged; nothing was added. If the user ate it again, call log_meal with repeat: true." }, nil) if dup
+      end
+
+      was_finished = food&.finished?
+      meal = @user.meal_logs.create!(name: input["name"], calories: input["calories"], meal_type: input["meal_type"], eaten_on: day,
+                                    protein_g: input["protein_g"], carbs_g: input["carbs_g"], fat_g: input["fat_g"],
+                                    saved_food: food, portions: food && input["portions"])
+      payload = { logged: "meal", id: meal.id, date: meal.eaten_on, calories: meal.calories, protein_g: meal.protein_g&.to_f }
+      summary = I18n.t("server.tools.meal", type: I18n.t("server.meal_types.#{meal.meal_type}", default: meal.meal_type), name: meal.name, kcal: meal.calories)
+      if food&.portions_total
+        left = food.reload.portions_left
+        payload[:portions_left] = number(left)
+        payload[:note] = "The records said this batch was already finished; ask if there is more left and update it with remember_food." if was_finished
+        summary += I18n.t("server.tools.portions_left", n: number(left))
+      end
+      over = WeeklyBudget.new(@user, date: day).call if day == @user.today
+      if over && over[:status] != "on_track"
+        payload[:week_budget] = over.except(:days, :from, :to)
+      end
+      ok(payload, summary)
     end
+
+    # The remembered food's values times the portions eaten; these win over the model's own estimate.
+    def remembered_values(food, portions)
+      n = portions.present? ? BigDecimal(portions.to_s, exception: false) : 1
+      n = 1 unless n&.positive?
+      values = { "portions" => n, "calories" => (food.calories * n).round }
+      %w[protein_g carbs_g fat_g].each { |k| values[k] = food[k] && (food[k] * n).round(1) }
+      values
+    end
+
+    def remember_food(input)
+      food = input["saved_food_id"].present? ? @user.saved_foods.find_by(id: input["saved_food_id"]) : @user.saved_foods.find_by_name(input["name"])
+      return error("Unknown saved_food_id") if input["saved_food_id"].present? && food.nil?
+
+      food ||= @user.saved_foods.new
+      created = food.new_record?
+      attrs = input.slice("name", "serving", "calories", "protein_g", "carbs_g", "fat_g")
+      attrs["expires_on"] = input["until"].present? ? Date.iso8601(input["until"]) : nil if input.key?("until")
+      attrs["expires_on"] = nil if !input.key?("until") && food.expired?
+      food.assign_attributes(attrs)
+      food.portions_left = input["portions"] if input.key?("portions")
+      food.save!
+
+      payload = { remembered: created ? "new" : "updated", saved_food_id: food.id, portions_left: food.portions_left && number(food.portions_left), until: food.expires_on }.compact
+      ok(payload.merge(note: "If the user ate some now, call log_meal with this saved_food_id. Tell them in a few words that you will remember it."), I18n.t("server.tools.remembered", name: food.name, kcal: food.calories))
+    end
+
+    def forget_food(input)
+      food = @user.saved_foods.find_by(id: input["saved_food_id"])
+      return error("Unknown saved_food_id") unless food
+
+      food.destroy!
+      ok({ forgotten: food.id }, I18n.t("server.tools.forgotten", name: food.name))
+    end
+
+    def number(value) = value.to_f == value.to_i ? value.to_i : value.to_f.round(2)
 
     def log_workout(input)
       w = @user.workout_logs.create!(workout_type: input["workout_type"], duration_min: input["duration_min"],

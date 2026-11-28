@@ -15,6 +15,7 @@ import { CalendarButton, WeekStrip } from "@/ui/WeekStrip";
 import { usePendingMeals } from "@/ui/OfflineSync";
 import { FastingStrip } from "@/ui/FastingCard";
 import { UpsellCard } from "@/ui/UpsellCard";
+import { WeeklyBudgetCard } from "@/ui/WeeklyBudgetCard";
 
 export default function Today() {
   const { t: tr } = useTranslation();
@@ -92,6 +93,8 @@ export default function Today() {
               {isToday ? <FastingStrip /> : null}
             </Card>
           </Pressable>
+
+          {isToday && d.weekly_budget ? <WeeklyBudgetCard budget={d.weekly_budget} today={today} /> : null}
 
           <ButtonRow>
             <Button title={tr("screens.today.logMeal")} onPress={() => (dayParams ? router.push({ pathname: "/add-meal", params: dayParams }) : router.push("/meals"))} />

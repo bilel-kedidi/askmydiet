@@ -1,5 +1,5 @@
 class CoachCheckin < ApplicationRecord
-  KINDS = %w[missed_day weekly daily].freeze
+  KINDS = %w[missed_day weekly daily after_overshoot].freeze
 
   belongs_to :user
   belongs_to :message, optional: true

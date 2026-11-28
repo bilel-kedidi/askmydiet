@@ -11,7 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { keys, useCreateMeal, useCreateSavedFood, useDeleteSavedFood, useMeals, useMealsOn, useSavedFoods, useSubscription } from "@/api/hooks";
 import { ApiError } from "@/api/client";
 import type { MealEstimateResponse, MealType, SavedFood } from "@/api/types";
-import { addDays, toISODate } from "@/lib/dates";
+import { addDays, formatDay, toISODate } from "@/lib/dates";
 import { errorMessage, fieldErrors, numStr, parseNumber } from "@/lib/forms";
 import { favoriteMeals, type Favorite } from "@/lib/meals";
 import { pickMealPhoto } from "@/lib/photo";
@@ -31,6 +31,20 @@ function AiTag() {
 function guessType(): MealType {
   const h = new Date().getHours();
   return h < 11 ? "breakfast" : h < 15 ? "lunch" : h < 18 ? "snack" : "dinner";
+}
+
+/** A batch that is eaten up, or a food past its last day: still listed, but dimmed. */
+function savedFoodDone(f: SavedFood, today: string) {
+  return f.portions_left === 0 || (!!f.expires_on && f.expires_on < today);
+}
+
+/** "1 piece · 5 left · until Fri 4 Dec", from what is known about the food. */
+function savedFoodNote(f: SavedFood, tr: (key: string, o?: Record<string, unknown>) => string) {
+  const parts: string[] = [];
+  if (f.serving) parts.push(f.serving);
+  if (f.portions_left != null) parts.push(f.portions_left === 0 ? tr("forms.addMeal.foodFinished") : tr("forms.addMeal.portionsLeft", { n: f.portions_left }));
+  if (f.expires_on) parts.push(tr("forms.addMeal.foodUntil", { date: formatDay(f.expires_on) }));
+  return parts.join(" · ");
 }
 
 export default function AddMeal() {
@@ -81,6 +95,8 @@ export default function AddMeal() {
   const saveFood = useCreateSavedFood();
   const deleteFood = useDeleteSavedFood();
   const [savedNow, setSavedNow] = useState(false);
+  // Set when the meal comes from My foods, so a batch's portions are counted down.
+  const [savedFoodId, setSavedFoodId] = useState<string | null>(null);
   const eatenOn = params.date ?? toISODate();
   const yesterday = (useMealsOn(addDays(eatenOn, -1)).data?.data ?? []).filter((m) => m.meal_type === mealType);
   const [copying, setCopying] = useState(false);
@@ -153,6 +169,7 @@ export default function AddMeal() {
 
   const useRecent = (f: Favorite) => {
     setMode("manual");
+    setSavedFoodId(null);
     setName(f.name);
     setCalories(String(f.calories));
     setProtein(numStr(f.protein_g));
@@ -163,6 +180,7 @@ export default function AddMeal() {
 
   const useSaved = (f: SavedFood) => {
     setMode("manual");
+    setSavedFoodId(f.id);
     setName(f.name);
     setCalories(String(f.calories));
     setProtein(numStr(f.protein_g));
@@ -201,6 +219,7 @@ export default function AddMeal() {
 
   const reset = (m: Mode) => {
     setSavedNow(false);
+    setSavedFoodId(null);
     setMode(m);
     setFound(null);
     setProduct(null);
@@ -253,7 +272,7 @@ export default function AddMeal() {
   const save = () =>
     create.mutate(
       {
-        plan_item_id: params.plan_item_id || null, ...(params.date ? { eaten_on: params.date } : {}), meal_type: mealType, name: name.trim(), calories: parseNumber(calories),
+        plan_item_id: params.plan_item_id || null, ...(savedFoodId ? { saved_food_id: savedFoodId } : {}), ...(params.date ? { eaten_on: params.date } : {}), meal_type: mealType, name: name.trim(), calories: parseNumber(calories),
         protein_g: parseNumber(protein) ?? null, carbs_g: parseNumber(carbs) ?? null, fat_g: parseNumber(fat) ?? null,
         calorie_source: result ? "estimated" : "manual",
         estimate_details: result ? { confidence: result.estimate.confidence, notes: result.estimate.notes, items: result.estimate.items } : {},
@@ -403,9 +422,12 @@ export default function AddMeal() {
         savedFoods.length ? (
           <Card>
             {savedFoods.map((f) => (
-              <View key={f.id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+              <View key={f.id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, opacity: savedFoodDone(f, eatenOn) ? 0.5 : 1 }}>
                 <Pressable accessibilityRole="button" onPress={() => useSaved(f)} style={{ flex: 1, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, paddingVertical: 6 }}>
-                  <Text style={{ flex: 1 }}>{f.name}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text>{f.name}</Text>
+                    {savedFoodNote(f, tr) ? <Text variant="caption">{savedFoodNote(f, tr)}</Text> : null}
+                  </View>
                   <Text variant="caption">{f.calories} {tr("screens.kcal")}</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" accessibilityLabel={tr("forms.addMeal.deleteFood", { name: f.name })} hitSlop={8} onPress={() => deleteFood.mutate(f.id)}>
@@ -494,7 +516,7 @@ export default function AddMeal() {
           </View>
           {create.error && !Object.keys(fe).length ? <ErrorText>{errorMessage(create.error)}</ErrorText> : null}
           {fe.photo ? <ErrorText>{fe.photo}</ErrorText> : null}
-          {!prefilled && name.trim() && parseNumber(calories) !== undefined ? (
+          {!prefilled && !savedFoodId && name.trim() && parseNumber(calories) !== undefined ? (
             savedNow ? <Text variant="caption">{tr("forms.addMeal.savedToMyFoods")}</Text> : <Button title={tr("forms.addMeal.saveToMyFoods")} variant="secondary" onPress={saveToMyFoods} loading={saveFood.isPending} />
           ) : null}
           <ButtonRow>

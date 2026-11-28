@@ -32,6 +32,9 @@ uk:
       water: "Записано воду: %{ml} мл"
       recipe: "Рецепт збережено: %{name}"
       reminder: "Нагадування встановлено: %{title} о %{time}"
+      remembered: "Запам’ятовано: %{name} (%{kcal} ккал)"
+      forgotten: "Забуто: %{name}"
+      portions_left: " · залишилось %{n}"
     meal_types:
       breakfast: "сніданок"
       lunch: "обід"

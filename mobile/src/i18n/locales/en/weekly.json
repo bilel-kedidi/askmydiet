@@ -1,0 +1,27 @@
+{
+  "weekly": {
+    "title": "Weekly budget",
+    "left": "{{n}} kcal left of {{total}} this week",
+    "usedUp": "This week's budget of {{total}} kcal is used up",
+    "bigDay": "Big day? Don't give up now",
+    "weekOver": "A bit over this week, and that's fine",
+    "covered": "Today is over, but your lighter days cover it. Nothing to change.",
+    "stillUnder": "Good news: your week is still about {{n}} kcal under what you burn. Keep going.",
+    "above": "This week is about {{n}} kcal over what you burn. One week doesn't erase your progress.",
+    "plan_one": "Gentle plan: about {{kcal}} kcal a day for {{count}} day.",
+    "plan_other": "Gentle plan: about {{kcal}} kcal a day for {{count}} days.",
+    "leftover": "{{n}} kcal don't fit in a gentle plan. Let them go, don't starve to make them up.",
+    "newWeek": "Nothing to make up: a new week starts Monday.",
+    "noSkip": "Don't skip meals. Just go back to your plan at the next one.",
+    "hungry": "Still hungry? Drink some water first, then pick something light:",
+    "talk": "Talk to your coach",
+    "snack": "{{name}} · {{kcal}} kcal",
+    "snacks": {
+      "herbal_tea": "Herbal tea",
+      "cucumber_tomato": "Cucumber and tomatoes",
+      "orange": "1 orange",
+      "apple": "1 apple",
+      "yogurt": "Plain 0% yogurt"
+    }
+  }
+}

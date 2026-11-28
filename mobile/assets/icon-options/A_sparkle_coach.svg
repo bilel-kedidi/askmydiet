@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C8DD0"/><stop offset="0.55" stop-color="#14A877"/><stop offset="1" stop-color="#3FA535"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g transform="translate(512 545) scale(1.0) translate(-512 -545)">
+ <path d="M512 345 C440 292 328 312 286 414 C244 516 286 708 378 776 C430 814 474 798 512 782 C550 798 594 814 646 776 C738 708 780 516 738 414 C696 312 584 292 512 345 Z" fill="#FFFFFF"/>
+ <path d="M520 338 C500 252 540 186 626 160 C650 246 612 318 520 338 Z" fill="#FFFFFF"/>
+ <path d="M384 556 H452 L486 468 L538 636 L574 556 H640" fill="none" stroke="#0E7C5B" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M790 115 C806.0 183.0 822.0 199.0 890 215 C822.0 231.0 806.0 247.0 790 315 C774.0 247.0 758.0 231.0 690 215 C758.0 199.0 774.0 183.0 790 115 Z" fill="#FFF3B0"/>
+<path d="M868 299 C875.36 330.28 882.72 337.64 914 345 C882.72 352.36 875.36 359.72 868 391 C860.64 359.72 853.28 352.36 822 345 C853.28 337.64 860.64 330.28 868 299 Z" fill="#FFF3B0"/>
+</svg>

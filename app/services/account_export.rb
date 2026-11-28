@@ -20,7 +20,7 @@ class AccountExport
       workouts: list(WorkoutLogResource, @user.workout_logs.order(:created_at)),
       water: list(WaterLogResource, @user.water_logs.order(:logged_on)),
       reminders: list(ReminderResource, @user.reminders.order(:created_at)),
-      saved_foods: list(SavedFoodResource, @user.saved_foods.order(:name)),
+      saved_foods: list(SavedFoodResource, @user.saved_foods.with_portions_eaten.order(:name)),
       recipes: list(RecipeResource, @user.recipes.order(:created_at)),
       progress_photos: list(ProgressPhotoResource, @user.progress_photos.order(:taken_on)),
       coach_messages: list(MessageResource, coach_messages)

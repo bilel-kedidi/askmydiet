@@ -65,6 +65,10 @@ export type SavedFood = {
   protein_g: number | null;
   carbs_g: number | null;
   fat_g: number | null;
+  /** For a batch (home brownies): portions still to eat; null for a food that never runs out. */
+  portions_left: number | null;
+  /** Last day the coach remembers it (YYYY-MM-DD), or null. */
+  expires_on: string | null;
 };
 
 export type MealLog = {
@@ -82,6 +86,9 @@ export type MealLog = {
   has_photo: boolean;
   photo_path: string | null;
   logged_at: string;
+  /** The My foods entry this meal came from; its portions are counted against the batch. */
+  saved_food_id?: string | null;
+  portions?: number | null;
 };
 
 export type WorkoutLog = {
@@ -106,8 +113,29 @@ export type EnergyDay = { date: string; eaten: number; burned: number | null; ba
 
 export type CoachLink = { linked: boolean; nutritionist: { name: string } | null };
 
+export type WeeklyBudget = {
+  status: "on_track" | "week_over" | "today_over";
+  from: string;
+  to: string;
+  daily_target: number;
+  weekly_budget: number;
+  eaten_kcal: number;
+  remaining_kcal: number;
+  today_over_kcal: number;
+  week_over_kcal: number;
+  adjusted_target: number | null;
+  daily_cut: number;
+  plan_days: number;
+  recovered_kcal: number;
+  leftover_kcal: number;
+  days: { date: string; target: number; eaten: number | null }[];
+  balance_kcal: number | null;
+  light_snacks: { key: "herbal_tea" | "cucumber_tomato" | "orange" | "apple" | "yogurt"; kcal: number }[];
+};
+
 export type Dashboard = {
   date: string;
+  weekly_budget?: WeeklyBudget | null;
   calories: { consumed: number; target: number | null; remaining: number | null };
   macros: { protein_g: number; carbs_g: number; fat_g: number; targets: { protein_g: number; carbs_g: number; fat_g: number } | null; share_pct: { protein: number | null; carbs: number | null; fat: number | null }; meals_total: number; meals_without_macros: number; protein_tip: { avg_g: number; target_g: number; days: number } | null };
   water: { consumed_ml: number; target_ml: number | null };

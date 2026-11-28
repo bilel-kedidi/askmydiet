@@ -532,6 +532,17 @@ RSpec.describe "API v1 docs", type: :request do
           best_streak_days: { type: :integer, description: "Longest run of logged days so far" },
           wellbeing_mode: { type: :boolean, description: "True while the user is in wellbeing mode (no targets, no upsells)" },
           streak_milestone: { type: :integer, nullable: true, description: "Highest streak badge reached (7, 14, 30, 60, 100, 200, 365), or null" },
+          weekly_budget: { type: :object, nullable: true, description: "Today only: the week as 7 x the daily target, with a temporary gentle recovery plan when over. Null for other days, gain goals, wellbeing mode, no target or an empty week",
+                           properties: {
+                             status: { type: :string, enum: %w[on_track week_over today_over] }, from: { type: :string, format: :date }, to: { type: :string, format: :date },
+                             daily_target: { type: :integer }, weekly_budget: { type: :integer }, eaten_kcal: { type: :integer }, remaining_kcal: { type: :integer },
+                             today_over_kcal: { type: :integer }, week_over_kcal: { type: :integer }, adjusted_target: { type: :integer, nullable: true },
+                             daily_cut: { type: :integer }, plan_days: { type: :integer }, recovered_kcal: { type: :integer },
+                             leftover_kcal: { type: :integer, description: "Does not fit in a gentle plan and is let go" },
+                             days: { type: :array, items: { type: :object, properties: { date: { type: :string, format: :date }, target: { type: :integer }, eaten: { type: :integer, nullable: true } } } },
+                             balance_kcal: { type: :integer, nullable: true, description: "Estimated week burn minus planned intake; positive is still a loss week" },
+                             light_snacks: { type: :array, items: { type: :object, properties: { key: { type: :string }, kcal: { type: :integer } } } }
+                           } },
           weight: { type: :object, properties: { latest_kg: { type: :number, nullable: true }, start_kg: { type: :number, nullable: true },
                                                  target_kg: { type: :number, nullable: true }, progress_pct: { type: :number, nullable: true } } }
         }
