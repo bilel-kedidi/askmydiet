@@ -42,7 +42,7 @@ export const keys = {
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
-const derived: QueryKey[] = [keys.dashboard, keys.weekly, keys.days, ["plan"], keys.energy, keys.challenges];
+export const derived: QueryKey[] = [keys.dashboard, keys.weekly, keys.days, ["plan"], keys.energy, keys.challenges];
 
 function useInvalidating<TVars, TData>(fn: (v: TVars) => Promise<TData>, ...affected: QueryKey[]) {
   const qc = useQueryClient();

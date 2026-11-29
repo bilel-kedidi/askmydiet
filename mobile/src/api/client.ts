@@ -79,7 +79,13 @@ export async function request<T>(method: string, path: string, { body, form, que
   if (res.status === 204) return undefined as T;
 
   const text = await res.text();
-  const json = text ? JSON.parse(text) : null;
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    // A proxy's own error page (nginx: 429, 502, 504) is HTML. Keep the status so callers can react to it.
+    if (res.ok) throw new ApiError(res.status, "unknown", t("apiErrors.unknown"));
+  }
 
   if (!res.ok) {
     if (res.status === 401 && auth && token) onUnauthorized?.();

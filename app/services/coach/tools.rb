@@ -1,6 +1,8 @@
 module Coach
   # Tool definitions sent to Claude, and their server-side execution.
   # Every tool acts only on the authenticated user passed to #execute.
+  # The app reloads only what a reply's tools changed: when a tool starts changing something new, update
+  # mobile/src/api/coachRefresh.ts.
   class Tools
     DATE = { type: "string", description: "YYYY-MM-DD in the user's local time zone. Defaults to today." }.freeze
 

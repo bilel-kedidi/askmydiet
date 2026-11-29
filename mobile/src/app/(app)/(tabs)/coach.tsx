@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Alert, Animated, FlatList, Image, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { pollCoachReply, sendCoachMessage } from "@/api/coach";
+import { refreshAfterCoachReply } from "@/api/coachRefresh";
 import { ApiError } from "@/api/client";
 import { keys, useCoachConversation, useDecideProposal, useNewCoachChat, useSubscription } from "@/api/hooks";
 import type { CoachMessage, ToolEvent } from "@/api/types";
@@ -97,8 +98,9 @@ export default function Coach() {
     async (replyId: string) => {
       abort.current?.abort();
       abort.current = new AbortController();
+      let final: CoachMessage | null = null;
       try {
-        const final = await pollCoachReply(replyId, {
+        final = await pollCoachReply(replyId, {
           signal: abort.current.signal,
           onUpdate: (m) => setPending((p) => p && { ...p, assistant: m.content, tools: m.tool_events }),
         });
@@ -106,8 +108,8 @@ export default function Coach() {
       } catch (e) {
         if (!(e instanceof ApiError && e.code === "aborted")) setError(errorMessage(e));
       } finally {
-        // Reload everything: the saved reply, plus data the coach may have logged.
-        await qc.invalidateQueries();
+        // Reload the saved reply, plus whatever the coach may have changed.
+        await refreshAfterCoachReply(qc, final);
         setPending(null);
       }
     },

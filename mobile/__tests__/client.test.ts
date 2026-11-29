@@ -61,3 +61,12 @@ it("maps network failures", async () => {
   globalThis.fetch = jest.fn().mockRejectedValue(new TypeError("Network request failed")) as never;
   await expect(api.get("/account")).rejects.toMatchObject({ code: "network_error" });
 });
+
+it("keeps the status when a proxy answers with an HTML error page", async () => {
+  for (const status of [429, 502]) {
+    globalThis.fetch = jest.fn().mockResolvedValue({ status, ok: false, text: async () => "<html><body>error</body></html>" }) as never;
+    const err = await api.get("/account").catch((e: ApiError) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status, code: "unknown" });
+  }
+});

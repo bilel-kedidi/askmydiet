@@ -106,6 +106,66 @@ describe("pollCoachReply", () => {
     await expect(run(pollCoachReply("r1", { onUpdate: jest.fn(), timeoutMs: 3_000 }))).rejects.toMatchObject({ code: "timeout" });
   });
 
+  // Times (ms from the start) at which the app asked for the reply, for a reply that completes after `ms`.
+  async function pollTimes(ms: number, reply: (elapsed: number) => Partial<CoachMessage>) {
+    const started = Date.now();
+    const times: number[] = [];
+    mockApi.get.mockImplementation(async () => {
+      const elapsed = Date.now() - started;
+      times.push(elapsed);
+      return message(elapsed >= ms ? { status: "complete", content: "done" } : reply(elapsed));
+    });
+    await run(pollCoachReply("r1", { onUpdate: jest.fn() }));
+    return times;
+  }
+  const gaps = (times: number[]) => times.slice(1).map((at, i) => at - times[i]);
+
+  it("slows down to 2 s while nothing changes", async () => {
+    const times = await pollTimes(30_000, () => ({ content: "" }));
+    expect(gaps(times).slice(0, 5)).toEqual([700, 1050, 1575, 2000, 2000]);
+    expect(times.length).toBeLessThanOrEqual(18); // every 300 ms would be about 100
+  });
+
+  it("stays at 700 ms while text keeps arriving", async () => {
+    const times = await pollTimes(7_000, (elapsed) => ({ content: "x".repeat(elapsed + 1) }));
+    expect(new Set(gaps(times))).toEqual(new Set([700]));
+  });
+
+  it("speeds up again when the reply moves on after a pause", async () => {
+    const times = await pollTimes(12_000, (elapsed) => ({ content: elapsed < 6_000 ? "" : "x".repeat(elapsed) }));
+    expect(gaps(times)).toContain(2000);
+    expect(gaps(times).at(-1)).toBe(700);
+  });
+
+  it("waits 10 s and carries on when told there are too many requests, however often", async () => {
+    const limited = new ApiError(429, "rate_limited", "slow down");
+    const started = Date.now();
+    mockApi.get
+      .mockRejectedValueOnce(limited).mockRejectedValueOnce(limited).mockRejectedValueOnce(limited).mockRejectedValueOnce(limited)
+      .mockResolvedValueOnce(message({ status: "complete", content: "ok" }));
+
+    expect(await run(pollCoachReply("r1", { onUpdate: jest.fn() }))).toMatchObject({ content: "ok" });
+    expect(mockApi.get).toHaveBeenCalledTimes(5);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(40_000);
+  });
+
+  it("still gives up at the timeout if it stays rate limited", async () => {
+    mockApi.get.mockRejectedValue(new ApiError(429, "rate_limited", "slow down"));
+    await expect(run(pollCoachReply("r1", { onUpdate: jest.fn(), timeoutMs: 25_000 }))).rejects.toMatchObject({ code: "timeout" });
+    expect(mockApi.get.mock.calls.length).toBeLessThanOrEqual(4);
+  });
+
+  it("stops at once when aborted during a long wait", async () => {
+    const controller = new AbortController();
+    mockApi.get.mockRejectedValue(new ApiError(429, "rate_limited", "slow down"));
+    const outcome = expect(pollCoachReply("r1", { onUpdate: jest.fn(), signal: controller.signal })).rejects.toMatchObject({ code: "aborted" });
+    await jest.advanceTimersByTimeAsync(100);
+    controller.abort();
+    await jest.advanceTimersByTimeAsync(0);
+    await outcome;
+    expect(mockApi.get).toHaveBeenCalledTimes(1);
+  });
+
   it("stops when aborted", async () => {
     const controller = new AbortController();
     mockApi.get.mockResolvedValue(message());
