@@ -1,3 +1,5 @@
+# NOT SYNCED WITH THE SERVER: written for a different layout (see deploy/README.md). Do not copy it over the
+# server's file.
 [Unit]
 Description=Ask My Diet: background jobs (Solid Queue: coach replies, reminders, check-ins, summaries)
 After=network.target postgresql.service askmydiet-web.service

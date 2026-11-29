@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Run on the server as the askmydiet user, from /var/www/askmydiet/app:   ./deploy/deploy.sh
-# Pulls the code, installs gems, migrates all four databases, publishes the website and restarts the services.
+# Run on the server as the ubuntu user, from /var/www/askmydiet:   ./deploy/deploy.sh
+# Fetches, checks out the branch, installs gems, migrates all four databases and restarts the services. It does not
+# pull: bring the branch up to date first. nginx serves the website straight from website/.
 set -euo pipefail
 cd /var/www/askmydiet
 
@@ -29,15 +30,13 @@ bundle install --quiet
 # Creates missing databases and runs pending migrations for primary, cache, queue and cable.
 bin/rails db:prepare
 
-# The static site is plain files: copy them where nginx reads them.
-rsync -a --delete --exclude build.py --exclude README.md --exclude _headers website/ /var/www/askmydiet/www/
-
 # Restart both services (sudoers rule in deploy/sudoers-askmydiet allows exactly this).
 sudo systemctl restart askmydiet-web askmydiet-jobs
 
 # Wait for the health check.
 for i in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1:3100/up >/dev/null 2>&1; then echo "Deployed $(git rev-parse --short HEAD): healthy."; exit 0; fi
+  # Puma listens on a Unix socket (config/puma_prod.rb). The header says nginx already terminated TLS.
+  if curl -fsS --unix-socket /var/www/askmydiet/tmp/sockets/puma.sock -H "X-Forwarded-Proto: https" http://api.askmydiet.com/up >/dev/null 2>&1; then echo "Deployed $(git rev-parse --short HEAD): healthy."; exit 0; fi
   sleep 1
 done
 echo "Deployed but /up did not answer within 30 s: check 'journalctl -u askmydiet-web -n 50'." >&2

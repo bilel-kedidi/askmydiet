@@ -12,8 +12,8 @@ PGPASSWORD="${COACH_DIET_API_DATABASE_PASSWORD:?missing COACH_DIET_API_DATABASE_
   pg_dump --host="${DATABASE_HOST:-localhost}" --username=coach_diet_api --format=custom \
   --file="$DEST/db-$STAMP.dump" coach_diet_api_production
 
-if [ -z "${AWS_S3_BUCKET:-}" ] && [ -d /var/www/askmydiet/app/storage ]; then
-  tar -C /var/www/askmydiet/app -czf "$DEST/storage-$STAMP.tar.gz" storage
+if [ -z "${AWS_S3_BUCKET:-}" ] && [ -d /var/www/askmydiet/storage ]; then
+  tar -C /var/www/askmydiet -czf "$DEST/storage-$STAMP.tar.gz" storage
 fi
 
 find "$DEST" -type f -mtime +14 -delete

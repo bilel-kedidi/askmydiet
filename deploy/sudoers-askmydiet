@@ -1,3 +1,5 @@
+# NOT SYNCED WITH THE SERVER: written for a different layout (see deploy/README.md). Do not copy it over the
+# server's file.
 # /etc/sudoers.d/askmydiet  (install with: sudo visudo -f /etc/sudoers.d/askmydiet)
 # Lets the deploy user restart only its own two services, without a password.
 askmydiet ALL=(root) NOPASSWD: /usr/bin/systemctl restart askmydiet-web askmydiet-jobs, /usr/bin/systemctl status askmydiet-web askmydiet-jobs

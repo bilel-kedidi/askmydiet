@@ -1,3 +1,5 @@
+# Development configuration; the production server uses config/puma_prod.rb.
+#
 # This configuration file will be evaluated by Puma. The top-level methods that
 # are invoked here are part of Puma's configuration DSL. For more information
 # about methods provided by the DSL, see https://puma.io/puma/Puma/DSL.html.
@@ -25,11 +27,11 @@
 # Any libraries that use a connection pool or another resource pool should
 # be configured to provide at least as many connections as the number of
 # threads. This includes Active Record's `pool` parameter in `database.yml`.
-threads_count = ENV.fetch("RAILS_MAX_THREADS", 3) # production sets 5 in deploy/systemd/askmydiet-web.service
+threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
 # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
-# Behind nginx, bind to loopback only (PUMA_BIND=tcp://127.0.0.1:3100); otherwise listen on PORT, as before.
+# PUMA_BIND overrides the address; otherwise listen on PORT.
 if ENV["PUMA_BIND"]
   bind ENV["PUMA_BIND"]
 else
