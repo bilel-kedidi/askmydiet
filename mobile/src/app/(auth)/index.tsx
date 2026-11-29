@@ -17,6 +17,9 @@ const SLIDES = [
 ] as const;
 
 const GAP = spacing.md;
+// Height taken by everything around the photo (skip, title, dots, buttons, legal links), and the smallest useful photo.
+const CHROME_HEIGHT = 500;
+const MIN_CARD = 160;
 
 function NextButton({ onPress, label }: { onPress: () => void; label: string }) {
   const theme = useTheme();
@@ -44,11 +47,12 @@ export default function Welcome() {
   const soft = isDark ? theme.muted : "#4B5563";
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const list = useRef<FlatList>(null);
   const [index, setIndex] = useState(0);
 
-  const cardWidth = Math.round(width * 0.78);
+  // Sized by width, but capped by height so the buttons stay on screen in landscape.
+  const cardWidth = Math.round(Math.min(width * 0.78, Math.max(MIN_CARD, height - CHROME_HEIGHT - insets.top - insets.bottom)));
   const cardHeight = Math.round(cardWidth * 1.0);
   const step = cardWidth + GAP;
   const last = index === SLIDES.length - 1;
@@ -85,6 +89,8 @@ export default function Welcome() {
           decelerationRate="fast"
           onMomentumScrollEnd={onScrollEnd}
           contentContainerStyle={{ paddingHorizontal: (width - cardWidth) / 2, paddingVertical: spacing.lg + spacing.xs, gap: GAP }}
+          // Rotating or folding resizes the cards: once they are laid out, keep the current slide centred.
+          onContentSizeChange={() => list.current?.scrollToOffset({ offset: index * step, animated: false })}
           getItemLayout={(_, i) => ({ length: step, offset: step * i, index: i })}
           renderItem={({ item }) => (
             // The shadow sits on a wrapper: an image that clips its own corners would clip the shadow too.

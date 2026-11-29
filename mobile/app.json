@@ -72,6 +72,7 @@
       ],
       "expo-dev-client",
       "./plugins/optional-screen-features",
+      "./plugins/large-screens",
       "react-native-health-connect",
       [
         "expo-build-properties",

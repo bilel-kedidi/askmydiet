@@ -3,7 +3,8 @@ const { withAndroidManifest } = require("expo/config-plugins");
 /**
  * `orientation: "portrait"` makes the build declare android.hardware.screen.portrait as a *required* feature, which Play
  * Console uses to hide the app from tablets, desktops and Android XR. Mark it optional so those devices can install it
- * (the activity still opens in portrait).
+ *
+ * (large-screens.js handles which screens are actually locked to portrait).
  */
 module.exports = (config) =>
   withAndroidManifest(config, (c) => {
