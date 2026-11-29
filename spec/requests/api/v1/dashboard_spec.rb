@@ -124,6 +124,13 @@ RSpec.describe "Dashboard and summaries", type: :request do
       expect(json).to include("streak_days" => 0, "best_streak_days" => 5, "streak_milestone" => nil)
     end
 
+    it "counts the workouts planned for the day" do
+      create(:plan_item, user: user, kind: "workout", title: "Run", target_calories: nil, days_of_week: [ user.today.wday ])
+      create(:plan_item, user: user, kind: "workout", title: "Yoga", target_calories: nil, days_of_week: [ (user.today.wday + 1) % 7 ])
+      get "/api/v1/dashboard", headers: headers
+      expect(json["workouts_planned"]).to eq(1)
+    end
+
     it "tells the app when the user is in wellbeing mode" do
       get "/api/v1/dashboard", headers: headers
       expect(json["wellbeing_mode"]).to be(false)

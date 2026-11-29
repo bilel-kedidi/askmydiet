@@ -201,7 +201,7 @@ RSpec.describe "Health sync", type: :request do
       connect
       sync(activity: [ { date: today.iso8601, steps: 6543, active_kcal: 280 } ])
       get "/api/v1/dashboard", headers: headers
-      expect(json["activity"]).to eq("steps" => 6543, "active_kcal" => 280)
+      expect(json["activity"]).to eq("steps" => 6543, "active_kcal" => 280, "step_target" => 8000)
     end
 
     it "only tells the coach about activity after the user opts in" do

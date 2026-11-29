@@ -17,6 +17,7 @@ class DashboardSummary
       water: { consumed_ml: @user.water_logs.where(logged_on: @date).sum(:amount_ml), target_ml: profile&.water_target_ml },
       activity: activity,
       workouts_done: @user.workout_logs.done.where(performed_on: @date).count,
+      workouts_planned: @user.plan_items.active.on_weekday(@date.wday).where(kind: "workout").count,
       streak_days: streak,
       best_streak_days: best_streak,
       streak_milestone: streak_milestone,
@@ -130,7 +131,7 @@ class DashboardSummary
     return unless @user.health_connected?
 
     a = @user.daily_activities.find_by(date: @date)
-    { steps: a&.steps || 0, active_kcal: a&.active_kcal }
+    { steps: a&.steps || 0, active_kcal: a&.active_kcal, step_target: @user.profile&.step_target }
   end
 
   def progress_pct(profile, latest)
