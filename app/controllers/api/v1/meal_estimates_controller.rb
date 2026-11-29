@@ -1,7 +1,10 @@
 module Api
   module V1
     # POST multipart: `photo` (JPEG/PNG/WebP, max 5 MB) and/or `description`. Returns an editable estimate; saves no meal.
+    # With `background=1` it answers 202 at once and the estimate is read from GET /ai_requests/:id.
     class MealEstimatesController < BaseController
+      include BackgroundAi
+
       def create
         photo = params[:photo]
         description = params[:description].to_s.strip.first(1000).presence
@@ -11,6 +14,10 @@ module Api
         return if performed?
 
         Coach::RateLimiter.new(current_user).check_estimate!
+        if background?
+          return start_in_background("meal_estimate") { { description: description, blob_id: image && upload_photo(image).id }.compact }
+        end
+
         result = MealEstimator.new(current_user, llm: Coach::LlmClient.new).call(description: description, image: image)
 
         render json: { estimate: result.to_h, photo_signed_id: image && store_photo(image) }
@@ -46,11 +53,12 @@ module Api
       end
 
       # Kept private until the meal is saved; unattached blobs are purged by PurgeUnattachedBlobsJob.
-      def store_photo(image)
-        blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(image[:data]), filename: "meal.#{image[:media_type].split('/').last}",
-                                                       content_type: image[:media_type], identify: false,
-                                                       metadata: { "user_id" => current_user.id })
-        blob.signed_id(purpose: :meal_photo, expires_in: 1.day)
+      def store_photo(image) = upload_photo(image).signed_id(purpose: :meal_photo, expires_in: 1.day)
+
+      def upload_photo(image)
+        ActiveStorage::Blob.create_and_upload!(io: StringIO.new(image[:data]), filename: "meal.#{image[:media_type].split('/').last}",
+                                               content_type: image[:media_type], identify: false,
+                                               metadata: { "user_id" => current_user.id })
       end
     end
   end

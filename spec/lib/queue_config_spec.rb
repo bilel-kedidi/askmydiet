@@ -19,9 +19,10 @@ RSpec.describe "config/queue.yml" do
     expect(queues).to include(*(jobs.map { |job| job.new.queue_name } + recurring).uniq)
   end
 
-  it "gives coach replies a worker of their own" do
-    expect(workers.first["queues"]).to eq("coach_replies")
-    expect(CoachReplyJob.new.queue_name).to eq("coach_replies")
+  it "gives the jobs a user is waiting on a worker of their own" do
+    expect(workers.first["queues"]).to eq([ "coach_replies", "ai_requests" ])
+    expect([ CoachReplyJob.new.queue_name, AiRequestJob.new.queue_name ]).to eq([ "coach_replies", "ai_requests" ])
+    expect(Array(workers.last["queues"])).not_to include("coach_replies", "ai_requests")
   end
 
   it "never asks for more reply threads than the database pool allows" do

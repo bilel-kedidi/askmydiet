@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey 
 
 import { ApiError, api } from "./client";
 import { offlineQueue } from "@/lib/offlineQueue";
-import { uploadProgressPhoto, uploadRecipePhoto } from "./meals";
+import { generateRecipes, uploadProgressPhoto, uploadRecipePhoto } from "./meals";
 import type {
   ActivitySuggestion, CoachChat, HealthStatus, StepSummary, DaySummaries, ChallengeBoard, ChallengeKey,
   CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PromoResponse, PlanItem, Profile, MealType, Recipe, RecipePreferences, RecipePreferencesResponse, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
@@ -244,7 +244,7 @@ export const useSaveRecipePreferences = () =>
 export const useCatalogRecipes = (enabled = true) =>
   useQuery({ queryKey: [...keys.recipes, "catalog"], queryFn: () => api.get<Collection<Recipe>>("/recipes", { source: "catalog" }), enabled });
 export const useGenerateRecipes = () =>
-  useInvalidating((v: { meal_type?: MealType } | void) => api.post<{ data: Recipe[]; dropped: number }>("/recipe_catalog", v ? { meal_type: v.meal_type } : {}), keys.recipes, keys.subscription);
+  useInvalidating((v: { meal_type?: MealType } | void) => generateRecipes(v ? v.meal_type : undefined), keys.recipes, keys.subscription);
 
 export const useUploadRecipePhoto = () => useInvalidating((v: { id: string; photoUri: string }) => uploadRecipePhoto(v), keys.recipes);
 export const useDeleteRecipePhoto = () => useInvalidating((id: string) => api.delete(`/recipes/${id}/photo`), keys.recipes);

@@ -156,6 +156,11 @@ JSON compression is on if this prints `content-encoding: gzip` (use any signed-i
 curl -s -D - -o /dev/null -H "Accept-Encoding: gzip" -H "Authorization: Bearer $TOKEN" https://api.askmydiet.com/api/v1/meal_logs | grep -i content-encoding
 ```
 
+Estimates and recipe batches can run as jobs (the app asks for it with `background`), and check-ins are one job each.
+So both services must run the same release: restart `askmydiet-jobs` along with the web service (`deploy.sh` does),
+and watch it, because without it those requests are never answered. Release the server before an app build that uses
+background requests; older app builds keep working.
+
 ## Everyday
 
 | | |

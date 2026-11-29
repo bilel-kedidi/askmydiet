@@ -7,6 +7,8 @@ class NutritionInsights
   LOW_FRACTION = 0.85
   HIGH_FAT_SHARE = 45
 
+  DAILY_MACROS = %w[protein_g carbs_g fat_g].map { |column| Arel.sql("COALESCE(SUM(#{column}), 0)") }.freeze
+
   def initialize(user, date: user.today)
     @user = user
     @date = date
@@ -14,13 +16,11 @@ class NutritionInsights
 
   def call
     meals = @user.meal_logs.where(eaten_on: (@date - WINDOW_DAYS + 1)..@date).where.not(protein_g: nil)
-    per_day = meals.group(:eaten_on).sum(:protein_g)
+    per_day = meals.group(:eaten_on).pluck(*DAILY_MACROS)
     days = per_day.size
     return { days: days, enough: false } if days < MIN_DAYS
 
-    protein = meals.sum(:protein_g).to_f / days
-    carbs = meals.sum(:carbs_g).to_f / days
-    fat = meals.sum(:fat_g).to_f / days
+    protein, carbs, fat = per_day.transpose.map { |grams| grams.sum.to_f / days }
     kcal = protein * 4 + carbs * 4 + fat * 9
     target = protein_target
     {

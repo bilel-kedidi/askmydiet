@@ -245,12 +245,18 @@ export default function AddMeal() {
     if (params.photo) void pick("camera");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Waiting for an estimate stops with the screen: nobody would see the answer.
+  const waiting = useRef<AbortController | null>(null);
+  useEffect(() => () => waiting.current?.abort(), []);
+
   const estimate = async () => {
+    waiting.current?.abort();
+    waiting.current = new AbortController();
     setBusy(true);
     setError(null);
     try {
       setLimit(null);
-      const r = await estimateMeal({ photoUri: mode === "photo" ? photoUri : null, description: text });
+      const r = await estimateMeal({ photoUri: mode === "photo" ? photoUri : null, description: text, signal: waiting.current.signal });
       setResult(r);
       setName(r.estimate.name);
       setCalories(String(r.estimate.calories));

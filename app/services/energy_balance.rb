@@ -15,14 +15,14 @@ class EnergyBalance
   end
 
   def days
-    eaten = @user.meal_logs.between(@from, @to).group(:eaten_on).sum(:calories)
-    meals = @user.meal_logs.between(@from, @to).group(:eaten_on).count
+    meals = @user.meal_logs.between(@from, @to).group(:eaten_on).pluck(:eaten_on, Arel.sql("SUM(calories)"))
+    eaten = meals.to_h
     watch = @user.daily_activities.between(@from, @to).pluck(:date, :active_kcal).to_h
     workouts = @user.workout_logs.done.between(@from, @to).group(:performed_on).sum(:calories_burned)
     weights = @user.weigh_ins.where(measured_on: ..@to).order(:measured_on).pluck(:measured_on, :weight_kg)
 
     (@from..@to).map do |date|
-      logged = meals.fetch(date, 0).positive?
+      logged = eaten.key?(date)
       active = watch[date] || workouts.fetch(date, 0)
       burned = resting(date, weights) && (resting(date, weights) + active)
       balance = logged && burned ? eaten.fetch(date, 0) - burned : nil

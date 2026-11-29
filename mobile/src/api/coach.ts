@@ -30,10 +30,10 @@ type PollOptions = {
 };
 
 const MAX_CONSECUTIVE_ERRORS = 3;
-const RATE_LIMITED_WAIT_MS = 10_000;
+export const RATE_LIMITED_WAIT_MS = 10_000;
 
 /** Resolves after `ms`, or as soon as the signal aborts. */
-const sleep = (ms: number, signal?: AbortSignal) =>
+export const sleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve) => {
     const done = () => {
       clearTimeout(timer);

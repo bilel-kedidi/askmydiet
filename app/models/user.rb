@@ -24,6 +24,7 @@ class User < ApplicationRecord
   has_many :waist_measurements, dependent: :destroy
   has_many :fasts, dependent: :destroy
   has_many :challenges, dependent: :destroy
+  has_many :ai_requests, dependent: :delete_all
   has_one :coach_link, dependent: :destroy
   has_one :nutritionist, through: :coach_link
 

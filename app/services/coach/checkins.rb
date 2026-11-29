@@ -14,15 +14,46 @@ module Coach
       @now = now
     end
 
-    def run
-      User.where(coach_checkins_enabled: true).where(id: Device.select(:user_id)).find_each do |user|
-        # In wellbeing mode only the "eat enough" nudge goes out, from a template with no numbers.
-        kind = user.coach_safety_mode? ? (low_intake_due?(user) ? "low_intake" : nil) : due_kind(user)
-        deliver(user, kind) if kind
+    # Calls the block for every check-in that is due; without a block it writes and sends them itself, one by one.
+    def run(&dispatch)
+      dispatch ||= method(:deliver)
+      zones = zones_with_a_check_in_hour
+      return if zones.empty?
+
+      candidates.where(time_zone: zones).find_each do |user|
+        kind = kind_for(user)
+        dispatch.call(user, kind) if kind
       end
     end
 
+    # One check-in picked by an earlier #run. The user may have opted out or entered wellbeing mode since, so that is
+    # checked again. The coach_checkins row (unique per user, kind and day) stops it from being sent twice.
+    def send_one(user_id, kind)
+      user = candidates.find_by(id: user_id)
+      return unless user
+      return if user.coach_safety_mode? && kind != "low_intake"
+
+      deliver(user, kind)
+    end
+
     private
+
+    def candidates = User.where(coach_checkins_enabled: true).where(id: Device.select(:user_id))
+
+    # Check-ins only go out at a few local hours, so users elsewhere aren't loaded or queried at all.
+    def zones_with_a_check_in_hour
+      candidates.distinct.pluck(:time_zone).select do |name|
+        local = @now.in_time_zone(ActiveSupport::TimeZone[name] || ActiveSupport::TimeZone["UTC"])
+        [ MISSED_DAY_HOUR, DAILY_HOUR ].include?(local.hour) || (local.wday.zero? && local.hour == WEEKLY_HOUR)
+      end
+    end
+
+    # In wellbeing mode only the "eat enough" nudge goes out, from a template with no numbers.
+    def kind_for(user)
+      return due_kind(user) unless user.coach_safety_mode?
+
+      "low_intake" if low_intake_due?(user)
+    end
 
     def due_kind(user)
       local = @now.in_time_zone(ActiveSupport::TimeZone[user.time_zone] || ActiveSupport::TimeZone["UTC"])

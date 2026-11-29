@@ -3,6 +3,8 @@ module Api
     # Sending a message returns at once; the reply is written by CoachReplyJob and the app polls GET /coach/messages/:id
     # until its status is no longer "streaming".
     class CoachMessagesController < BaseController
+      include PrivatePhotoStreaming
+
       MAX_LENGTH = 2000
       PHOTO_ONLY_TEXT = "📷".freeze
 
@@ -45,8 +47,7 @@ module Api
         message = Message.joins(:conversation).where(conversations: { user_id: current_user.id }).find(params[:id])
         raise ActiveRecord::RecordNotFound unless message.photo?
 
-        response.headers["Cache-Control"] = "private, max-age=3600"
-        send_data message.photo.download, type: message.photo.content_type, disposition: "inline"
+        send_private_photo message.photo, keep: UNCHANGING_PHOTO
       end
 
       # Poll target: the reply's current text, tool actions, status and (once complete) plan suggestions.

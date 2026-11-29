@@ -11,6 +11,8 @@
   "invalid_token": "Dieser Link ist nicht mehr gültig. Bitte fordere einen neuen an.",
   "not_food": "Das sieht nicht nach Essen aus. Versuch es mit einer Mahlzeit.",
   "reply_in_progress": "Der Coach beantwortet noch deine letzte Nachricht.",
+  "request_in_progress": "Deine letzte Anfrage wird noch bearbeitet. Versuche es gleich noch einmal.",
+  "ai_unavailable": "Das hat zu lange gedauert. Bitte versuche es noch einmal.",
   "too_large": "Das sind zu viele Daten auf einmal.",
   "unknown": "Etwas ist schiefgelaufen",
   "invalid_invite": "Diese Einladung ist nicht mehr gültig. Bitte deinen Ernährungsberater um einen neuen QR-Code.",

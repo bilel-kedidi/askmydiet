@@ -26,6 +26,11 @@ module Coach
       return ollama.stream(system: system, messages: messages, tools: tools, model: local_name(model), max_tokens: max_tokens, &block) if local?(model)
 
       params = base_params(system, messages, tools, model, max_tokens, effort)
+      # With tools one reply can take several calls, each repeating everything before it. This second cache point (the
+      # first is on the static rules) is placed by the API on the last block and moves forward with every step, so a
+      # step reads the previous one's prompt from the cache. A reply with no tool step pays a small cache write for
+      # nothing: compare cache_read_tokens and cache_creation_tokens in coach_usages.
+      params[:cache_control] = { type: :ephemeral } if tools.any?
       stream = client.messages.stream(**params, request_options: request_options(STREAM_TIMEOUT, MAX_RETRIES))
       stream.each { |event| yield event.text if block_given? && event.type == :text }
       build_response(stream.accumulated_message)

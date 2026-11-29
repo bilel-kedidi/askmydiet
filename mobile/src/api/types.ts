@@ -212,6 +212,8 @@ export type Recipe = {
   steps: string[];
   source?: "coach" | "catalog";
   photo_path?: string | null;
+  /** Changes when the photo does (see recipePhotoPath). Missing from older servers. */
+  photo_version?: string | null;
   minutes?: number | null;
   meal_type?: MealType | null;
   created_at: string;

@@ -75,6 +75,19 @@ RSpec.describe Coach::LlmClient do
     expect(request).not_to have_key("thinking")
   end
 
+  it "adds a moving cache point for the tool loop, next to the one on the static rules" do
+    llm.stream(system: system, messages: [ { role: "user", content: "hi" } ], tools: Coach::Tools::DEFINITIONS)
+    expect(bodies.last["cache_control"]).to eq("type" => "ephemeral")
+    expect(bodies.last["system"].first).to include("cache_control")
+
+    llm.stream(system: system, messages: [ { role: "user", content: "hi" } ])
+    expect(bodies.last).not_to have_key("cache_control") # no tools, no second step to reuse it
+
+    bodies.clear
+    expect { llm.complete(system: "s", messages: [ { role: "user", content: "x" } ]) }.to raise_error(StandardError)
+    expect(bodies.last).not_to have_key("cache_control")
+  end
+
   it "sends a JSON schema as structured output format" do
     bodies.clear
     schema = { type: "object", additionalProperties: false, required: %w[a], properties: { a: { type: "string" } } }

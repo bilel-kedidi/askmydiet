@@ -11,6 +11,8 @@
   "invalid_token": "This link is no longer valid. Please request a new one.",
   "not_food": "That doesn't look like food. Try again with a meal.",
   "reply_in_progress": "The coach is still answering your last message.",
+  "request_in_progress": "Your last request is still being worked on. Try again in a moment.",
+  "ai_unavailable": "This took too long. Please try again.",
   "too_large": "That's too much data at once.",
   "unknown": "Something went wrong",
   "invalid_invite": "This invitation is no longer valid. Ask your nutritionist for a new QR code.",

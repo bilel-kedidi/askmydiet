@@ -11,6 +11,8 @@
   "invalid_token": "Bu bağlantı artık geçerli değil. Yeni bir tane iste.",
   "not_food": "Bu yiyeceğe benzemiyor. Bir öğünle tekrar dene.",
   "reply_in_progress": "Koç hâlâ son mesajına cevap veriyor.",
+  "request_in_progress": "Son isteğin hâlâ işleniyor. Birazdan tekrar dene.",
+  "ai_unavailable": "Bu çok uzun sürdü. Lütfen tekrar dene.",
   "too_large": "Bir seferde çok fazla veri.",
   "unknown": "Bir şeyler ters gitti",
   "invalid_invite": "Bu davet artık geçerli değil. Diyetisyeninden yeni bir QR kod iste.",

@@ -56,6 +56,14 @@ RSpec.describe "Rack::Attack throttles", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "counts polls of a background AI request as polls too" do
+      request = AiRequest.start!(user, "meal_estimate", {})
+      allow(Rack::Attack.throttles.fetch("overall/token")).to receive(:limit).and_return(2)
+      3.times { get "/api/v1/ai_requests/#{request.id}", headers: token_headers, env: env }
+
+      expect(response).to have_http_status(:ok)
+    end
+
     it "still limits runaway polling" do
       allow(Rack::Attack.throttles.fetch("coach_poll/token")).to receive(:limit).and_return(3)
       4.times { poll }

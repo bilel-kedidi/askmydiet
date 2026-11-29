@@ -6,9 +6,9 @@ class DashboardSummary
 
   def today
     profile = @user.profile
-    consumed = @user.meal_logs.where(eaten_on: @date).sum(:calories)
+    consumed = day_meals[:calories]
     target = profile&.daily_calorie_target
-    latest = @user.weigh_ins.order(measured_on: :desc).first
+    latest = latest_weigh_in
 
     {
       date: @date,
@@ -38,7 +38,12 @@ class DashboardSummary
   # Consecutive days with at least one meal logged. A missing log for today
   # does not break the streak until the day is over.
   def streak
-    days = @user.meal_logs.where(eaten_on: ..@date).distinct.order(eaten_on: :desc).limit(400).pluck(:eaten_on)
+    @streak ||= count_streak(logged_days.last(STREAK_LOOKBACK).reverse)
+  end
+
+  STREAK_LOOKBACK = 400
+
+  def count_streak(days)
     cursor = days.first == @date ? @date : @date - 1
     count = 0
     days.each do |d|
@@ -83,21 +88,37 @@ class DashboardSummary
 
   private
 
+  # Every date with a meal up to the shown one, oldest first. Both streaks come from this one query.
   def logged_days
-    @user.meal_logs.where(eaten_on: ..@date).distinct.order(:eaten_on).pluck(:eaten_on)
+    @logged_days ||= @user.meal_logs.where(eaten_on: ..@date).distinct.order(:eaten_on).pluck(:eaten_on)
+  end
+
+  def latest_weigh_in
+    return @latest_weigh_in if defined?(@latest_weigh_in)
+
+    @latest_weigh_in = @user.weigh_ins.order(measured_on: :desc).first
+  end
+
+  DAY_TOTALS = [
+    "COALESCE(SUM(calories), 0)", "COALESCE(SUM(protein_g), 0)", "COALESCE(SUM(carbs_g), 0)", "COALESCE(SUM(fat_g), 0)",
+    "COUNT(*)", "COUNT(*) FILTER (WHERE protein_g IS NULL AND carbs_g IS NULL AND fat_g IS NULL)"
+  ].map { |sql| Arel.sql(sql) }.freeze
+
+  # The shown day's meal totals, read once.
+  def day_meals
+    @day_meals ||= %i[calories protein_g carbs_g fat_g total without_macros].zip(@user.meal_logs.where(eaten_on: @date).pick(*DAY_TOTALS)).to_h
   end
 
   # Grams eaten today and each macro's share of the calories those grams account for. Meals logged without macros
   # (typed in by hand) are counted separately so the app can say the totals are partial.
   def macros
-    meals = @user.meal_logs.where(eaten_on: @date)
-    protein, carbs, fat = %i[protein_g carbs_g fat_g].map { |c| meals.sum(c).to_f.round(1) }
+    protein, carbs, fat = day_meals.values_at(:protein_g, :carbs_g, :fat_g).map { |grams| grams.to_f.round(1) }
     kcal = { protein: protein * 4, carbs: carbs * 4, fat: fat * 9 }
     total = kcal.values.sum
     share = ->(v) { total.positive? ? (v * 100.0 / total).round : nil }
     { protein_g: protein, carbs_g: carbs, fat_g: fat, targets: macro_targets,
       share_pct: { protein: share.(kcal[:protein]), carbs: share.(kcal[:carbs]), fat: share.(kcal[:fat]) },
-      meals_total: meals.count, meals_without_macros: meals.where(protein_g: nil, carbs_g: nil, fat_g: nil).count,
+      meals_total: day_meals[:total], meals_without_macros: day_meals[:without_macros],
       protein_tip: protein_tip }
   end
 
@@ -118,7 +139,7 @@ class DashboardSummary
   def macro_targets
     profile = @user.profile
     kcal = profile&.daily_calorie_target
-    weight = (@user.weigh_ins.order(measured_on: :desc).first&.weight_kg || profile&.start_weight_kg)&.to_f
+    weight = (latest_weigh_in&.weight_kg || profile&.start_weight_kg)&.to_f
     return unless kcal&.positive? && weight&.positive?
 
     protein = [ weight * PROTEIN_G_PER_KG.fetch(profile.goal_type.to_s, 1.4), kcal * MAX_PROTEIN_SHARE / 4 ].min.round

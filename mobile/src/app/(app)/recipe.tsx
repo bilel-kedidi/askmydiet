@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Pressable, View } from "react-native";
 
+import { recipePhotoPath } from "@/lib/recipePhoto";
 import { useDeleteRecipe, useDeleteRecipePhoto, useRecipeCatalogEnabled, useRecipes, useUploadRecipePhoto } from "@/api/hooks";
 import { pickMealPhoto } from "@/lib/photo";
 import { AuthImage } from "@/ui/AuthImage";
@@ -63,7 +64,7 @@ export default function RecipeDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: recipe.title }} />
-      {recipe.photo_path ? <AuthImage path={recipe.photo_path} style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 20 }} /> : null}
+      {recipe.photo_path ? <AuthImage path={recipePhotoPath(recipe)} style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 20 }} /> : null}
       <Row style={{ justifyContent: "flex-start" }}>
         {recipe.photo_path ? null : <RecipeEmoji emoji={recipe.emoji} size={72} />}
         <View style={{ flex: 1, gap: spacing.xs }}>

@@ -5,7 +5,10 @@ class Recipe < ApplicationRecord
   belongs_to :user
   belongs_to :message, optional: true
   # The user's own photo of the dish. Private: only streamed back to its owner, never exposed through a public or signed URL.
-  has_one_attached :photo, dependent: :purge_later
+  has_one_attached :photo, dependent: :purge_later do |attachable|
+    # The small square shown in lists: made once, kept with the photo in storage and deleted with it.
+    attachable.variant :thumb, resize_to_fill: [ 240, 240 ], format: :jpg, saver: { quality: 75, strip: true }
+  end
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :servings, numericality: { only_integer: true, in: 1..50 }

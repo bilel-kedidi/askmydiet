@@ -90,10 +90,17 @@ class RecipeCatalog
   def self.daily_limit(user) = PlanLimits.for(user).premium? && !user.trial? ? Integer(ENV.fetch("RECIPE_CATALOG_PER_DAY", 5)) : Integer(ENV.fetch("FREE_RECIPE_CATALOG_PER_DAY", 1))
 
   # Creates recipes for the user and returns them: PER_TYPE_ALL of every meal type, or PER_TYPE_ONE of the given type. Raises Coach::RateLimited past the daily limit.
-  def call(meal_type: nil)
+  # Raises if a batch can't be made now (daily limit, no preferences) and returns the preferences otherwise.
+  def check!
     check_limit!
     prefs = RecipePreferences.for(@user)
     raise Unavailable, "no preferences" unless prefs.configured?
+
+    prefs
+  end
+
+  def call(meal_type: nil)
+    prefs = check!
 
     response = @llm.complete(system: SYSTEM, messages: [ { role: "user", content: prompt(prefs, meal_type) } ],
                              model: PlanLimits.for(@user).estimate_model, max_tokens: MAX_TOKENS, effort: "low", output_schema: SCHEMA,

@@ -1,12 +1,21 @@
 module Api
   module V1
     # POST: generates a batch of recipes for the signed-in user from their saved preferences. Behind the :recipe_catalog flag.
+    # With `background` it answers 202 at once and the recipes are read from GET /ai_requests/:id.
     class RecipeCatalogsController < BaseController
+      include BackgroundAi
+
       before_action { render_error("not_found", "Resource not found", status: :not_found) unless Features.enabled?(:recipe_catalog, current_user) }
 
       def create
         meal_type = params[:meal_type].presence_in(RecipeCatalog::MEAL_TYPES)
-        result = RecipeCatalog.new(current_user, llm: Coach::LlmClient.new).call(meal_type: meal_type)
+        catalog = RecipeCatalog.new(current_user, llm: Coach::LlmClient.new)
+        if background?
+          catalog.check! # the same refusals as below, before anything is queued
+          return start_in_background("recipe_batch") { { meal_type: meal_type }.compact }
+        end
+
+        result = catalog.call(meal_type: meal_type)
         render json: %({"data":#{RecipeResource.new(result.recipes).serialize},"dropped":#{result.dropped}}), status: :created
       rescue Coach::RateLimited => e
         response.headers["Retry-After"] = e.retry_after.to_s

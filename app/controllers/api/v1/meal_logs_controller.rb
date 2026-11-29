@@ -1,6 +1,8 @@
 module Api
   module V1
     class MealLogsController < BaseController
+      include PrivatePhotoStreaming
+
       before_action :set_record, only: %i[show update destroy]
 
       def index
@@ -22,8 +24,7 @@ module Api
         record = current_user.meal_logs.find(params[:id])
         return head :not_found unless record.photo.attached?
 
-        response.headers["Cache-Control"] = "private, max-age=3600"
-        send_data record.photo.download, type: record.photo.content_type, disposition: "inline"
+        send_private_photo record.photo, keep: UNCHANGING_PHOTO
       end
 
       def update

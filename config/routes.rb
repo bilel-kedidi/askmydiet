@@ -59,6 +59,7 @@ Rails.application.routes.draw do
         get :photo, on: :member
       end
       post "meal_estimates", to: "meal_estimates#create"
+      resources :ai_requests, only: :show
       resources :workout_logs
       resources :weigh_ins
       resources :water_logs, only: %i[index create destroy]

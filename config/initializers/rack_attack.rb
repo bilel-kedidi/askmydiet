@@ -5,7 +5,7 @@
 class Rack::Attack
   LIMITS = {
     overall: [ Integer(ENV.fetch("THROTTLE_OVERALL_PER_5_MIN", 300)), 5.minutes ], # per token, or per IP when signed out
-    coach_poll: [ Integer(ENV.fetch("THROTTLE_COACH_POLL_PER_5_MIN", 1200)), 5.minutes ], # the app polls a reply being written
+    coach_poll: [ Integer(ENV.fetch("THROTTLE_COACH_POLL_PER_5_MIN", 1200)), 5.minutes ], # the app polls replies and AI requests
     # Per IP whatever the token says: tokens are not verified here, so made-up ones must not buy unlimited requests.
     ip_ceiling: [ Integer(ENV.fetch("THROTTLE_IP_CEILING_PER_5_MIN", 3000)), 5.minutes ],
     login_ip: [ Integer(ENV.fetch("THROTTLE_LOGIN_PER_5_MIN", 20)), 5.minutes ],
@@ -27,8 +27,9 @@ class Rack::Attack
     Digest::SHA256.hexdigest(credential)
   end
 
-  COACH_POLL_PATH = %r{\A/api/v1/coach/messages/[^/]+\z}
-  def self.coach_poll?(request) = request.get? && request.path.match?(COACH_POLL_PATH) && !token_key(request).nil?
+  # A coach reply being written, or a background estimate or recipe batch.
+  POLL_PATH = %r{\A/api/v1/(coach/messages|ai_requests)/[^/]+\z}
+  def self.poll?(request) = request.get? && request.path.match?(POLL_PATH) && !token_key(request).nil?
 
   safelist("health check") { |req| req.path == "/up" }
 
@@ -37,12 +38,12 @@ class Rack::Attack
   throttle("overall/ip", limit: LIMITS[:overall][0], period: LIMITS[:overall][1]) { |req| client_ip(req) unless token_key(req) }
 
   throttle("overall/token", limit: LIMITS[:overall][0], period: LIMITS[:overall][1]) do |req|
-    token_key(req) unless coach_poll?(req)
+    token_key(req) unless poll?(req)
   end
 
-  # Polls have their own budget, so a long reply can't use up the requests the rest of the app needs.
+  # Polls have their own budget, so a long wait can't use up the requests the rest of the app needs.
   throttle("coach_poll/token", limit: LIMITS[:coach_poll][0], period: LIMITS[:coach_poll][1]) do |req|
-    token_key(req) if coach_poll?(req)
+    token_key(req) if poll?(req)
   end
 
   throttle("goal_preview/ip", limit: LIMITS[:preview][0], period: LIMITS[:preview][1]) do |req|

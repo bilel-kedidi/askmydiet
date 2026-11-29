@@ -3,6 +3,8 @@ module Api
     # The user's own photo of a recipe. POST multipart `photo` (JPEG/PNG/WebP, max 5 MB) replaces any earlier one.
     # Behind the :recipe_catalog flag (404 when it is off). Photos are private and only streamed back to their owner.
     class RecipePhotosController < BaseController
+      include PrivatePhotoStreaming
+
       before_action { render_error("not_found", "Resource not found", status: :not_found) unless Features.enabled?(:recipe_catalog, current_user) }
       before_action :set_recipe
 
@@ -21,6 +23,7 @@ module Api
 
         @recipe.photo.attach(io: StringIO.new(resized), filename: "recipe.jpg", content_type: "image/jpeg", identify: false)
         @recipe.save!
+        prepare_thumbnail
         render_resource RecipeResource, @recipe, status: :created
       rescue ActiveRecord::RecordInvalid
         @recipe.photo.detach if @recipe.photo.attached? && !@recipe.valid?
@@ -30,9 +33,11 @@ module Api
       def show
         return render_error("not_found", "Resource not found", status: :not_found) unless @recipe.photo.attached?
 
-        response.headers["Cache-Control"] = "private, max-age=3600"
-        bytes = params[:size] == "thumb" ? thumbnail : @recipe.photo.download
-        send_data bytes, type: @recipe.photo.content_type, disposition: "inline"
+        thumb = params[:size] == "thumb"
+        # `v` is the photo_version the app was given. Only a URL naming the current photo can be kept for long; without
+        # it (older app versions) replacing the photo keeps the same URL.
+        keep = params[:v] == @recipe.photo.blob.id ? UNCHANGING_PHOTO : CHANGEABLE_PHOTO
+        send_private_photo(@recipe.photo, keep: keep, variant: ("thumb" if thumb)) { thumb ? thumbnail : @recipe.photo.download }
       end
 
       def destroy
@@ -43,7 +48,6 @@ module Api
       private
 
       MAX_SIDE = 1280
-      THUMB_SIDE = 240
 
       def downscale(data)
         ImageProcessing::Vips.source(Vips::Image.new_from_buffer(data, "")).autorot.resize_to_limit(MAX_SIDE, MAX_SIDE).convert("jpeg").saver(quality: 80, strip: true).call.then { |f| f.binmode.read }
@@ -52,10 +56,19 @@ module Api
         nil
       end
 
+      # The stored thumbnail; made now for photos uploaded before thumbnails were kept. The full photo if that fails.
       def thumbnail
-        ImageProcessing::Vips.source(Vips::Image.new_from_buffer(@recipe.photo.download, "")).resize_to_fill(THUMB_SIDE, THUMB_SIDE).convert("jpeg").saver(quality: 75, strip: true).call.binmode.read
-      rescue StandardError
+        @recipe.photo.variant(:thumb).processed.download
+      rescue StandardError => e
+        Rails.logger.warn("Recipe thumbnail failed: #{e.class}: #{e.message}")
         @recipe.photo.download
+      end
+
+      # Made at upload so the first list view doesn't wait. If it fails, the first request for it tries again.
+      def prepare_thumbnail
+        @recipe.photo.variant(:thumb).processed
+      rescue StandardError => e
+        Rails.logger.warn("Recipe thumbnail failed: #{e.class}: #{e.message}")
       end
 
       def set_recipe = @recipe = current_user.recipes.find(params[:recipe_id])
