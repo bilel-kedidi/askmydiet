@@ -9,6 +9,7 @@ SITE = "https://askmydiet.com"
 UPDATED = {"en": "Last updated: 5 November 2026", "fr": "Dernière mise à jour : 5 novembre 2026"}
 TERMS_UPDATED = {"en": "Last updated: 28 November 2026", "fr": "Dernière mise à jour : 28 novembre 2026"}
 TODOS = []
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.askmydiet.app"
 
 
 def todo(text):
@@ -51,7 +52,7 @@ def page(path, title_en, title_fr, desc_en, desc_fr, body, canonical, robots="in
 <meta property="og:url" content="{SITE}{canonical}">
 <meta property="og:image" content="{SITE}/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=2">
 </head>
 <body>
 <header class="site"><div class="wrap">
@@ -75,12 +76,12 @@ def doc(title_en, title_fr, en, fr, updated=None):
 
 
 # ---------------------------------------------------------------- landing
-HERO_EN = '''<h1>Your AI diet and fitness coach</h1>
+HERO_EN = f'''<h1>Your AI diet and fitness coach</h1>
 <p class="lead">Tell it what you ate, snap a photo of your plate, and get a plan that fits your goal. Calories, protein, carbs and fat, in your own language.</p>
-<div class="badges"><span class="badge"><small>Download on the</small><strong>App Store</strong><small>Coming soon</small></span><span class="badge"><small>Get it on</small><strong>Google Play</strong><small>Coming soon</small></span></div>'''
-HERO_FR = '''<h1>Ton coach IA nutrition et sport</h1>
+<div class="badges"><span class="badge"><small>Download on the</small><strong>App Store</strong><small>Coming soon</small></span><a class="badge" href="{PLAY_URL}"><small>Get it on</small><strong>Google Play</strong></a></div>'''
+HERO_FR = f'''<h1>Ton coach IA nutrition et sport</h1>
 <p class="lead">Dis-lui ce que tu as mangé, prends ton assiette en photo, et reçois un plan adapté à ton objectif. Calories, protéines, glucides et lipides, dans ta langue.</p>
-<div class="badges"><span class="badge"><small>Télécharger sur l'</small><strong>App Store</strong><small>Bientôt disponible</small></span><span class="badge"><small>Disponible sur</small><strong>Google Play</strong><small>Bientôt disponible</small></span></div>'''
+<div class="badges"><span class="badge"><small>Télécharger sur l'</small><strong>App Store</strong><small>Bientôt disponible</small></span><a class="badge" href="{PLAY_URL}"><small>Disponible sur</small><strong>Google Play</strong></a></div>'''
 
 PHONE_EN = '<div class="bubble me">I had 250 g of tagine for lunch</div><div class="bubble coach">Logged: about 520 kcal, 32 g protein. Nice! Want a lighter dinner idea?</div><div class="meter"><b>Calories</b><div class="bar"><i style="width:65%"></i></div>1,250 / 1,911 kcal</div>'
 PHONE_FR = '<div class="bubble me">J\'ai mangé 250 g de tajine ce midi</div><div class="bubble coach">C\'est noté : environ 520 kcal, 32 g de protéines. Super ! Une idée de dîner léger ?</div><div class="meter"><b>Calories</b><div class="bar"><i style="width:65%"></i></div>1 250 / 1 911 kcal</div>'
