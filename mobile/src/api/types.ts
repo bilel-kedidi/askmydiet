@@ -116,6 +116,7 @@ export type CoachLink = { linked: boolean; nutritionist: { name: string } | null
 
 export type WeeklyBudget = {
   status: "on_track" | "week_over" | "today_over";
+  wellbeing_mode?: boolean;
   from: string;
   to: string;
   daily_target: number;
@@ -139,7 +140,7 @@ export type Dashboard = {
   weekly_budget?: WeeklyBudget | null;
   low_intake_yesterday?: boolean;
   low_intake_one_meal?: boolean;
-  calories: { consumed: number; target: number | null; remaining: number | null };
+  calories: { consumed: number; target: number | null; remaining: number | null; burned?: number | null };
   macros: { protein_g: number; carbs_g: number; fat_g: number; targets: { protein_g: number; carbs_g: number; fat_g: number } | null; share_pct: { protein: number | null; carbs: number | null; fat: number | null }; meals_total: number; meals_without_macros: number; protein_tip: { avg_g: number; target_g: number; days: number } | null };
   water: { consumed_ml: number; target_ml: number | null };
   activity: { steps: number; active_kcal: number | null } | null;
@@ -149,6 +150,14 @@ export type Dashboard = {
   streak_milestone: number | null;
   wellbeing_mode: boolean;
   weight: { latest_kg: number | null; start_kg: number | null; target_kg: number | null; goal_type: GoalType | null; progress_pct: number | null };
+};
+
+export type DaySummaries = {
+  target: number | null;
+  goal_type: GoalType | null;
+  wellbeing_mode: boolean;
+  low_intake_kcal: number;
+  days: { date: string; calories: number }[];
 };
 
 export type WeeklySummary = {

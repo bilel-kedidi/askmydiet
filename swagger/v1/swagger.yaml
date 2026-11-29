@@ -1870,6 +1870,11 @@ paths:
                       remaining:
                         type: integer
                         nullable: true
+                      burned:
+                        type: integer
+                        nullable: true
+                        description: Estimated resting energy plus exercise; null
+                          without height, age and sex
                   workouts_done:
                     type: integer
                   streak_days:
@@ -1972,6 +1977,58 @@ paths:
                       progress_pct:
                         type: number
                         nullable: true
+  "/api/v1/summaries/days":
+    get:
+      summary: Calories eaten per day, to colour a week strip or month calendar
+      tags:
+      - Dashboard
+      security:
+      - bearer: []
+      parameters:
+      - name: from
+        in: query
+        format: date
+        required: false
+        description: Defaults to 6 days before `to`
+        schema:
+          type: string
+      - name: to
+        in: query
+        format: date
+        required: false
+        description: Defaults to the user's today; at most 62 days after `from`
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - days
+                properties:
+                  target:
+                    type: integer
+                    nullable: true
+                  goal_type:
+                    type: string
+                    nullable: true
+                  wellbeing_mode:
+                    type: boolean
+                  low_intake_kcal:
+                    type: integer
+                  days:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          format: date
+                        calories:
+                          type: integer
   "/api/v1/summaries/weekly":
     get:
       summary: Monday-Sunday summary

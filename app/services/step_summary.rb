@@ -13,7 +13,7 @@ class StepSummary
     from = @date - (DAYS - 1)
     synced = @user.health_connected? ? @user.daily_activities.between(from, @date).pluck(:date, :steps).to_h : {}
     days = (from..@date).map { |d| { date: d, steps: synced[d] } }
-    target = @user.coach_safety_mode? ? nil : @user.profile&.step_target
+    target = @user.profile&.step_target
 
     {
       connected: @user.health_connected?,

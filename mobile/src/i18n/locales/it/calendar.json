@@ -1,0 +1,14 @@
+{
+  "calendar": {
+    "previousMonth": "Mese precedente",
+    "nextMonth": "Mese successivo",
+    "status": {
+      "empty": "Niente registrato",
+      "low": "Molto basso",
+      "ok": "Nell'obiettivo",
+      "over": "Un po' sopra",
+      "high": "Molto sopra",
+      "under": "Sotto l'obiettivo"
+    }
+  }
+}

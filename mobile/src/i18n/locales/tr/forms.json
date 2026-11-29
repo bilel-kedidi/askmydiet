@@ -7,7 +7,7 @@
   "coach": {
     "couldntAnswer": "Koç cevap veremedi. Lütfen tekrar göndermeyi dene.",
     "dailyLimit": "Bugünkü koç mesaj sınırına ulaştın.",
-    "gentle": "Şimdilik nazik davranıyorum: sayı ya da plan yok. Zorlanıyorsan bir doktorla veya yeme bozuklukları destek hizmetiyle konuşmak gerçekten yardımcı olabilir.",
+    "gentle": "İyi oluş modu açık, bu yüzden nazik davranacağım. Zor bir dönemden geçiyorsan bir doktorla veya yeme bozuklukları destek hizmetiyle konuşmak gerçekten yardımcı olabilir.",
     "seePremium": "Daha fazla mesaj için Premium'a bak",
     "empty": "Merhaba de! Ne yediğini, antrenmanın nasıl geçtiğini anlat ya da planını ayarlamak için yardım iste.",
     "failedItem": "Koç buna cevap veremedi. Tekrar göndermeyi dene.",

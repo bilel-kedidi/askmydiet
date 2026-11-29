@@ -19,7 +19,7 @@ RSpec.describe Coach::ContextBuilder do
   it "explains wellbeing mode: why, what is paused, when it ends and who to ask, without numbers" do
     user.update_column(:coach_safety_until, Time.zone.parse("2026-12-12 12:00"))
     built = described_class.new(user, now: Time.zone.parse("2026-11-28 12:00")).call
-    expect(built).to include("Wellbeing mode facts", "turned on Saturday 28 November 2026", "ends on its own on Saturday 12 December 2026", "fasts stop at 14 hours", "can't be made stricter", "support@askmydiet.com")
-    expect(built).not_to include("App limits", "kcal")
+    expect(built).to include("Wellbeing mode facts", "turned on Saturday 28 November 2026", "ends on its own on Saturday 12 December 2026", "fasts stop at 16 hours", "can't be made stricter", "support@askmydiet.com")
+    expect(built).to include("Wellbeing mode is active", "App limits") # the coach keeps its full context
   end
 end

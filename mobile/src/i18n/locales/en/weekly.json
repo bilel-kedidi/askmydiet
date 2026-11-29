@@ -22,6 +22,7 @@
       "orange": "1 orange",
       "apple": "1 apple",
       "yogurt": "Plain 0% yogurt"
-    }
+    },
+    "noCatchUp": "No need to make up for it. Just go back to your usual meals, starting with the next one."
   }
 }

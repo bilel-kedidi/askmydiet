@@ -34,3 +34,9 @@ it("says there is nothing to make up on the last day", async () => {
   await render(<WeeklyBudgetCard today={today} budget={{ ...base, status: "today_over", today_over_kcal: 900, week_over_kcal: 900, leftover_kcal: 900 }} />);
   expect(screen.getByText(/new week starts Monday/)).toBeTruthy();
 });
+
+it("never offers a catch-up plan in wellbeing mode", async () => {
+  await render(<WeeklyBudgetCard today={today} budget={{ ...base, status: "today_over", wellbeing_mode: true, today_over_kcal: 900, week_over_kcal: 900, leftover_kcal: 900 }} />);
+  expect(screen.getByText(/No need to make up for it/)).toBeTruthy();
+  expect(screen.queryByText(/Gentle plan/)).toBeNull();
+});

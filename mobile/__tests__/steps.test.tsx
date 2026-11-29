@@ -41,7 +41,7 @@ it("saves a new goal and refuses one outside the limits", async () => {
   expect(mockMutate).toHaveBeenCalledWith({ daily_step_target: 6000 }, expect.anything());
 });
 
-it("has no goal in wellbeing mode", async () => {
+it("shows no goal when the server sends none", async () => {
   mockData = { ...week, target: null, days_reached: null };
   await render(<Steps />);
   expect(screen.queryByText("Daily step goal")).toBeNull();

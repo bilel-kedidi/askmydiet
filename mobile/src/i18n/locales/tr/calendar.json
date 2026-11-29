@@ -1,0 +1,14 @@
+{
+  "calendar": {
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "status": {
+      "empty": "Kayıt yok",
+      "low": "Çok düşük",
+      "ok": "Hedefte",
+      "over": "Biraz fazla",
+      "high": "Çok fazla",
+      "under": "Hedefin altında"
+    }
+  }
+}

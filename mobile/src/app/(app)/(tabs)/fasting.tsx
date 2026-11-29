@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/api/client";
 import { useAddWater, useCurrentFast, useDashboard, useDeleteFast, useEndFast, useFasts, useStartFast } from "@/api/hooks";
 import type { Fast } from "@/api/types";
-import { cancelGoalReminder, clock, endChoices, progressOf, protocolLabel, scheduleGoalReminder, STAGES, stageIndex, TIERS, whenLabel } from "@/lib/fasting";
+import { cancelGoalReminder, clock, endChoices, needsLongFastWarning, progressOf, protocolLabel, scheduleGoalReminder, STAGES, stageIndex, TIERS, whenLabel } from "@/lib/fasting";
 import { errorMessage } from "@/lib/forms";
 import { formatVolume, waterPresets } from "@/lib/units";
 import { useAppearance } from "@/stores/appearance";
@@ -84,6 +84,17 @@ export default function Fasting() {
     setError(null);
     if (find(picked)?.locked === "wellbeing") return setError(tr("fasting.wellbeingLimit", { n: maxHours }));
     if (!find(picked)?.available) return router.push("/promo");
+    const hours = picked === "custom" ? customHours : find(picked)?.hours;
+    if (needsLongFastWarning(hours)) {
+      return Alert.alert(tr("fasting.longTitle"), tr("fasting.longBody", { n: hours }), [
+        { text: tr("screens.cancel"), style: "cancel" },
+        { text: tr("fasting.longConfirm"), onPress: launch },
+      ]);
+    }
+    launch();
+  };
+
+  const launch = () => {
     start.mutate({ protocol: picked, target_hours: picked === "custom" ? customHours : undefined }, {
       onSuccess: (f) => void scheduleGoalReminder(f),
       onError: (e) => (e instanceof ApiError && e.code === "premium_required" ? router.push("/promo") : setError(errorMessage(e))),

@@ -73,16 +73,20 @@ RSpec.describe WeeklyBudget do
     expect(budget(2)[:balance_kcal]).to be > 0
   end
 
-  it "stays silent for gain goals, wellbeing mode, no target or an empty week" do
+  it "stays silent for gain goals, no target or an empty week" do
     expect(budget(2)).to be_nil
     eat(2, 3000)
     user.profile.update!(goal_type: "gain")
     expect(budget(2)).to be_nil
     user.profile.update!(goal_type: "lose", daily_calorie_target: nil)
     expect(budget(2)).to be_nil
-    user.profile.update!(daily_calorie_target: target)
+  end
+
+  it "shows the budget in wellbeing mode, but never a catch-up plan" do
+    eat(2, 3000)
     user.enter_coach_safety_mode!
-    expect(budget(2)).to be_nil
+    expect(budget(2)).to include(status: "today_over", wellbeing_mode: true, adjusted_target: nil, daily_cut: 0, plan_days: 0)
+    expect(budget(2)[:days].map { |d| d[:target] }.uniq).to eq([ target ])
   end
 
   it "reaches the coach's context and the log_meal result" do

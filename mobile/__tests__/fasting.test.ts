@@ -58,3 +58,15 @@ describe("fasting stages", () => {
     expect(tierColor("unknown")).toBe("#8FB4F5");
   });
 });
+
+import { needsLongFastWarning } from "@/lib/fasting";
+
+describe("long fast warning", () => {
+  it("warns before fasts longer than 24 hours only", () => {
+    expect(needsLongFastWarning(16)).toBe(false);
+    expect(needsLongFastWarning(23)).toBe(false); // OMAD
+    expect(needsLongFastWarning(24)).toBe(false);
+    expect(needsLongFastWarning(36)).toBe(true);
+    expect(needsLongFastWarning(null)).toBe(false);
+  });
+});

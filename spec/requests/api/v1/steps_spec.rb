@@ -52,10 +52,10 @@ RSpec.describe "Steps", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
   end
 
-  it "shows no goal in wellbeing mode" do
+  it "keeps the goal in wellbeing mode: walking is a healthy habit" do
     connect
     walked(1, 12_000)
     user.enter_coach_safety_mode!
-    expect(fetch).to include("target" => nil, "days_reached" => nil, "average" => 12_000)
+    expect(fetch).to include("target" => 8000, "days_reached" => 1, "average" => 12_000)
   end
 end

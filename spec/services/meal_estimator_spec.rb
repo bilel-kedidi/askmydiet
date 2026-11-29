@@ -83,11 +83,10 @@ RSpec.describe MealEstimator do
     expect { described_class.new(user, llm: llm(json)).call(description: "my cat") }.to raise_error(described_class::NotFood)
   end
 
-  it "is unavailable in wellbeing mode and makes no model call" do
+  it "still estimates in wellbeing mode: logging meals is never blocked" do
     user.enter_coach_safety_mode!
-    fake = FakeLlm.new
-    expect { described_class.new(user, llm: fake).call(description: "x") }.to raise_error(described_class::Unavailable, /wellbeing/)
-    expect(fake.calls).to be_empty
+    result = described_class.new(user, llm: llm(estimate_json)).call(description: "chicken salad")
+    expect(result.calories).to eq(400)
   end
 
   it "handles unreadable output and refusals" do

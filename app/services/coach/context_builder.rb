@@ -15,16 +15,10 @@ module Coach
       lines << language_line
       lines << "Preferred units: #{@user.unit_system == 'imperial' ? 'imperial (lb, ft/in, fl oz); data below is in kg/cm/ml, convert when you speak to the user' : 'metric (kg, cm, ml)'}."
 
-      if @user.coach_safety_mode?
-        lines << "Wellbeing mode is active for this user: no numbers, targets or plans."
-        lines << wellbeing_facts(local)
-        if (low = LowIntake.on(@user, local.to_date - 1))
-          lines << "Yesterday's log shows very little food#{', in a single meal' if low.one_meal}. Gently encourage #{low.one_meal ? 'a full meal that covers the day, or more meals' : 'regular, nourishing meals'} today, without numbers."
-        end
-      else
-        lines.concat(numbers(local.to_date))
-        lines << app_limits_line
-      end
+      lines << "Wellbeing mode is active for this user: follow WELLBEING MODE." if @user.coach_safety_mode?
+      lines.concat(numbers(local.to_date))
+      lines << app_limits_line
+      lines << wellbeing_facts(local) if @user.coach_safety_mode?
 
       lines << "Earlier conversation summary: #{@conversation.summary}" if @conversation&.summary.present?
       lines.join("\n")
@@ -32,8 +26,8 @@ module Coach
 
     private
 
-    PAUSED_IN_WELLBEING = "calorie and macro targets, the weekly budget, AI meal photo estimates, the recipe catalog, " \
-                          "the step goal, activity-level suggestions and proactive check-ins. Limited: fasts stop at " \
+    PAUSED_IN_WELLBEING = "the weekly budget's catch-up plan (no eating less on the next days to make up for a big one), " \
+                          "activity-level suggestions that would lower the target, Premium offers and most proactive check-ins. Limited: fasts stop at " \
                           "#{Fast::WELLBEING_MAX_HOURS} hours, and the plan can't be made stricter (no lower calorie target, " \
                           "lower target weight, earlier target date or switch to weight loss)"
 
@@ -42,7 +36,7 @@ module Coach
       ends = @user.coach_safety_until.in_time_zone(local.time_zone)
       "Wellbeing mode facts (you may share them when asked): it turned on #{long_date(ends - User::SAFETY_MODE_DURATION)} after a message that sounded like " \
         "the user was going through a hard time; it is an automatic, temporary safety measure, not a judgement. It ends on its own on #{long_date(ends)} (write the date the way people do in the user's language). " \
-        "Paused until then: #{PAUSED_IN_WELLBEING}. Still available: logging meals, water, weight and workouts, challenges, short fasts, and talking with you. " \
+        "Paused until then: #{PAUSED_IN_WELLBEING}. Still available: everything you can do in this chat (logging, remembered foods, recipes, reminders), the Today screen with its targets, macros, weekly budget and step goal, photo and text estimates, the recipe catalog, challenges, short fasts. " \
         "There is no switch in the app to end it early; if they want it lifted sooner they can email #{SUPPORT_EMAIL}. Never promise it will be lifted."
     end
 

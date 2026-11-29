@@ -4,7 +4,7 @@ import { ApiError, api } from "./client";
 import { offlineQueue } from "@/lib/offlineQueue";
 import { uploadProgressPhoto, uploadRecipePhoto } from "./meals";
 import type {
-  ActivitySuggestion, CoachChat, HealthStatus, StepSummary, ChallengeBoard, ChallengeKey,
+  ActivitySuggestion, CoachChat, HealthStatus, StepSummary, DaySummaries, ChallengeBoard, ChallengeKey,
   CalorieSuggestion, CoachConversation, CurrentFast, Fast, CoachLink, Dashboard, EnergyDay, GoalPreview, GoalPreviewParams, MealLog, PlanEntry, ProgressPhoto, PlanChangeProposal, PromoResponse, PlanItem, Profile, MealType, Recipe, RecipePreferences, RecipePreferencesResponse, Reminder, SavedFood, Subscription, User, WaterLog, WaistMeasurement, WeeklySummary, WeighIn, WorkoutLog,
 } from "./types";
 import { addDays, toISODate } from "@/lib/dates";
@@ -15,6 +15,7 @@ export const keys = {
   profile: ["profile"] as const,
   dashboard: ["dashboard"] as const,
   weekly: ["weekly"] as const,
+  days: ["day_summaries"] as const,
   plan: (date: string) => ["plan", date] as const,
   planItems: ["plan_items"] as const,
   meals: ["meal_logs"] as const,
@@ -41,7 +42,7 @@ export const keys = {
 };
 
 // Anything that changes tracked data also changes the dashboard, weekly summary and day plan.
-const derived: QueryKey[] = [keys.dashboard, keys.weekly, ["plan"], keys.energy, keys.challenges];
+const derived: QueryKey[] = [keys.dashboard, keys.weekly, keys.days, ["plan"], keys.energy, keys.challenges];
 
 function useInvalidating<TVars, TData>(fn: (v: TVars) => Promise<TData>, ...affected: QueryKey[]) {
   const qc = useQueryClient();
@@ -72,6 +73,10 @@ export const useDashboard = (date?: string) =>
 /** The Monday to Sunday week that contains `weekOf` (default: this week). */
 export const useWeeklySummary = (weekOf?: string) =>
   useQuery({ queryKey: [...keys.weekly, weekOf ?? "this"], queryFn: () => api.get<WeeklySummary>("/summaries/weekly", { week_of: weekOf }) });
+
+/** Calories eaten per day from `from` to `to` (both included), with what is needed to colour the days. */
+export const useDays = (from: string, to: string, enabled = true) =>
+  useQuery({ queryKey: [...keys.days, from, to], queryFn: () => api.get<DaySummaries>("/summaries/days", { from, to }), enabled, placeholderData: keepPreviousData });
 
 export const usePlan = (date: string) =>
   useQuery({ queryKey: keys.plan(date), queryFn: () => api.get<{ date: string; data: PlanEntry[] }>("/plan", { date }) });

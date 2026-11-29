@@ -54,7 +54,7 @@ RSpec.describe ActivityRecalibration do
     steps_for(20, 11_000)
 
     user.update_column(:coach_safety_until, 1.day.from_now)
-    expect(suggestion).to be_nil
+    expect(suggestion).to be_present # more steps: a higher target, which wellbeing mode allows
     user.update_column(:coach_safety_until, nil)
 
     user.update_column(:health_nudge_dismissed_at, now - 10.days)
@@ -87,5 +87,13 @@ RSpec.describe ActivityRecalibration do
       get "/api/v1/health/activity_suggestion", headers: headers
       expect(json["suggestion"]).to be_nil
     end
+  end
+
+  it "never suggests a lower target in wellbeing mode" do
+    user.profile.update!(activity_level: "active")
+    steps_for(20, 2_000)
+    expect(suggestion&.suggested_calorie_target).to be < user.profile.daily_calorie_target
+    user.update_column(:coach_safety_until, 1.day.from_now)
+    expect(described_class.new(user.reload, now: now).call).to be_nil
   end
 end

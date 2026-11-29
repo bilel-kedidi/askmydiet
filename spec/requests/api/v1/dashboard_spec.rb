@@ -19,7 +19,7 @@ RSpec.describe "Dashboard and summaries", type: :request do
 
       get "/api/v1/dashboard", headers: headers
 
-      expect(json["calories"]).to eq("consumed" => 1000, "target" => 2000, "remaining" => 1000)
+      expect(json["calories"]).to eq("consumed" => 1000, "target" => 2000, "remaining" => 1000, "burned" => nil)
       expect(json["workouts_done"]).to eq(1)
       expect(json["weight"]).to include("latest_kg" => 85.0, "progress_pct" => 50.0)
     end
@@ -77,7 +77,7 @@ RSpec.describe "Dashboard and summaries", type: :request do
       user.profile.update!(start_weight_kg: 90)
       user.enter_coach_safety_mode!
       get "/api/v1/dashboard", headers: headers
-      expect(json["macros"]["targets"]).to be_nil
+      expect(json["macros"]["targets"]).to be_present # shown in wellbeing mode too
     end
 
     it "has no shares before any macros are logged" do

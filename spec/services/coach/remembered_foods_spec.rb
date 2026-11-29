@@ -70,9 +70,9 @@ RSpec.describe "Coach remembered foods" do
     expect(user.meal_logs.new(name: "x", calories: 1, meal_type: "snack", saved_food: other)).not_to be_valid
   end
 
-  it "keeps remembered foods out of the context in wellbeing mode" do
+  it "keeps remembered foods in the context in wellbeing mode, so \"I had a Yopro\" can still be logged" do
     tools.execute("remember_food", { "name" => "Yopro", "calories" => 190 })
     user.enter_coach_safety_mode!
-    expect(context.call).not_to include("Yopro")
+    expect(context.call).to include("Yopro")
   end
 end

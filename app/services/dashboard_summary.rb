@@ -12,7 +12,7 @@ class DashboardSummary
 
     {
       date: @date,
-      calories: { consumed: consumed, target: target, remaining: target && (target - consumed) },
+      calories: { consumed: consumed, target: target, remaining: target && (target - consumed), burned: burned },
       macros: macros,
       water: { consumed_ml: @user.water_logs.where(logged_on: @date).sum(:amount_ml), target_ml: profile&.water_target_ml },
       activity: activity,
@@ -70,6 +70,9 @@ class DashboardSummary
     STREAK_MILESTONES.reverse.find { |m| streak >= m }
   end
 
+  # Estimated energy burned that day (resting + exercise); nil without the profile details it needs.
+  def burned = EnergyBalance.new(@user, @date..@date).days.first&.dig(:burned)
+
   # Yesterday's log had food but very little; only shown on today's dashboard.
   def low_intake
     return @low_intake if defined?(@low_intake)
@@ -97,10 +100,8 @@ class DashboardSummary
       protein_tip: protein_tip }
   end
 
-  # nil unless the last week shows protein clearly below a rough guide (and the user is not in wellbeing mode).
+  # nil unless the last week shows protein clearly below a rough guide.
   def protein_tip
-    return if @user.coach_safety_mode?
-
     i = NutritionInsights.new(@user, date: @date).call
     return unless i[:enough] && i[:protein_low]
 
@@ -112,11 +113,8 @@ class DashboardSummary
   FAT_SHARE = 0.27
 
   # A guide, not a prescription: protein from body weight and goal (capped at 35% of calories so a heavy user is not
-  # sent to 250 g), fat at 27% of calories, carbohydrates fill the rest. Nil without a calorie target and a weight, and
-  # never shown in wellbeing mode (no numbers or targets for someone who is struggling).
+  # sent to 250 g), fat at 27% of calories, carbohydrates fill the rest. Nil without a calorie target and a weight.
   def macro_targets
-    return if @user.coach_safety_mode?
-
     profile = @user.profile
     kcal = profile&.daily_calorie_target
     weight = (@user.weigh_ins.order(measured_on: :desc).first&.weight_kg || profile&.start_weight_kg)&.to_f

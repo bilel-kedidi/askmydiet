@@ -79,7 +79,10 @@
     "pickRange": "Choisis une heure entre le début du jeûne et maintenant.",
     "wellbeingLimit": "Pour l'instant, les jeûnes sont limités à {{n}} heures. Manger régulièrement compte le plus en ce moment.",
     "wellbeingStop": "Tu as atteint {{n}} heures. Pour l'instant c'est la limite : il est temps de terminer ce jeûne et de manger quelque chose qui te fait plaisir.",
-    "wellbeingLocked": "En pause pour l'instant"
+    "wellbeingLocked": "En pause pour l'instant",
+    "longTitle": "Un jeûne long",
+    "longBody": "Jeûner {{n}} heures peut provoquer des vertiges, de la faiblesse et un manque de sels dans le sang. Parles-en d'abord à un médecin, surtout si tu as du diabète, prends un traitement, es enceinte ou as eu un trouble alimentaire. Continue à boire de l'eau et arrête si tu te sens mal.",
+    "longConfirm": "Commencer quand même"
   },
   "promo": {
     "tag": "AskMyDiet Premium",

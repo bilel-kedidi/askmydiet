@@ -13,5 +13,6 @@ import weekly from "./weekly.json";
 import steps from "./steps.json";
 import challenges from "./challenges.json";
 import care from "./care.json";
+import calendar from "./calendar.json";
 
-export default { common, lib, auth, apiErrors, fields, onboarding, nutrition, screens, forms, ...fasting, ...extras, ...weekly, ...steps, ...challenges, ...care };
+export default { common, lib, auth, apiErrors, fields, onboarding, nutrition, screens, forms, ...fasting, ...extras, ...weekly, ...steps, ...challenges, ...care, ...calendar };

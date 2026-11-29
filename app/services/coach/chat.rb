@@ -53,7 +53,7 @@ module Coach
 
     def run_model(safe, user_message)
       system = system_blocks(safe)
-      tools = safe ? [] : Tools::DEFINITIONS
+      tools = Tools::DEFINITIONS # wellbeing mode keeps every ability; only the rules get gentler
       tool_runner = Tools.new(@user)
       messages = history(user_message)
       text = +""
@@ -154,7 +154,7 @@ module Coach
 
     # Static rules first (cached with the tool list), volatile context last.
     def system_blocks(safe)
-      rules = safe ? Prompts::SAFE_MODE : Prompts::SYSTEM
+      rules = safe ? "#{Prompts::SYSTEM}\n#{Prompts::WELLBEING}" : Prompts::SYSTEM
       [ { type: "text", text: rules, cache_control: { type: "ephemeral" } },
         { type: "text", text: "CONTEXT\n#{ContextBuilder.new(@user, conversation: @conversation, now: @now, reply_language: @reply_language).call}" } ]
     end

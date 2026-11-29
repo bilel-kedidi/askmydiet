@@ -79,7 +79,10 @@
     "pickRange": "Elige una hora entre el inicio del ayuno y ahora.",
     "wellbeingLimit": "Por ahora, los ayunos se limitan a {{n}} horas. Lo más importante ahora es comer con regularidad.",
     "wellbeingStop": "Has llegado a {{n}} horas. Por ahora es el límite: es momento de terminar este ayuno y comer algo que te guste.",
-    "wellbeingLocked": "En pausa por ahora"
+    "wellbeingLocked": "En pausa por ahora",
+    "longTitle": "Un ayuno largo",
+    "longBody": "Ayunar {{n}} horas puede causar mareos, debilidad y falta de sales en la sangre. Habla antes con un médico, sobre todo si tienes diabetes, tomas medicación, estás embarazada o has tenido un trastorno alimentario. Sigue bebiendo agua y para si te encuentras mal.",
+    "longConfirm": "Empezar igualmente"
   },
   "promo": {
     "tag": "AskMyDiet Premium",

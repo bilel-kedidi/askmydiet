@@ -79,7 +79,10 @@
     "pickRange": "Orucun başlangıcı ile şimdi arasında bir saat seç.",
     "wellbeingLimit": "Şimdilik oruçlar {{n}} saatle sınırlı. Şu an en önemlisi düzenli yemek.",
     "wellbeingStop": "{{n}} saate ulaştın. Şimdilik sınır bu: bu orucu bitirip sevdiğin bir şey yeme zamanı.",
-    "wellbeingLocked": "Şimdilik duraklatıldı"
+    "wellbeingLocked": "Şimdilik duraklatıldı",
+    "longTitle": "Uzun bir oruç",
+    "longBody": "{{n}} saat oruç tutmak baş dönmesi, halsizlik ve kanda tuz eksikliğine yol açabilir. Özellikle diyabetin varsa, ilaç kullanıyorsan, hamileysen ya da yeme bozukluğu yaşadıysan önce bir doktorla konuş. Su içmeye devam et ve kendini kötü hissedersen bırak.",
+    "longConfirm": "Yine de başla"
   },
   "promo": {
     "tag": "AskMyDiet Premium",

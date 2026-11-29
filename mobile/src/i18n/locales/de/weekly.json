@@ -22,6 +22,7 @@
       "orange": "1 Orange",
       "apple": "1 Apfel",
       "yogurt": "Naturjoghurt 0 %"
-    }
+    },
+    "noCatchUp": "Du musst nichts ausgleichen. Mach einfach mit deinen üblichen Mahlzeiten weiter, schon bei der nächsten."
   }
 }

@@ -74,12 +74,11 @@ RSpec.describe "Meal estimates and photos", type: :request do
       expect(json["error"]["code"]).to eq("estimate_unavailable")
     end
 
-    it "is disabled in wellbeing mode" do
+    it "still works in wellbeing mode: logging meals is never blocked" do
       user.enter_coach_safety_mode!
       stub_llm
       post "/api/v1/meal_estimates", headers: headers, params: { description: "x" }
-      expect(response).to have_http_status(:service_unavailable)
-      expect(json["error"]["message"]).to match(/wellbeing/)
+      expect(response).to have_http_status(:ok)
     end
 
     it "limits estimates per day and per minute" do

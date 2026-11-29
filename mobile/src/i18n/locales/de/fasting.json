@@ -79,7 +79,10 @@
     "pickRange": "Wähle eine Zeit zwischen dem Beginn des Fastens und jetzt.",
     "wellbeingLimit": "Fasten ist vorerst auf {{n}} Stunden begrenzt. Regelmäßig zu essen ist gerade am wichtigsten.",
     "wellbeingStop": "Du hast {{n}} Stunden erreicht. Das ist vorerst die Grenze: Zeit, dieses Fasten zu beenden und etwas zu essen, das dir schmeckt.",
-    "wellbeingLocked": "Vorerst pausiert"
+    "wellbeingLocked": "Vorerst pausiert",
+    "longTitle": "Ein langes Fasten",
+    "longBody": "{{n}} Stunden Fasten kann Schwindel, Schwäche und zu wenig Salze im Blut verursachen. Sprich vorher mit einer Ärztin oder einem Arzt, besonders bei Diabetes, Medikamenten, Schwangerschaft oder einer früheren Essstörung. Trink weiter Wasser und hör auf, wenn es dir nicht gut geht.",
+    "longConfirm": "Trotzdem starten"
   },
   "promo": {
     "tag": "AskMyDiet Premium",

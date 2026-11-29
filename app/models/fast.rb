@@ -7,8 +7,8 @@ class Fast < ApplicationRecord
   PREMIUM_PROTOCOLS = { "18_6" => 18, "20_4" => 20, "omad" => 23 }.freeze
   PROTOCOLS = FREE_PROTOCOLS.merge(PREMIUM_PROTOCOLS).merge("custom" => nil).freeze
   CUSTOM_RANGE = 1..72
-  # While wellbeing mode is on, fasts stay within a normal overnight-plus-breakfast gap: no long fasts.
-  WELLBEING_MAX_HOURS = 14
+  # While wellbeing mode is on, fasts go up to 16:8 at most: no 18:6, 20:4, OMAD or long custom fasts.
+  WELLBEING_MAX_HOURS = 16
   CLOCK_SKEW = 2.minutes # a phone clock may run slightly ahead of the server
   # A meal logged this soon after the start is most likely the last one before the fast.
   MEAL_GRACE = 1.hour

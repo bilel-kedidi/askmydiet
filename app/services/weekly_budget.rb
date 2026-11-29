@@ -3,7 +3,8 @@
 # What does not fit is simply let go; the app never asks anyone to starve a binge back. Computed from the logs on every
 # request, nothing is stored and the user's real daily target never changes.
 #
-# Nil without a calorie target or a meal this week, for gain goals, and in wellbeing mode.
+# Nil without a calorie target or a meal this week, and for gain goals. In wellbeing mode the budget is shown but there is
+# no catch-up plan: eating less on the next days to make up for a big one is the pattern to avoid.
 class WeeklyBudget
   TOLERANCE = 100      # kcal over that is just noise
   MAX_CUT_SHARE = 0.15 # of the daily target
@@ -21,8 +22,6 @@ class WeeklyBudget
   end
 
   def call
-    return if @user.coach_safety_mode?
-
     profile = @user.profile
     @target = profile&.daily_calorie_target
     return unless @target && profile.goal_type != "gain"
@@ -35,11 +34,12 @@ class WeeklyBudget
     # Net of the earlier days (lighter days pay back heavier ones) plus whatever today is over by.
     excess = (@from...@date).sum { |d| counted(d) - @target } + today_over
     over = excess > TOLERANCE ? excess : 0
-    cut, open_days = spread(over, consumed, today_over)
+    cut, open_days = @user.coach_safety_mode? ? [ 0, [] ] : spread(over, consumed, today_over)
     adjusted = @target - cut
 
     {
       status: status(today_over, over),
+      wellbeing_mode: @user.coach_safety_mode?,
       from: @from, to: @to,
       daily_target: @target,
       weekly_budget: @target * 7,

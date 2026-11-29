@@ -43,8 +43,7 @@ RSpec.describe "Eating too little" do
     expect(DashboardSummary.new(user).today[:low_intake_yesterday]).to be(true)
     expect(Coach::ContextBuilder.new(user).call).to include("LOW INTAKE: yesterday's log totals 500 kcal")
     user.enter_coach_safety_mode!
-    context = Coach::ContextBuilder.new(user.reload).call
-    expect(context).to include("very little food").and(satisfy { |c| !c.include?("500") })
+    expect(Coach::ContextBuilder.new(user.reload).call).to include("LOW INTAKE") # also in wellbeing mode
   end
 
   describe "a single small meal (eating once a day, on the OMAD timer or not)" do

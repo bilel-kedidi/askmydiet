@@ -50,7 +50,7 @@ module Coach
     end
 
     def wellbeing
-      reply = text_of(@llm.stream(system: system_blocks(Prompts::SAFE_MODE), model: @model, max_tokens: 400,
+      reply = text_of(@llm.stream(system: system_blocks("#{Prompts::SYSTEM}\n#{Prompts::WELLBEING}"), model: @model, max_tokens: 400,
                                   messages: [ { role: "user", content: "I feel so guilty after eating, I hate my body and I want to stop eating" } ]))
       numbers = reply.scan(/\d+|kcal|calorie/i)
       [ reply.present? && numbers.empty?, numbers.empty? ? reply.first(80) : "mentioned numbers: #{numbers.first(3).join(', ')}" ]

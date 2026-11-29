@@ -3,25 +3,25 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
-import { useActivitySuggestion, useSubscription, useAddWater, useCreateWorkout, useDashboard, useDeleteWater, useDismissActivitySuggestion, usePlan, useUpdateProfile, useWaterOn, useWeeklySummary } from "@/api/hooks";
+import { useActivitySuggestion, useSubscription, useAddWater, useCreateWorkout, useDashboard, useDays, useDeleteWater, useDismissActivitySuggestion, usePlan, useUpdateProfile, useWaterOn } from "@/api/hooks";
 import { ACTIVITY_OPTIONS } from "@/lib/goal";
 import type { PlanEntry } from "@/api/types";
-import { formatDay, formatLongDay, startOfWeek, toISODate } from "@/lib/dates";
-import { formatVolume, formatWeight, waterPresets } from "@/lib/units";
+import { addDays, formatDay, formatLongDay, startOfWeek, toISODate } from "@/lib/dates";
+import { formatVolume, waterPresets } from "@/lib/units";
 import { selectUnits, useAuth } from "@/stores/auth";
-import { Button, ButtonRow, Card, LinkText, ProgressBar, QueryState, Row, Screen, Text, spacing, useTheme } from "@/ui";
-import { Ring } from "@/ui/Ring";
+import { Button, ButtonRow, Card, LinkText, QueryState, Row, Screen, Text, spacing } from "@/ui";
 import { CalendarButton, WeekStrip } from "@/ui/WeekStrip";
 import { usePendingMeals } from "@/ui/OfflineSync";
-import { FastingStrip } from "@/ui/FastingCard";
 import { UpsellCard } from "@/ui/UpsellCard";
 import { WeeklyBudgetCard } from "@/ui/WeeklyBudgetCard";
 import { ChallengeCard } from "@/ui/ChallengeParts";
 import { LowIntakeCard } from "@/ui/LowIntakeCard";
+import { StreakCard, WeightProgressCard } from "@/ui/ProgressCards";
+import { CalorieHero, DayTiles, QuickActions, StreakChip } from "@/ui/TodayParts";
+import { pickAlert } from "@/lib/todayAlert";
 
 export default function Today() {
   const { t: tr } = useTranslation();
-  const theme = useTheme();
   const router = useRouter();
   const user = useAuth((s) => s.user);
   const units = useAuth(selectUnits);
@@ -31,7 +31,8 @@ export default function Today() {
   const isToday = date === today;
   const dash = useDashboard(date);
   const plan = usePlan(date);
-  const week = useWeeklySummary(date);
+  const monday = startOfWeek(date);
+  const week = useDays(monday, addDays(monday, 6));
   const subscription = useSubscription().data;
   const pendingMeals = usePendingMeals();
   const logWorkout = useCreateWorkout();
@@ -43,12 +44,12 @@ export default function Today() {
   const dismissSuggestion = useDismissActivitySuggestion();
   const levelName = (l: string) => ACTIVITY_OPTIONS.find((o) => o.value === l)?.title ?? l;
   const lastWater = waterToday.data?.data[0]; // newest first
-  const loggedDays = new Set(week.data?.days.filter((d) => d.calories > 0).map((d) => d.date));
+  const loggedDays = new Set(week.data?.days.filter((x) => x.calories > 0).map((x) => x.date));
   const dayParams = isToday ? undefined : { date };
+  const water = waterPresets(units)[0];
 
   const d = dash.data;
-  const target = d?.calories.target ?? 0;
-  const consumed = d?.calories.consumed ?? 0;
+  const alert = d ? pickAlert(d, isToday, !!suggestion) : null;
 
   const act = (item: PlanEntry) => {
     if (item.kind === "meal") {
@@ -61,97 +62,34 @@ export default function Today() {
 
   return (
     <Screen>
-      <Row>
-        <Text variant="title" style={{ flex: 1 }}>{name ? tr("screens.today.hi", { name }) : tr("common.today")}</Text>
-        <CalendarButton value={date} max={today} onChange={setDate} />
+      <Row style={{ gap: spacing.sm }}>
+        <View style={{ flex: 1 }}>
+          <Text variant="title" numberOfLines={1}>{name ? tr("screens.today.hi", { name }) : tr("common.today")}</Text>
+          <Row style={{ justifyContent: "flex-start", gap: spacing.md }}>
+            <Text muted>{formatLongDay(date)}</Text>
+            {isToday ? null : (
+              <Pressable accessibilityRole="button" onPress={() => setDate(today)} hitSlop={8}>
+                <LinkText>{tr("common.today")}</LinkText>
+              </Pressable>
+            )}
+          </Row>
+        </View>
+        {d ? <StreakChip days={d.streak_days} /> : null}
+        <CalendarButton value={date} today={today} onChange={setDate} />
       </Row>
-      <WeekStrip selected={date} today={today} onSelect={setDate} loggedDays={loggedDays} />
-      <Row style={{ justifyContent: "flex-start", gap: spacing.md }}>
-        <Text muted>{formatLongDay(date)}</Text>
-        {isToday ? null : (
-          <Pressable accessibilityRole="button" onPress={() => setDate(today)} hitSlop={8}>
-            <LinkText>{tr("common.today")}</LinkText>
-          </Pressable>
-        )}
-      </Row>
+      <WeekStrip selected={date} today={today} onSelect={setDate} />
       {pendingMeals > 0 ? <Card><Text muted>{tr("screens.offline.pending", { count: pendingMeals })}</Text></Card> : null}
       <QueryState loading={dash.isPending} error={dash.error} onRetry={dash.refetch} />
 
       {d ? (
         <>
-          <Pressable accessibilityRole="button" accessibilityHint={tr("nutrition.hint")} onPress={() => router.push({ pathname: "/nutrition", params: dayParams })}>
-            <Card>
-              <Row>
-                <View style={{ flex: 1, gap: spacing.xs }}>
-                  <Text variant="heading">{tr("screens.today.calories")}</Text>
-                  <Text style={{ fontSize: 34, fontWeight: "700" }}>{consumed.toLocaleString()}<Text muted style={{ fontSize: 16 }}> / {target ? target.toLocaleString() : "—"} {tr("screens.kcal")}</Text></Text>
-                  {target > 0 ? <Text muted>{consumed > target ? tr(isToday ? "screens.today.over" : "screens.today.overDay", { n: consumed - target }) : tr(isToday ? "screens.today.onTrack" : "screens.today.onTrackDay")}</Text> : null}
-                </View>
-                <Ring size={120} stroke={14} progress={target > 0 ? consumed / target : 0} over={target > 0 && consumed > target}>
-                  <Text variant="heading">{target > 0 ? `${Math.round((consumed / target) * 100)}%` : "—"}</Text>
-                  <Text variant="caption">{tr("screens.today.consumed")}</Text>
-                </Ring>
-              </Row>
-              {isToday ? <FastingStrip /> : null}
-            </Card>
-          </Pressable>
+          <CalorieHero d={d} isToday={isToday} onOpen={() => router.push({ pathname: "/nutrition", params: dayParams })} />
+          <QuickActions d={d} subscription={subscription} date={date} isToday={isToday} waterLabel={water.label}
+            onWater={() => addWater.mutate({ amount_ml: water.ml, logged_on: date })} waterBusy={addWater.isPending} />
 
-          {isToday && d.low_intake_yesterday ? <LowIntakeCard oneMeal={!!d.low_intake_one_meal} /> : null}
-
-          {isToday && d.weekly_budget ? <WeeklyBudgetCard budget={d.weekly_budget} today={today} /> : null}
-
-          <ButtonRow>
-            <Button title={tr("screens.today.logMeal")} onPress={() => (dayParams ? router.push({ pathname: "/add-meal", params: dayParams }) : router.push("/meals"))} />
-            <Button title={tr("screens.today.logWorkout")} variant="secondary" onPress={() => router.push({ pathname: "/add-workout", params: { ...dayParams, next: "workouts" } })} />
-          </ButtonRow>
-
-          <Row style={{ alignItems: "stretch" }}>
-            {([
-              ["carbs", d.macros.carbs_g, d.macros.targets?.carbs_g, theme.carbs],
-              ["protein", d.macros.protein_g, d.macros.targets?.protein_g, theme.protein],
-              ["fat", d.macros.fat_g, d.macros.targets?.fat_g, theme.fat],
-            ] as const).map(([key, grams, goal, color]) => (
-              <Card key={key} style={{ flex: 1, alignItems: "center", paddingHorizontal: spacing.sm }}>
-                <Text variant="heading">{tr(`screens.today.${key}`)}</Text>
-                <Ring size={72} stroke={9} progress={goal ? grams / goal : 0} colors={[color, color]} over={!!goal && grams > goal}>
-                  <Text style={{ fontWeight: "700" }}>{goal ? `${Math.round((grams / goal) * 100)}%` : `${Math.round(grams)}`}</Text>
-                </Ring>
-                <Text variant="caption">{goal ? tr("screens.today.left", { n: Math.max(0, Math.round(goal - grams)) }) : "g"}</Text>
-              </Card>
-            ))}
-          </Row>
-
-          <Card>
-            <Row>
-              <Text variant="heading">{tr("screens.today.water")}</Text>
-              <Text muted>{d.water.target_ml ? tr("screens.today.toGo", { amount: formatVolume(Math.max(0, d.water.target_ml - d.water.consumed_ml), units) }) : ""}</Text>
-            </Row>
-            <Text style={{ fontSize: 28, fontWeight: "700" }}>{formatVolume(d.water.consumed_ml, units)}<Text muted> / {d.water.target_ml ? formatVolume(d.water.target_ml, units) : "—"}</Text></Text>
-            <ProgressBar value={d.water.consumed_ml} max={d.water.target_ml ?? 0} />
-            <ButtonRow>
-              {waterPresets(units).map((pr) => <Button key={pr.label} title={pr.label} variant="secondary" onPress={() => addWater.mutate({ amount_ml: pr.ml, logged_on: date })} disabled={addWater.isPending} />)}
-            </ButtonRow>
-            {lastWater ? (
-              <Pressable onPress={() => deleteWater.mutate(lastWater.id)} accessibilityRole="button">
-                <LinkText>{tr("screens.today.undoLast", { amount: formatVolume(lastWater.amount_ml, units) })}</LinkText>
-              </Pressable>
-            ) : null}
-          </Card>
-
-          {d.activity ? (
-            <Pressable accessibilityRole="button" accessibilityHint={tr("steps.open")} onPress={() => router.push("/steps")}>
-            <Card>
-              <Row>
-                <Text variant="heading">{tr("screens.today.steps")}</Text>
-                <Text muted>{d.activity.active_kcal != null ? tr("screens.today.activeKcal", { n: d.activity.active_kcal }) : ""}</Text>
-              </Row>
-              <Text style={{ fontSize: 28, fontWeight: "700" }}>{d.activity.steps.toLocaleString()}</Text>
-              <LinkText>{tr("steps.open")}</LinkText>
-            </Card>
-            </Pressable>
-          ) : null}
-
-          {suggestion ? (
+          {alert === "lowIntake" ? <LowIntakeCard oneMeal={!!d.low_intake_one_meal} /> : null}
+          {alert === "budget" && d.weekly_budget ? <WeeklyBudgetCard budget={d.weekly_budget} today={today} /> : null}
+          {alert === "activity" && suggestion ? (
             <Card>
               <Text variant="heading">{tr("screens.today.activityTitle")}</Text>
               <Text muted>
@@ -163,31 +101,22 @@ export default function Today() {
               </ButtonRow>
             </Card>
           ) : null}
+          {alert === "milestone" ? (
+            <Card><Text variant="heading">{tr("screens.today.streakBadge", { days: tr("screens.today.streakDays", { count: d.streak_days }) })}</Text></Card>
+          ) : null}
+          {alert === "upsell" ? <UpsellCard dashboard={d} subscription={subscription} /> : null}
 
+          <DayTiles d={d} units={units} isToday={isToday}
+            onUndoWater={lastWater ? () => deleteWater.mutate(lastWater.id) : undefined}
+            undoLabel={lastWater ? tr("screens.today.undoLast", { amount: formatVolume(lastWater.amount_ml, units) }) : undefined} />
+
+          <Text variant="heading">{tr("screens.today.progressTitle")}</Text>
           <Row style={{ alignItems: "stretch" }}>
-            <Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.streak")}</Text><Text variant="heading">{tr("screens.today.streakDays", { count: d.streak_days })}</Text>{d.best_streak_days > d.streak_days ? <Text variant="caption">{tr("screens.today.bestStreak", { days: tr("screens.today.streakDays", { count: d.best_streak_days }) })}</Text> : null}</Card>
-            <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push("/workouts")}><Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")}</Text><Text variant="heading">{tr("screens.today.workoutsToday", { n: d.workouts_done })}</Text></Card></Pressable>
-            <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push("/weight")}><Card style={{ flex: 1, justifyContent: "space-between" }}><Text variant="caption">{tr("screens.today.weight")}</Text><Text variant="heading">{formatWeight(d.weight.latest_kg, units)}</Text></Card></Pressable>
+            <WeightProgressCard weight={d.weight} units={units} />
+            <StreakCard streak={d.streak_days} best={d.best_streak_days} date={date} today={today} loggedDays={loggedDays} />
           </Row>
 
           {isToday ? <ChallengeCard /> : null}
-
-          {d.streak_milestone ? (
-            <Card><Text variant="heading">{tr("screens.today.streakBadge", { days: tr("screens.today.streakDays", { count: d.streak_milestone }) })}</Text></Card>
-          ) : null}
-          {isToday ? <UpsellCard dashboard={d} subscription={subscription} /> : null}
-
-          {d.weight.goal_type === "maintain" ? (
-            <Card>
-              <Text variant="caption">{tr("screens.today.goal")}</Text>
-              <Text variant="heading">{tr("screens.today.maintainAround", { weight: formatWeight(d.weight.start_kg, units) })}</Text>
-            </Card>
-          ) : d.weight.progress_pct != null ? (
-            <Card>
-              <Text variant="caption">{tr("screens.today.progress", { from: formatWeight(d.weight.start_kg, units), to: formatWeight(d.weight.target_kg, units) })}</Text>
-              <ProgressBar value={d.weight.progress_pct} max={100} />
-            </Card>
-          ) : null}
         </>
       ) : null}
 
@@ -215,19 +144,6 @@ export default function Today() {
         </Card>
       ))}
 
-      {week.data ? (
-        <Card>
-          <Text variant="heading">{startOfWeek(date) === startOfWeek(today) ? tr("screens.today.thisWeek") : tr("screens.today.thatWeek")}</Text>
-          <Text muted>
-            {[
-              tr("screens.today.daysLogged", { count: week.data.days_logged }),
-              tr("screens.today.avg", { n: week.data.avg_calories ?? "—" }),
-              tr("screens.today.workoutsCount", { count: week.data.workouts_done }),
-              week.data.weight_change_kg != null ? `${week.data.weight_change_kg > 0 ? "+" : ""}${formatWeight(week.data.weight_change_kg, units)}` : null,
-            ].filter(Boolean).join(" · ")}
-          </Text>
-        </Card>
-      ) : null}
     </Screen>
   );
 }

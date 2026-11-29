@@ -7,7 +7,7 @@
   "coach": {
     "couldntAnswer": "Le coach n'a pas pu répondre. Réessaie d'envoyer ton message.",
     "dailyLimit": "Tu as atteint la limite de messages au coach pour aujourd'hui.",
-    "gentle": "Je reste tout en douceur pour le moment : pas de chiffres ni de plans. Si tu traverses une période difficile, en parler à un médecin ou à un service d'aide aux troubles alimentaires peut vraiment aider.",
+    "gentle": "Le mode bien-être est actif, alors je reste tout en douceur. Si tu traverses une période difficile, en parler à un médecin ou à un service d'aide aux troubles alimentaires peut vraiment aider.",
     "seePremium": "Découvrir Premium pour plus de messages",
     "empty": "Dis bonjour ! Raconte-moi ce que tu as mangé, comment s'est passé ton entraînement, ou demande de l'aide pour ajuster ton plan.",
     "failedItem": "Le coach n'a pas pu répondre à celui-ci. Réessaie de l'envoyer.",

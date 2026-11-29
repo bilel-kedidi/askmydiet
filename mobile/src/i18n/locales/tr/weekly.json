@@ -22,6 +22,7 @@
       "orange": "1 portakal",
       "apple": "1 elma",
       "yogurt": "Sade yağsız yoğurt"
-    }
+    },
+    "noCatchUp": "Telafi etmene gerek yok. Bir sonraki öğünden başlayarak her zamanki öğünlerine dön yeter."
   }
 }

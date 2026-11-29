@@ -22,6 +22,7 @@
       "orange": "1 orange",
       "apple": "1 pomme",
       "yogurt": "Yaourt nature 0 %"
-    }
+    },
+    "noCatchUp": "Pas besoin de compenser. Reviens simplement à tes repas habituels, dès le prochain."
   }
 }

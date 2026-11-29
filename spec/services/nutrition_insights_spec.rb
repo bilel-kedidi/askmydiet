@@ -34,11 +34,11 @@ RSpec.describe NutritionInsights do
     expect(described_class.new(user).call[:frequent_meals].first).to eq("rice bowl")
   end
 
-  it "feeds the coach context, but not in wellbeing mode" do
+  it "feeds the coach context, in wellbeing mode too" do
     4.times { |i| eat(i, protein: 50) }
     expect(Coach::ContextBuilder.new(user).call).to include("Intake, last 7 days", "BELOW it", "rice bowl")
     user.enter_coach_safety_mode!
-    expect(Coach::ContextBuilder.new(user).call).not_to include("Intake, last 7 days")
+    expect(Coach::ContextBuilder.new(user).call).to include("Intake, last 7 days")
   end
 
   it "gives the app a protein tip only when protein is low" do

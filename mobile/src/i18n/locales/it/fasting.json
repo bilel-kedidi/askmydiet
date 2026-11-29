@@ -79,7 +79,10 @@
     "pickRange": "Scegli un'ora tra l'inizio del digiuno e adesso.",
     "wellbeingLimit": "Per ora i digiuni sono limitati a {{n}} ore. Adesso la cosa più importante è mangiare con regolarità.",
     "wellbeingStop": "Hai raggiunto {{n}} ore. Per ora è il limite: è il momento di terminare questo digiuno e mangiare qualcosa che ti piace.",
-    "wellbeingLocked": "In pausa per ora"
+    "wellbeingLocked": "In pausa per ora",
+    "longTitle": "Un digiuno lungo",
+    "longBody": "Digiunare {{n}} ore può causare capogiri, debolezza e carenza di sali nel sangue. Parlane prima con un medico, soprattutto se hai il diabete, prendi farmaci, sei incinta o hai avuto un disturbo alimentare. Continua a bere acqua e fermati se ti senti male.",
+    "longConfirm": "Inizia comunque"
   },
   "promo": {
     "tag": "AskMyDiet Premium",

@@ -111,19 +111,19 @@ RSpec.describe "Fasting", type: :request do
   describe "in wellbeing mode" do
     before { user.enter_coach_safety_mode! }
 
-    it "locks fasts longer than 14 hours, even for premium, and never sends to the paywall" do
+    it "locks fasts longer than 16 hours, even for premium, and never sends to the paywall" do
       user.apply_entitlement!(plan: "premium")
       get "/api/v1/fasts/current", headers: headers
-      expect(json["wellbeing_max_hours"]).to eq(14)
+      expect(json["wellbeing_max_hours"]).to eq(16)
       locked = json["protocols"].to_h { |p| [ p["key"], p["locked"] ] }
-      expect(locked).to include("12_12" => nil, "14_10" => nil, "16_8" => "wellbeing", "omad" => "wellbeing", "custom" => "wellbeing")
+      expect(locked).to include("12_12" => nil, "14_10" => nil, "16_8" => nil, "18_6" => "wellbeing", "omad" => "wellbeing", "custom" => "wellbeing")
 
-      start("16_8")
+      start("18_6")
       expect(response).to have_http_status(:forbidden)
-      expect(json["error"]).to include("code" => "wellbeing_paused", "message" => "While wellbeing mode is on, fasts are limited to 14 hours.")
+      expect(json["error"]).to include("code" => "wellbeing_paused", "message" => "While wellbeing mode is on, fasts are limited to 16 hours.")
       start("custom", target_hours: 48)
       expect(response).to have_http_status(:forbidden)
-      start("14_10")
+      start("16_8")
       expect(response).to have_http_status(:created)
     end
   end

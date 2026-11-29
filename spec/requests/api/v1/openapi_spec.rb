@@ -583,7 +583,8 @@ RSpec.describe "API v1 docs", type: :request do
       response "200", "ok" do
         schema type: :object, properties: {
           date: { type: :string, format: :date },
-          calories: { type: :object, properties: { consumed: { type: :integer }, target: { type: :integer, nullable: true }, remaining: { type: :integer, nullable: true } } },
+          calories: { type: :object, properties: { consumed: { type: :integer }, target: { type: :integer, nullable: true }, remaining: { type: :integer, nullable: true },
+                                                   burned: { type: :integer, nullable: true, description: "Estimated resting energy plus exercise; null without height, age and sex" } } },
           workouts_done: { type: :integer }, streak_days: { type: :integer, description: "Consecutive days with a meal logged" },
           best_streak_days: { type: :integer, description: "Longest run of logged days so far" },
           wellbeing_mode: { type: :boolean, description: "True while the user is in wellbeing mode (no targets, no upsells)" },
@@ -601,6 +602,24 @@ RSpec.describe "API v1 docs", type: :request do
                            } },
           weight: { type: :object, properties: { latest_kg: { type: :number, nullable: true }, start_kg: { type: :number, nullable: true },
                                                  target_kg: { type: :number, nullable: true }, progress_pct: { type: :number, nullable: true } } }
+        }
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/summaries/days" do
+    get "Calories eaten per day, to colour a week strip or month calendar" do
+      tags "Dashboard"
+      security [ { bearer: [] } ]
+      produces "application/json"
+      parameter name: :from, in: :query, type: :string, format: :date, required: false, description: "Defaults to 6 days before `to`"
+      parameter name: :to, in: :query, type: :string, format: :date, required: false, description: "Defaults to the user's today; at most 62 days after `from`"
+      response "200", "ok" do
+        schema type: :object, required: %w[days], properties: {
+          target: { type: :integer, nullable: true }, goal_type: { type: :string, nullable: true }, wellbeing_mode: { type: :boolean },
+          low_intake_kcal: { type: :integer },
+          days: { type: :array, items: { type: :object, properties: { date: { type: :string, format: :date }, calories: { type: :integer } } } }
         }
         run_test!
       end

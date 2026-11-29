@@ -97,6 +97,10 @@ export async function cancelGoalReminder(): Promise<void> {
   }
 }
 
+/** Fasts longer than this get a health warning before they start (dizziness, electrolytes, medical conditions). */
+export const LONG_FAST_HOURS = 24;
+export const needsLongFastWarning = (hours: number | null | undefined) => (hours ?? 0) > LONG_FAST_HOURS;
+
 /** The body's typical stages by hours fasted; the screen lists them and highlights the current one. */
 export const STAGES = [
   { key: "fed", from: 0, to: 4 },

@@ -184,24 +184,23 @@ RSpec.describe Coach::Chat do
       expect(reply.content).to include("3114")
     end
 
-    it "uses the wellbeing prompt with no tools and no numbers after disordered-eating signals" do
-      user.profile.update!(daily_calorie_target: 2000, start_weight_kg: 90, target_weight_kg: 80)
+    it "adds the gentler wellbeing rules after disordered-eating signals, keeping every tool" do
       llm = FakeLlm.new([ FakeLlm.text("That sounds really hard. Would you consider talking to someone?") ])
       reply = run(llm, "I made myself throw up after dinner again")
 
       call = llm.calls.first
-      expect(call[:tools]).to be_empty
-      expect(call[:system].first[:text]).to include("wellbeing mode")
-      expect(call[:system].last[:text]).not_to match(/kcal|2000|90/)
+      expect(call[:tools]).to eq(Coach::Tools::DEFINITIONS)
+      expect(call[:system].first[:text]).to include("WELLBEING MODE", "Never refuse, skip or delay a log")
+      expect(call[:system].last[:text]).to include("Wellbeing mode facts")
       expect(reply.kind).to eq("safety")
       expect(user.reload.coach_safety_mode?).to be(true)
     end
 
-    it "stays in wellbeing mode on later turns" do
+    it "still logs what they eat in wellbeing mode" do
       user.enter_coach_safety_mode!
-      llm = FakeLlm.new([ FakeLlm.text("I'm here.") ])
-      run(llm, "what should I eat today?")
-      expect(llm.calls.first[:tools]).to be_empty
+      llm = FakeLlm.new([ FakeLlm.tool("log_meal", { name: "Sandwich", calories: 450, protein_g: 20, carbs_g: 50, fat_g: 15, meal_type: "lunch" }) ], [ FakeLlm.text("Logged your sandwich.") ])
+      run(llm, "I ate a sandwich")
+      expect(user.meal_logs.last).to have_attributes(name: "Sandwich", calories: 450)
     end
 
     it "lets the model flag a concern mid-turn" do

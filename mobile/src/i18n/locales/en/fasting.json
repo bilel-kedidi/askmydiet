@@ -79,7 +79,10 @@
     "pickRange": "Choose a time between the start of the fast and now.",
     "wellbeingLimit": "For now, fasts are limited to {{n}} hours. Eating regularly matters most right now.",
     "wellbeingStop": "You've reached {{n}} hours. For now that's the limit, so it's time to end this fast and have something you enjoy.",
-    "wellbeingLocked": "Paused for now"
+    "wellbeingLocked": "Paused for now",
+    "longTitle": "A long fast",
+    "longBody": "Fasting for {{n}} hours can cause dizziness, weakness and low salts in your blood. Talk to a doctor first, especially if you have diabetes, take medication, are pregnant or have had an eating disorder. Keep drinking water, and stop if you feel unwell.",
+    "longConfirm": "Start anyway"
   },
   "promo": {
     "tag": "AskMyDiet Premium",

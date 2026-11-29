@@ -76,6 +76,7 @@ Rails.application.routes.draw do
       get "coach_invites/:token", to: "coach_links#preview"
       resource :dashboard, only: :show
       resource :weekly_summary, only: :show, path: "summaries/weekly"
+      resource :day_summary, only: :show, path: "summaries/days"
       resources :reminders do
         post :defaults, on: :collection
       end

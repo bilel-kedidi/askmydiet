@@ -48,8 +48,6 @@ class MealEstimator
 
   # image: { data: <binary String>, media_type: "image/jpeg" } or nil
   def call(description: nil, image: nil)
-    raise Unavailable, "Calorie estimates are paused while you're in wellbeing mode." if @user.coach_safety_mode?
-
     response = @llm.complete(system: SYSTEM, messages: [ { role: "user", content: content(description, image) } ],
                              model: PlanLimits.for(@user).estimate_model, max_tokens: 4096, effort: "low", output_schema: SCHEMA)
     CoachUsage.record!(user: @user, conversation: nil, purpose: "meal_estimate", model: response.model, usage: response.usage)

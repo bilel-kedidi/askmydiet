@@ -28,6 +28,7 @@ class ActivityRecalibration
     current = @user.profile.activity_level
     suggested = step_toward(current, level_for(avg))
     return if suggested == current
+    return if @user.coach_safety_mode? && new_target(current, suggested) <= @user.profile.daily_calorie_target # never a lower target in wellbeing mode
 
     Suggestion.new(current_level: current, suggested_level: suggested, avg_steps: avg.round, days_with_data: count,
                    current_calorie_target: @user.profile.daily_calorie_target, suggested_calorie_target: new_target(current, suggested))
@@ -37,7 +38,7 @@ class ActivityRecalibration
 
   def eligible?
     p = @user.profile
-    @user.health_connected? && !@user.coach_safety_mode? && p.activity_level && p.sex && p.birth_date && p.height_cm && p.daily_calorie_target &&
+    @user.health_connected? && p.activity_level && p.sex && p.birth_date && p.height_cm && p.daily_calorie_target &&
       (@user.health_nudge_dismissed_at.nil? || @user.health_nudge_dismissed_at < @now - COOLDOWN)
   end
 

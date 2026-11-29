@@ -49,7 +49,7 @@ function savedFoodNote(f: SavedFood, tr: (key: string, o?: Record<string, unknow
 
 export default function AddMeal() {
   const AI = <AiTag />;
-  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string; date?: string; photo?: string }>();
+  const params = useLocalSearchParams<{ plan_item_id?: string; name?: string; calories?: string; meal_type?: string; protein_g?: string; carbs_g?: string; fat_g?: string; date?: string; photo?: string; scan?: string }>();
   const router = useRouter();
   const t = useTheme();
   const { t: tr } = useTranslation();
@@ -58,7 +58,7 @@ export default function AddMeal() {
   const qc = useQueryClient();
   const prefilled = !!params.name; // came from a plan item: just confirm
 
-  const [mode, setMode] = useState<Mode>(prefilled ? "manual" : params.photo ? "photo" : "search");
+  const [mode, setMode] = useState<Mode>(prefilled ? "manual" : params.photo ? "photo" : params.scan ? "scan" : "search");
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<MealEstimateResponse | null>(null);

@@ -44,7 +44,7 @@ export function WeeklyBudgetCard({ budget: b, today }: { budget: WeeklyBudget; t
           ) : null}
           {b.adjusted_target ? <Text style={{ fontWeight: "700" }}>{tr("weekly.plan", { kcal: num(b.adjusted_target), count: b.plan_days })}</Text> : null}
           {b.adjusted_target && b.leftover_kcal > 0 ? <Text muted>{tr("weekly.leftover", { n: num(b.leftover_kcal) })}</Text> : null}
-          {!covered && !b.adjusted_target ? <Text>{tr("weekly.newWeek")}</Text> : null}
+          {!covered && !b.adjusted_target ? <Text>{tr(b.wellbeing_mode ? "weekly.noCatchUp" : "weekly.newWeek")}</Text> : null}
           <Text muted>{tr("weekly.noSkip")}</Text>
         </View>
       ) : null}

@@ -89,8 +89,6 @@ class RecipeCatalog
 
   # Creates recipes for the user and returns them: PER_TYPE_ALL of every meal type, or PER_TYPE_ONE of the given type. Raises Coach::RateLimited past the daily limit.
   def call(meal_type: nil)
-    raise Unavailable, "wellbeing mode" if @user.coach_safety_mode?
-
     check_limit!
     prefs = RecipePreferences.for(@user)
     raise Unavailable, "no preferences" unless prefs.configured?
