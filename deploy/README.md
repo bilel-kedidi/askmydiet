@@ -14,9 +14,10 @@ The server runs the app as `ubuntu` from `/var/www/askmydiet`, with Ruby from RV
 `config/puma_prod.rb` and listens on `/var/www/askmydiet/tmp/sockets/puma.sock`. (`config/puma.rb` is for development.)
 
 **Only some of these files match the server.** `config/puma_prod.rb` and `systemd/askmydiet-web.service` are copies of
-the server's, and `nginx/askmydiet.conf` is the server's with JSON compression added. These have not been compared with the server and must not be copied over its files:
-`systemd/askmydiet-jobs.service` and `systemd/askmydiet-backup.service` (another user, folder and Ruby manager) and
-`sudoers-askmydiet` (another user). Adapt them before using any of them on a new server.
+the server's. `nginx/askmydiet.conf` is the server's with JSON compression added, and `systemd/askmydiet-jobs.service`
+is the server's with `RAILS_MAX_THREADS` raised from 5 to 10. These have not been compared with the server and must
+not be copied over its files: `systemd/askmydiet-backup.service` (another user and folder) and `sudoers-askmydiet`
+(another user). Adapt them before using them.
 
 | File | Goes to | What it is |
 |---|---|---|
@@ -74,11 +75,11 @@ sudo install -o root -g ubuntu -m 0640 /var/www/askmydiet/deploy/env.example /et
 sudo nano /etc/askmydiet/env                             # fill in the required values
 
 cd /var/www/askmydiet/deploy
-sudo cp systemd/askmydiet-web.service /etc/systemd/system/
+sudo cp systemd/askmydiet-web.service systemd/askmydiet-jobs.service /etc/systemd/system/
 sudo systemctl daemon-reload
 ```
 
-The jobs service, the backup service and the sudo rule (`sudoers-askmydiet`) need adapting first (see the top of this
+The backup service and the sudo rule (`sudoers-askmydiet`) need adapting first (see the top of this
 file).
 
 ## 5. First deploy
@@ -137,6 +138,7 @@ it with the server's copy and carry over just the lines that changed:
 
 ```bash
 diff /etc/systemd/system/askmydiet-web.service /var/www/askmydiet/deploy/systemd/askmydiet-web.service
+diff /etc/systemd/system/askmydiet-jobs.service /var/www/askmydiet/deploy/systemd/askmydiet-jobs.service
 diff /etc/nginx/sites-available/askmydiet.conf /var/www/askmydiet/deploy/nginx/askmydiet.conf
 ```
 

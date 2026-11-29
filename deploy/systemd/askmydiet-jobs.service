@@ -1,25 +1,21 @@
-# NOT SYNCED WITH THE SERVER: written for a different layout (see deploy/README.md). Do not copy it over the
-# server's file.
 [Unit]
-Description=Ask My Diet: background jobs (Solid Queue: coach replies, reminders, check-ins, summaries)
+Description=Ask My Diet: background jobs (Solid Queue)
 After=network.target postgresql.service askmydiet-web.service
 Wants=postgresql.service
 
 [Service]
 Type=simple
-User=askmydiet
-Group=askmydiet
-WorkingDirectory=/var/www/askmydiet/app
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/var/www/askmydiet
 EnvironmentFile=/etc/askmydiet/env
 Environment=RAILS_ENV=production
 # Database connections per worker process; coach replies get this minus 2 threads (config/queue.yml).
 Environment=RAILS_MAX_THREADS=10
 Environment=JOB_CONCURRENCY=1
-Environment=PATH=/home/askmydiet/.rbenv/shims:/home/askmydiet/.rbenv/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=/home/askmydiet/.rbenv/shims/bundle exec bin/jobs
+ExecStart=/home/ubuntu/.rvm/gems/default/wrappers/bundle exec bin/jobs
 Restart=always
 RestartSec=3
-# Let a running coach reply finish before stopping (it can take a minute).
 TimeoutStopSec=90
 KillSignal=SIGTERM
 SyslogIdentifier=askmydiet-jobs
@@ -28,7 +24,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=/var/www/askmydiet/app/tmp /var/www/askmydiet/app/log /var/www/askmydiet/app/storage
+ReadWritePaths=/var/www/askmydiet/tmp /var/www/askmydiet/log /var/www/askmydiet/storage
 ProtectKernelTunables=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
