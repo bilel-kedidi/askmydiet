@@ -4,7 +4,7 @@ module Api
       before_action :set_record, only: %i[show update destroy]
 
       def index
-        scope = current_user.meal_logs.where(eaten_on: date_range).order(eaten_on: :desc, created_at: :desc).limit(MAX_PAGE)
+        scope = current_user.meal_logs.with_attached_photo.where(eaten_on: date_range).order(eaten_on: :desc, created_at: :desc).limit(MAX_PAGE)
         render_collection MealLogResource, scope
       end
 

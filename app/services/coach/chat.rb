@@ -161,7 +161,7 @@ module Coach
 
     # Text-only recent history; the current turn's tool loop is appended by run_model.
     def history(current)
-      scope = @conversation.messages.complete.where.not(id: current.id).order(:created_at)
+      scope = @conversation.messages.complete.with_attached_photo.where.not(id: current.id).order(:created_at)
       scope = scope.where("created_at > ?", @conversation.summarized_through_at) if @conversation.summarized_through_at
       recent = scope.last(HISTORY_LIMIT).map { |m| { role: m.role, content: m.photo? ? "[The user attached a photo] #{m.content}" : m.content } }
       recent << { role: "user", content: current_content(current) }

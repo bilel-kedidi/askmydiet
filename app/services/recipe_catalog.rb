@@ -6,6 +6,8 @@ class RecipeCatalog
   PER_TYPE_ALL = Integer(ENV.fetch("RECIPE_CATALOG_PER_TYPE", 5))   # first batch: this many of each type
   PER_TYPE_ONE = Integer(ENV.fetch("RECIPE_CATALOG_MORE_OF_TYPE", 6)) # "more" on one type
   MAX_TOKENS = 14_000
+  # A whole batch takes longer than other calls. One attempt only, within nginx's 90 s (deploy/nginx).
+  TIMEOUT = 85
   MEAL_TYPES = %w[breakfast lunch dinner snack].freeze
 
   # Terms (English) that make a recipe unacceptable for an allergen or diet. Checked against each ingredient's English name.
@@ -94,7 +96,8 @@ class RecipeCatalog
     raise Unavailable, "no preferences" unless prefs.configured?
 
     response = @llm.complete(system: SYSTEM, messages: [ { role: "user", content: prompt(prefs, meal_type) } ],
-                             model: PlanLimits.for(@user).estimate_model, max_tokens: MAX_TOKENS, effort: "low", output_schema: SCHEMA)
+                             model: PlanLimits.for(@user).estimate_model, max_tokens: MAX_TOKENS, effort: "low", output_schema: SCHEMA,
+                             timeout: TIMEOUT, max_retries: 0)
     CoachUsage.record!(user: @user, conversation: nil, purpose: "recipe_catalog", model: response.model, usage: response.usage)
 
     raise Unavailable, "declined" if response.stop_reason == :refusal

@@ -18,6 +18,8 @@ class Message < ApplicationRecord
   validates :content, presence: true, unless: -> { status != "complete" } # placeholders start empty
   validate :photo_acceptable, if: -> { photo.attached? }
 
+  # Everything MessageResource reads, loaded up front so a page of messages costs a fixed number of queries.
+  scope :for_display, -> { with_attached_photo.includes(:plan_change_proposals, recipes: { photo_attachment: :blob }) }
   scope :complete, -> { where(status: "complete") }
   scope :streaming_now, -> { where(status: "streaming").where(updated_at: STALE_AFTER.ago..) }
 

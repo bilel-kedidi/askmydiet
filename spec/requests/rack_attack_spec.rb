@@ -39,4 +39,52 @@ RSpec.describe "Rack::Attack throttles", type: :request do
     login(ip: "10.9.9.9")
     expect(response).to have_http_status(:unauthorized)
   end
+
+  describe "signed-in traffic" do
+    let(:user) { create(:user) }
+    let(:env) { { "REMOTE_ADDR" => "10.2.2.2" } }
+    let(:token_headers) { auth_headers(user) }
+    let(:reply) { user.conversations.create!.messages.create!(role: "assistant", content: "", status: "streaming") }
+
+    def poll = get("/api/v1/coach/messages/#{reply.id}", headers: token_headers, env: env)
+
+    it "does not count reply polls against the limit for the rest of the API" do
+      320.times { poll }
+      expect(response).to have_http_status(:ok)
+
+      get "/api/v1/account", headers: token_headers, env: env
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "still limits runaway polling" do
+      allow(Rack::Attack.throttles.fetch("coach_poll/token")).to receive(:limit).and_return(3)
+      4.times { poll }
+
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it "counts each token separately, even on a shared IP" do
+      allow(Rack::Attack.throttles.fetch("overall/token")).to receive(:limit).and_return(2)
+      other = auth_headers(create(:user))
+      3.times { get "/api/v1/account", headers: token_headers, env: env }
+      expect(response).to have_http_status(:too_many_requests)
+
+      get "/api/v1/account", headers: other, env: env
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "caps an IP that rotates made-up tokens" do
+      allow(Rack::Attack.throttles.fetch("ceiling/ip")).to receive(:limit).and_return(3)
+      4.times { |i| get "/api/v1/account", headers: { "Authorization" => "Bearer made-up-#{i}" }, env: env }
+
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it "keeps the per-IP limit for requests without a token" do
+      allow(Rack::Attack.throttles.fetch("overall/ip")).to receive(:limit).and_return(2)
+      3.times { get "/api/v1/account", env: env }
+
+      expect(response).to have_http_status(:too_many_requests)
+    end
+  end
 end

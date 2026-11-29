@@ -4,7 +4,7 @@
 # One reply at a time per conversation. Deliberately not retried: tools can already have logged a meal, and running
 # the turn twice would log it twice. A failure marks the placeholder "failed" and the user can simply resend.
 class CoachReplyJob < ApplicationJob
-  queue_as :default
+  queue_as :coach_replies # its own worker (config/queue.yml): a user is waiting on screen
 
   limits_concurrency to: 1, key: ->(conversation_id, *) { conversation_id }, duration: 3.minutes
 

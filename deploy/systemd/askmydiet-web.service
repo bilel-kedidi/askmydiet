@@ -11,7 +11,8 @@ WorkingDirectory=/var/www/askmydiet/app
 EnvironmentFile=/etc/askmydiet/env
 Environment=RAILS_ENV=production
 Environment=PUMA_BIND=tcp://127.0.0.1:3100
-Environment=RAILS_MAX_THREADS=3
+# Threads per Puma process (and database connections). Requests that wait on the AI model or photo storage hold one.
+Environment=RAILS_MAX_THREADS=5
 # rbenv (see deploy/README.md); change if you use another Ruby manager.
 Environment=PATH=/home/askmydiet/.rbenv/shims:/home/askmydiet/.rbenv/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/home/askmydiet/.rbenv/shims/bundle exec puma -C config/puma.rb

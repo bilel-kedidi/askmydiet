@@ -10,7 +10,8 @@ Group=askmydiet
 WorkingDirectory=/var/www/askmydiet/app
 EnvironmentFile=/etc/askmydiet/env
 Environment=RAILS_ENV=production
-Environment=RAILS_MAX_THREADS=5
+# Database connections per worker process; coach replies get this minus 2 threads (config/queue.yml).
+Environment=RAILS_MAX_THREADS=10
 Environment=JOB_CONCURRENCY=1
 Environment=PATH=/home/askmydiet/.rbenv/shims:/home/askmydiet/.rbenv/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/home/askmydiet/.rbenv/shims/bundle exec bin/jobs

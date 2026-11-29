@@ -87,4 +87,26 @@ RSpec.describe Coach::LlmClient do
     expect { llm.complete(system: "s", messages: [ { role: "user", content: "x" } ]) }.to raise_error(StandardError) # fake server only speaks SSE
     expect(bodies.last).to include("model" => "claude-haiku-5-5")
   end
+
+  it "gives up on a call that hangs instead of waiting for the SDK's 600 s default" do
+    silent = TCPServer.new("127.0.0.1", 0) # accepts the connection and never answers
+    hung = described_class.new(client: Anthropic::Client.new(api_key: "test-key", base_url: "http://127.0.0.1:#{silent.addr[1]}"))
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    expect { hung.complete(system: "s", messages: [ { role: "user", content: "x" } ], timeout: 0.5, max_retries: 0) }
+      .to raise_error(Anthropic::Errors::APITimeoutError)
+    expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 5
+  ensure
+    silent&.close
+  end
+
+  it "puts a deadline and a single retry on streams and completions" do
+    messages = sdk_client.messages
+    allow(sdk_client).to receive(:messages).and_return(messages)
+    allow(messages).to receive(:stream).and_call_original
+    llm.stream(system: system, messages: [ { role: "user", content: "hi" } ])
+
+    expect(messages).to have_received(:stream).with(hash_including(request_options: { timeout: 120.0, max_retries: 1 }))
+    expect(bodies.last).not_to have_key("request_options")
+  end
 end

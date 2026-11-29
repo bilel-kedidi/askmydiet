@@ -34,11 +34,14 @@ Create `A` (and `AAAA` if you have IPv6) records pointing at the server for: `as
 ```bash
 sudo apt update
 sudo apt install -y nginx postgresql postgresql-contrib libpq-dev build-essential git rsync curl certbot \
-  libvips libyaml-dev libssl-dev zlib1g-dev libffi-dev libreadline-dev pkg-config
+  libvips libyaml-dev libssl-dev zlib1g-dev libffi-dev libreadline-dev pkg-config rustc
 sudo adduser --disabled-password --gecos "" askmydiet
 sudo mkdir -p /var/www/askmydiet/www /etc/askmydiet /var/backups/askmydiet /var/www/certbot
 sudo chown -R askmydiet:askmydiet /var/www/askmydiet /var/backups/askmydiet
 ```
+
+`rustc` must be installed **before** Ruby is built: without it Ruby has no YJIT (its compiler), and the app runs
+noticeably slower without any error (see "Check YJIT" below).
 
 Ruby 3.3.8 for that user (rbenv; the service files expect it in `/home/askmydiet/.rbenv`):
 
@@ -116,6 +119,36 @@ curl -s -o /dev/null -w "%{http_code}\n" https://askmydiet.com/privacy/         
 ```
 
 Then create yourself an admin: `sudo -iu askmydiet; cd /var/www/askmydiet/app; RAILS_ENV=production bin/rails 'admin:grant[you@example.com]'`.
+
+## Check YJIT
+
+Rails turns YJIT on in production only if Ruby was built with it. As the `askmydiet` user:
+
+```bash
+cd /var/www/askmydiet/app && set -a && . /etc/askmydiet/env && set +a && RAILS_ENV=production bin/rails runner 'p(defined?(RubyVM::YJIT) && RubyVM::YJIT.enabled?)'
+```
+
+It must print `true`. If it prints `nil` or `false`: `sudo apt install -y rustc`, then as `askmydiet` run
+`rbenv install -f 3.3.8` and `gem install bundler`, deploy again (reinstalls the gems) and restart both services.
+
+## Updating service and nginx files
+
+`deploy.sh` releases the code only. When a release changes `deploy/systemd/` or `deploy/nginx/`, copy those files again
+(diff first if you edited the copies on the server, for example the SSL paths or the port):
+
+```bash
+cd /var/www/askmydiet/app/deploy
+sudo cp systemd/askmydiet-web.service systemd/askmydiet-jobs.service /etc/systemd/system/
+sudo cp nginx/askmydiet-ssl.conf /etc/nginx/conf.d/
+sudo systemctl daemon-reload && sudo systemctl restart askmydiet-web askmydiet-jobs
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+JSON compression is on if this prints `content-encoding: gzip` (use any signed-in endpoint with more than 1 KB of data):
+
+```bash
+curl -s -D - -o /dev/null -H "Accept-Encoding: gzip" -H "Authorization: Bearer $TOKEN" https://api.askmydiet.com/api/v1/meal_logs | grep -i content-encoding
+```
 
 ## Everyday
 

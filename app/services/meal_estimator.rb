@@ -41,6 +41,9 @@ class MealEstimator
 
   Result = Struct.new(:name, :meal_type, :items, :calories, :protein_g, :carbs_g, :fat_g, :confidence, :notes, keyword_init: true)
 
+  # The user is waiting on the web request: both attempts must fit within nginx's 90 s (deploy/nginx).
+  TIMEOUT = 40
+
   def initialize(user, llm: Coach::LlmClient.new)
     @user = user
     @llm = llm
@@ -49,7 +52,7 @@ class MealEstimator
   # image: { data: <binary String>, media_type: "image/jpeg" } or nil
   def call(description: nil, image: nil)
     response = @llm.complete(system: SYSTEM, messages: [ { role: "user", content: content(description, image) } ],
-                             model: PlanLimits.for(@user).estimate_model, max_tokens: 4096, effort: "low", output_schema: SCHEMA)
+                             model: PlanLimits.for(@user).estimate_model, max_tokens: 4096, effort: "low", output_schema: SCHEMA, timeout: TIMEOUT)
     CoachUsage.record!(user: @user, conversation: nil, purpose: "meal_estimate", model: response.model, usage: response.usage)
     parse(response)
   end

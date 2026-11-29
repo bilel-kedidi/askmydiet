@@ -43,7 +43,7 @@ module Api
       private
 
       def page_for(conversation)
-        scope = conversation.messages.includes(:plan_change_proposals, :recipes).order(created_at: :desc)
+        scope = conversation.messages.for_display.order(created_at: :desc)
         scope = scope.where(created_at: ...Time.iso8601(params[:before])) if params[:before]
         messages = scope.limit(PAGE + 1).to_a
 
