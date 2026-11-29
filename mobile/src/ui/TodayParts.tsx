@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import type { Dashboard, Subscription, UnitSystem } from "@/api/types";
+import { formatDay, toISODate } from "@/lib/dates";
 import { formatVolume } from "@/lib/units";
 import { Card, ProgressBar, Row, Text, spacing } from "./index";
 import { FastingStrip } from "./FastingCard";
@@ -114,7 +115,7 @@ function Tile({ icon, label, value, sub, progress, color, onPress, footer }: {
       <Card style={{ flex: 1, padding: spacing.md, gap: 4 }}>
         <Row style={{ justifyContent: "flex-start", gap: 4 }}>
           <Ionicons name={icon} size={14} color={color ?? t.muted} />
-          <Text variant="caption" numberOfLines={1}>{label}</Text>
+          <Text variant="caption" numberOfLines={1} style={{ flexShrink: 1 }}>{label}</Text>
         </Row>
         <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 18, fontWeight: "800" }}>{value}</Text>
         {progress ? <ProgressBar value={progress[0]} max={progress[1]} color={color} /> : null}
@@ -126,7 +127,7 @@ function Tile({ icon, label, value, sub, progress, color, onPress, footer }: {
 }
 
 /** Water, steps and workouts side by side. */
-export function DayTiles({ d, units, isToday, onUndoWater, undoLabel }: { d: Dashboard; units: UnitSystem; isToday: boolean; onUndoWater?: () => void; undoLabel?: string }) {
+export function DayTiles({ d, units, date, isToday, onUndoWater, undoLabel }: { d: Dashboard; units: UnitSystem; date: string; isToday: boolean; onUndoWater?: () => void; undoLabel?: string }) {
   const { t: tr } = useTranslation();
   const t = useTheme();
   const router = useRouter();
@@ -143,9 +144,12 @@ export function DayTiles({ d, units, isToday, onUndoWater, undoLabel }: { d: Das
         ) : null} />
       <Tile icon="walk" color={t.steps} label={tr("screens.today.steps")} onPress={() => router.push("/steps")}
         value={d.activity ? d.activity.steps.toLocaleString() : "—"}
-        sub={d.activity ? (d.activity.active_kcal != null ? tr("screens.today.activeKcal", { n: d.activity.active_kcal }) : undefined) : tr("screens.today.connectSteps")} />
-      <Tile icon="barbell" color={t.primary} label={isToday ? tr("screens.today.workoutsLabel") : tr("screens.today.workoutsDay")} onPress={() => router.push("/workouts")}
-        value={tr("screens.today.workoutsToday", { n: d.workouts_done })} />
+        progress={d.activity?.step_target ? [d.activity.steps, d.activity.step_target] : undefined}
+        sub={!d.activity ? tr("screens.today.connectSteps") : d.activity.step_target ? tr("screens.today.ofAmount", { amount: d.activity.step_target.toLocaleString() }) : undefined} />
+      <Tile icon="barbell" color={t.primary} label={tr("screens.today.workouts")} onPress={() => router.push("/workouts")}
+        value={tr("screens.today.workoutsToday", { n: d.workouts_done })}
+        progress={[d.workouts_done, Math.max(d.workouts_planned ?? 0, 1)]}
+        sub={d.workouts_planned ? tr("screens.today.ofAmount", { amount: d.workouts_planned }) : isToday ? tr("common.today") : formatDay(date, toISODate())} />
     </Row>
   );
 }

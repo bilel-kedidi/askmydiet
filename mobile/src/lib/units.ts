@@ -38,6 +38,16 @@ export function formatWeight(kg: number | null | undefined, u: UnitSystem): stri
   return u === "imperial" ? `${trim(kgToLb(kg))} lb` : `${trim(kg)} kg`;
 }
 
+/** A weight in the user's unit without the unit ("74.6"). */
+export const weightNumber = (kg: number, u: UnitSystem) => trim(u === "imperial" ? kgToLb(kg) : kg);
+
+/** A signed weight change in the user's unit without the unit ("−0.5", "+1.2", "0"). */
+export function weightDelta(kg: number, u: UnitSystem): string {
+  const n = Number((u === "imperial" ? kgToLb(kg) : kg).toFixed(1));
+  if (n === 0) return "0";
+  return `${n > 0 ? "+" : "−"}${trim(Math.abs(n))}`;
+}
+
 /** Text for a weight input field. */
 export function weightInput(kg: number | null | undefined, u: UnitSystem): string {
   if (kg == null) return "";

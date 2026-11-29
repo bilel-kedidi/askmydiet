@@ -105,9 +105,32 @@
   },
   "weight": {
     "logWeight": "Kilo ekle",
-    "target": "Kesikli çizgi: hedef {{weight}}",
     "none": "Henüz tartı kaydı yok.",
-    "deleteTitle": "Tartı kaydı silinsin mi?"
+    "deleteTitle": "Tartı kaydı silinsin mi?",
+    "log": "Ekle",
+    "sinceStart": "Başlangıçtan beri {{change}}",
+    "start": "Başlangıç {{weight}}",
+    "goal": "Hedef {{weight}}",
+    "progress": "Yolun %{{pct}}'i",
+    "perWeek": "haftada",
+    "toGo": "kaldı",
+    "atThisPace": "bu hızla",
+    "goalReached": "Ulaşıldı",
+    "wellDone": "hedefine",
+    "yourRange": "aralığın",
+    "range": {
+      "1m": "1 A",
+      "3m": "3 A",
+      "6m": "6 A",
+      "all": "Tümü"
+    },
+    "history": "Geçmiş",
+    "deleteHint": "Silmek için bir tartıma uzun bas",
+    "showAll": "Tümünü göster ({{count}})",
+    "showLess": "Daha az göster",
+    "noneInRange": "Bu dönemde tartım yok.",
+    "waist": "Bel",
+    "photos": "Fotoğraflar"
   },
   "workouts": {
     "logAWorkout": "Antrenman ekle",

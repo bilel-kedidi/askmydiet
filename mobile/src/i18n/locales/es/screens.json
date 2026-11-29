@@ -105,9 +105,32 @@
   },
   "weight": {
     "logWeight": "Registrar peso",
-    "target": "Línea discontinua: objetivo {{weight}}",
     "none": "Aún no hay pesajes.",
-    "deleteTitle": "¿Eliminar el pesaje?"
+    "deleteTitle": "¿Eliminar el pesaje?",
+    "log": "Añadir",
+    "sinceStart": "{{change}} desde el inicio",
+    "start": "Inicio {{weight}}",
+    "goal": "Meta {{weight}}",
+    "progress": "{{pct}} % del camino",
+    "perWeek": "por semana",
+    "toGo": "restantes",
+    "atThisPace": "a este ritmo",
+    "goalReached": "Lograda",
+    "wellDone": "tu meta",
+    "yourRange": "tu rango",
+    "range": {
+      "1m": "1 M",
+      "3m": "3 M",
+      "6m": "6 M",
+      "all": "Todo"
+    },
+    "history": "Historial",
+    "deleteHint": "Mantén pulsado un pesaje para borrarlo",
+    "showAll": "Ver todo ({{count}})",
+    "showLess": "Ver menos",
+    "noneInRange": "No hay pesajes en este periodo.",
+    "waist": "Cintura",
+    "photos": "Fotos"
   },
   "workouts": {
     "logAWorkout": "Registrar un entreno",

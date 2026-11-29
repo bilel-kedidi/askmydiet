@@ -106,7 +106,7 @@ export default function Today() {
           ) : null}
           {alert === "upsell" ? <UpsellCard dashboard={d} subscription={subscription} /> : null}
 
-          <DayTiles d={d} units={units} isToday={isToday}
+          <DayTiles d={d} units={units} date={date} isToday={isToday}
             onUndoWater={lastWater ? () => deleteWater.mutate(lastWater.id) : undefined}
             undoLabel={lastWater ? tr("screens.today.undoLast", { amount: formatVolume(lastWater.amount_ml, units) }) : undefined} />
 

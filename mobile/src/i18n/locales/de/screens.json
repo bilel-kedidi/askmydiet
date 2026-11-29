@@ -105,9 +105,32 @@
   },
   "weight": {
     "logWeight": "Gewicht eintragen",
-    "target": "Gestrichelte Linie: Ziel {{weight}}",
     "none": "Noch keine Wiegungen.",
-    "deleteTitle": "Wiegung löschen?"
+    "deleteTitle": "Wiegung löschen?",
+    "log": "Eintragen",
+    "sinceStart": "{{change}} seit Start",
+    "start": "Start {{weight}}",
+    "goal": "Ziel {{weight}}",
+    "progress": "{{pct}} % geschafft",
+    "perWeek": "pro Woche",
+    "toGo": "noch",
+    "atThisPace": "bei diesem Tempo",
+    "goalReached": "Erreicht",
+    "wellDone": "dein Ziel",
+    "yourRange": "dein Bereich",
+    "range": {
+      "1m": "1 M",
+      "3m": "3 M",
+      "6m": "6 M",
+      "all": "Alle"
+    },
+    "history": "Verlauf",
+    "deleteHint": "Lange auf eine Messung drücken, um sie zu löschen",
+    "showAll": "Alle anzeigen ({{count}})",
+    "showLess": "Weniger anzeigen",
+    "noneInRange": "Keine Messungen in diesem Zeitraum.",
+    "waist": "Taille",
+    "photos": "Fotos"
   },
   "workouts": {
     "logAWorkout": "Training eintragen",

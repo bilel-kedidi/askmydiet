@@ -105,9 +105,32 @@
   },
   "weight": {
     "logWeight": "Log weight",
-    "target": "Dashed line: target {{weight}}",
     "none": "No weigh-ins yet.",
-    "deleteTitle": "Delete weigh-in?"
+    "deleteTitle": "Delete weigh-in?",
+    "log": "Log",
+    "sinceStart": "{{change}} since start",
+    "start": "Start {{weight}}",
+    "goal": "Goal {{weight}}",
+    "progress": "{{pct}}% there",
+    "perWeek": "per week",
+    "toGo": "to go",
+    "atThisPace": "at this pace",
+    "goalReached": "Reached",
+    "wellDone": "your goal",
+    "yourRange": "your range",
+    "range": {
+      "1m": "1M",
+      "3m": "3M",
+      "6m": "6M",
+      "all": "All"
+    },
+    "history": "History",
+    "deleteHint": "Long press a weigh-in to delete it",
+    "showAll": "Show all ({{count}})",
+    "showLess": "Show less",
+    "noneInRange": "No weigh-ins in this period.",
+    "waist": "Waist",
+    "photos": "Photos"
   },
   "workouts": {
     "logAWorkout": "Log a workout",

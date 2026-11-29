@@ -113,9 +113,32 @@
   },
   "weight": {
     "logWeight": "Додати вагу",
-    "target": "Пунктирна лінія: ціль {{weight}}",
     "none": "Зважувань ще немає.",
-    "deleteTitle": "Видалити зважування?"
+    "deleteTitle": "Видалити зважування?",
+    "log": "Додати",
+    "sinceStart": "{{change}} від початку",
+    "start": "Старт {{weight}}",
+    "goal": "Ціль {{weight}}",
+    "progress": "{{pct}}% шляху",
+    "perWeek": "на тиждень",
+    "toGo": "залишилось",
+    "atThisPace": "у цьому темпі",
+    "goalReached": "Досягнуто",
+    "wellDone": "вашої цілі",
+    "yourRange": "ваш діапазон",
+    "range": {
+      "1m": "1 М",
+      "3m": "3 М",
+      "6m": "6 М",
+      "all": "Усе"
+    },
+    "history": "Історія",
+    "deleteHint": "Утримуйте зважування, щоб видалити його",
+    "showAll": "Показати все ({{count}})",
+    "showLess": "Показати менше",
+    "noneInRange": "За цей період зважувань немає.",
+    "waist": "Талія",
+    "photos": "Фото"
   },
   "workouts": {
     "logAWorkout": "Додати тренування",
