@@ -104,7 +104,8 @@ export function CalendarButton({ value, today, onChange }: { value: string; toda
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: toDate(last).getDate() }, (_, i) => addDays(first, i))];
   const shiftMonth = (n: number) => setMonth(addDays(`${month}-15`, n * 30).slice(0, 7));
   const canGoNext = month < today.slice(0, 7);
-  const title = toDate(first).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const monthName = toDate(first).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const title = monthName.charAt(0).toUpperCase() + monthName.slice(1); // "Noviembre de 2026": only the first letter
 
   return (
     <>
@@ -116,7 +117,7 @@ export function CalendarButton({ value, today, onChange }: { value: string; toda
           <Pressable onPress={() => {}} style={{ backgroundColor: t.card, borderRadius: 24, padding: spacing.lg, gap: spacing.md }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <Pressable accessibilityRole="button" accessibilityLabel={tr("calendar.previousMonth")} onPress={() => shiftMonth(-1)} hitSlop={10}><Ionicons name="chevron-back" size={22} color={t.text} /></Pressable>
-              <Text variant="heading" style={{ textTransform: "capitalize" }}>{title}</Text>
+              <Text variant="heading">{title}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={tr("calendar.nextMonth")} onPress={() => shiftMonth(1)} disabled={!canGoNext} hitSlop={10} style={{ opacity: canGoNext ? 1 : 0.3 }}><Ionicons name="chevron-forward" size={22} color={t.text} /></Pressable>
             </View>
             <View style={{ flexDirection: "row" }}>

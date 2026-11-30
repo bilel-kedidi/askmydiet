@@ -34,3 +34,20 @@ it("keeps Snap meal in wellbeing mode: logging meals is never blocked", async ()
   await show(dash(true), sub(0));
   expect(screen.getByRole("button", { name: "Snap meal" })).toBeTruthy();
 });
+
+import { DayTiles } from "@/ui/TodayParts";
+
+it("shows short tile labels and the step goal", async () => {
+  const d = { water: { consumed_ml: 1250, target_ml: 2600 }, activity: { steps: 6420, active_kcal: null, step_target: 8000 }, workouts_done: 0 } as unknown as Dashboard;
+  await render(<DayTiles d={d} units="metric" date="2026-11-29" isToday />);
+  expect(screen.getByText("Workouts")).toBeTruthy();
+  expect(screen.queryByText("Workouts today")).toBeNull();
+  expect(screen.getByText("of 8,000")).toBeTruthy();
+  expect(screen.getByText("Today")).toBeTruthy();
+});
+
+it("compares workouts with the ones planned for the day", async () => {
+  const d = { water: { consumed_ml: 0, target_ml: 2600 }, activity: null, workouts_done: 1, workouts_planned: 2 } as unknown as Dashboard;
+  await render(<DayTiles d={d} units="metric" date="2026-11-29" isToday />);
+  expect(screen.getByText("of 2")).toBeTruthy();
+});

@@ -1,4 +1,8 @@
 {
+  "headers": {
+    "planItem": "Plan öğesi",
+    "reminder": "Hatırlatıcı"
+  },
   "tabs": {
     "today": "Bugün",
     "coach": "Koç",

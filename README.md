@@ -257,8 +257,8 @@ Serving at `https://api.askmydiet.com` (TLS terminated by the reverse proxy; `fo
   - `config.hosts` allows `APP_HOSTS` (comma separated, default both Rails hosts); `/up` is exempt for health checks.
   Mails link to the first host.
 - **Throttles** (`config/initializers/rack_attack.rb`, 429 JSON with `Retry-After`): 300 requests / 5 min
-  (`THROTTLE_OVERALL_PER_5_MIN`) per signed-in token, or per client IP when signed out. Coach reply polls are counted
-  apart, 1200 per token (`THROTTLE_COACH_POLL_PER_5_MIN`). One IP is capped at 3000 / 5 min in total
+  (`THROTTLE_OVERALL_PER_5_MIN`) per signed-in token, or per client IP when signed out. Polls (coach replies and background
+  AI requests) are counted apart, 1200 per token (`THROTTLE_COACH_POLL_PER_5_MIN`). One IP is capped at 3000 / 5 min in total
   (`THROTTLE_IP_CEILING_PER_5_MIN`). Google sign-ins: 20 / 5 min per IP (`THROTTLE_LOGIN_PER_5_MIN`).
   Coach and estimate limits per user stay in `Coach::RateLimiter`.
 - **Client IP:** the proxy must set `X-Forwarded-For` (and be the only way in), otherwise every user shares one IP and the

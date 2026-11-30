@@ -27,7 +27,8 @@ export function StreakChip({ days }: { days: number }) {
 function MacroBar({ label, grams, goal, color }: { label: string; grams: number; goal: number | undefined; color: string }) {
   return (
     <View style={{ flex: 1, gap: 4 }}>
-      <Text variant="caption" numberOfLines={1}>{label} {Math.round(grams)}{goal ? `/${goal}` : ""} g</Text>
+      {/* Long names ("Carbohidratos 106/176 g") shrink to fit their third instead of losing the numbers. */}
+      <Text variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label} {Math.round(grams)}{goal ? `/${goal}` : ""} g</Text>
       <ProgressBar value={grams} max={goal ?? Math.max(grams, 1)} color={color} />
     </View>
   );

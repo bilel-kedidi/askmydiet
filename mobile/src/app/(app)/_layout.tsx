@@ -61,19 +61,19 @@ export default function AppLayout() {
     <PremiumInvite />
     <LocaleSync />
     <TimeZoneSync />
-    <Stack screenOptions={{ headerBackTitle: "Back", headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
+    <Stack screenOptions={{ headerBackTitle: tr("auth.titles.back"), headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="onboarding" options={{ title: "Your goal", gestureEnabled: isProfileComplete(profile) }} />
-      <Stack.Screen name="add-meal" options={{ title: "Log meal", presentation: "modal" }} />
-      <Stack.Screen name="add-workout" options={{ title: "Log workout", presentation: "modal" }} />
-      <Stack.Screen name="add-weight" options={{ title: "Log weight", presentation: "modal" }} />
+      <Stack.Screen name="onboarding" options={{ title: tr("onboarding.goalTitle"), gestureEnabled: isProfileComplete(profile) }} />
+      <Stack.Screen name="add-meal" options={{ title: tr("screens.today.logMeal"), presentation: "modal" }} />
+      <Stack.Screen name="add-workout" options={{ title: tr("screens.today.logWorkout"), presentation: "modal" }} />
+      <Stack.Screen name="add-weight" options={{ title: tr("screens.weight.logWeight"), presentation: "modal" }} />
       <Stack.Screen name="add-waist" options={{ title: tr("waist.title"), presentation: "modal" }} />
       <Stack.Screen name="progress-photos" options={{ title: tr("screens.progressPhotos.title") }} />
       <Stack.Screen name="add-progress-photo" options={{ title: tr("screens.progressPhotos.add"), presentation: "modal" }} />
       <Stack.Screen name="join" options={{ title: tr("coachLink.title"), presentation: "modal" }} />
       <Stack.Screen name="nutrition" options={{ title: tr("nutrition.title") }} />
-      <Stack.Screen name="plan" options={{ title: "Daily plan" }} />
-      <Stack.Screen name="plan-item" options={{ title: "Plan item", presentation: "modal" }} />
+      <Stack.Screen name="plan" options={{ title: tr("screens.settings.dailyPlan") }} />
+      <Stack.Screen name="plan-item" options={{ title: tr("screens.headers.planItem"), presentation: "modal" }} />
       <Stack.Screen name="paywall" options={{ title: "Premium", presentation: "modal" }} />
       <Stack.Screen name="quick-water" options={{ headerShown: false, animation: "none" }} />
       <Stack.Screen name="workouts" options={{ title: tr("screens.tabs.workouts") }} />
@@ -81,12 +81,12 @@ export default function AppLayout() {
       <Stack.Screen name="promo" options={{ headerShown: false, presentation: "fullScreenModal" }} />
       <Stack.Screen name="challenges" options={{ title: tr("challenges.title") }} />
       <Stack.Screen name="steps" options={{ title: tr("steps.title") }} />
-      <Stack.Screen name="health" options={{ title: "Health data" }} />
+      <Stack.Screen name="health" options={{ title: tr("screens.settings.health") }} />
       <Stack.Screen name="recipes" options={{ title: tr("recipes.title") }} />
       <Stack.Screen name="recipe" options={{ title: tr("recipes.title") }} />
       <Stack.Screen name="recipe-catalog" options={{ title: tr("recipeCatalog.title") }} />
-      <Stack.Screen name="reminders" options={{ title: "Reminders" }} />
-      <Stack.Screen name="reminder-item" options={{ title: "Reminder", presentation: "modal" }} />
+      <Stack.Screen name="reminders" options={{ title: tr("screens.settings.reminders") }} />
+      <Stack.Screen name="reminder-item" options={{ title: tr("screens.headers.reminder"), presentation: "modal" }} />
     </Stack>
     </>
   );

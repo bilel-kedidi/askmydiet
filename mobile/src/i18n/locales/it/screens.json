@@ -1,4 +1,8 @@
 {
+  "headers": {
+    "planItem": "Voce del piano",
+    "reminder": "Promemoria"
+  },
   "tabs": {
     "today": "Oggi",
     "coach": "Coach",

@@ -30,6 +30,10 @@ PROPS = {
     "clock": '<g transform="translate(390 170)"><rect x="-12" y="-82" width="24" height="22" rx="6" fill="#173b2a"/><circle r="66" fill="#fff" stroke="#ea580c" stroke-width="13"/><path d="M0-38V0l28 18" fill="none" stroke="#173b2a" stroke-width="11" stroke-linecap="round"/></g>',
     "chart": '<g transform="translate(322 92) rotate(5)"><rect width="140" height="112" rx="18" fill="#fff" stroke="#173b2a" stroke-width="6"/><path d="M22 32 52 56 76 48 116 84" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 88h28V60" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>',
 }
+PROPS["trophy"] = ('<g transform="translate(334 96)"><path d="M18 8h104v34q0 50-52 58-52-8-52-58z" fill="#fbbf24" stroke="#fff" stroke-width="7"/>'
+                   '<path d="M18 22H-6q0 34 30 38M122 22h24q0 34-30 38" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>'
+                   '<rect x="56" y="98" width="28" height="24" fill="#f59e0b"/><rect x="30" y="118" width="80" height="20" rx="6" fill="#b45309" stroke="#fff" stroke-width="5"/>'
+                   '<path d="M70 26l8 16 18 3-13 12 3 18-16-9-16 9 3-18-13-12 18-3z" fill="#fff7d6"/></g>')
 CHEF_HAT = '<g transform="translate(200 108) rotate(-8)"><path d="M-62 14q-48-8-40-48 10-34 50-22 6-40 52-40t52 40q40-12 50 22 8 40-40 48z" fill="#fff" stroke="#173b2a" stroke-width="6"/><rect x="-62" y="6" width="124" height="38" rx="9" fill="#fff" stroke="#173b2a" stroke-width="6"/></g>'
 
 

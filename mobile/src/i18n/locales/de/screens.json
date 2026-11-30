@@ -1,4 +1,8 @@
 {
+  "headers": {
+    "planItem": "Planeintrag",
+    "reminder": "Erinnerung"
+  },
   "tabs": {
     "today": "Heute",
     "coach": "Coach",
