@@ -74,5 +74,16 @@
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg)"
     ]
+  },
+  "overrides": {
+    "test-exclude": "^8.0.0",
+    "jsdom": "^27.4.0",
+    "@bacons/apple-targets": {
+      "glob": "^13.0.6"
+    },
+    "@bacons/xcode": {
+      "@expo/plist": "^0.5.4",
+      "uuid": "^11.1.0"
+    }
   }
 }

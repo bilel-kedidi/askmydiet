@@ -30,13 +30,13 @@ CHAT WITH YOUR AI DIET COACH
 Ask a question, log a meal or ask for a plan change. Your coach knows your goal and your day, and you approve changes to your plan before they happen.
 
 HEALTHY RECIPES MADE FOR YOU
-Ask for a high-protein dinner or get recipe ideas based on the food you eat, your kitchen and your cooking time. Recipes come with ingredients, macros and step-by-step cooking. Always check labels for allergens.
+Ask your coach for a recipe, like a high-protein dinner. It comes with ingredients, calories, protein and step-by-step cooking, and stays saved for later. Always check labels for allergens.
 
 INTERMITTENT FASTING TRACKER
 Follow a live fasting timer with several fasting plans, including 16:8, and see the stages of your fast.
 
 BUILD HABITS WITH CHALLENGES
-Pick a challenge and tick off your days. A missed day doesn't reset your progress.
+Pick a challenge: your days are counted from what you log. A missed day doesn't reset your progress.
 
 TRACK YOUR PROGRESS
 • Weight tracker and waist measurements with charts
@@ -89,13 +89,13 @@ DISCUTE AVEC TON COACH NUTRITION IA
 Pose une question, note un repas ou demande à modifier ton plan. Ton coach connaît ton objectif et ta journée, et tu valides les changements de ton plan avant qu'ils soient appliqués.
 
 DES RECETTES SAINES FAITES POUR TOI
-Demande un dîner riche en protéines ou reçois des idées de recettes selon ce que tu manges, ta cuisine et ton temps. Chaque recette a ses ingrédients, ses macros et les étapes de préparation. Vérifie toujours les allergènes sur les étiquettes.
+Demande une recette à ton coach, par exemple un dîner riche en protéines. Elle arrive avec les ingrédients, les calories, les protéines et les étapes de préparation, et reste enregistrée pour plus tard. Vérifie toujours les allergènes sur les étiquettes.
 
 SUIVI DU JEÛNE INTERMITTENT
 Un minuteur de jeûne en direct avec plusieurs programmes, dont le 16:8, et les étapes de ton jeûne.
 
 DES DÉFIS POUR PRENDRE DE BONNES HABITUDES
-Choisis un défi et valide tes journées. Un jour manqué ne remet pas ta progression à zéro.
+Choisis un défi : tes journées sont comptées d'après ce que tu notes. Un jour manqué ne remet pas ta progression à zéro.
 
 SUIS TA PROGRESSION
 • Suivi du poids et du tour de taille avec graphiques
@@ -158,13 +158,13 @@ HABLA CON TU COACH DE DIETA CON IA
 Haz una pregunta, registra una comida o pide un cambio en tu plan. Tu coach conoce tu objetivo y tu día, y tú apruebas los cambios de tu plan antes de que se apliquen.
 
 RECETAS SALUDABLES PARA TI
-Pide una cena alta en proteínas o recibe ideas según lo que comes, tu cocina y tu tiempo. Cada receta incluye ingredientes, macros y los pasos para cocinarla. Revisa siempre los alérgenos en las etiquetas.
+Pide una receta a tu coach, por ejemplo una cena alta en proteínas. Incluye ingredientes, calorías, proteínas y los pasos para cocinarla, y queda guardada para más tarde. Revisa siempre los alérgenos en las etiquetas.
 
 AYUNO INTERMITENTE
 Un cronómetro de ayuno en vivo con varios planes, entre ellos el 16:8, y las fases de tu ayuno.
 
 RETOS PARA CREAR HÁBITOS
-Elige un reto y completa tus días. Un día perdido no reinicia tu progreso.
+Elige un reto: tus días se cuentan según lo que registras. Un día perdido no reinicia tu progreso.
 
 SIGUE TU PROGRESO
 • Peso y medida de cintura con gráficos
