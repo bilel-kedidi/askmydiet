@@ -65,3 +65,9 @@ gem "aws-sdk-s3", "~> 1.235", require: false
 gem "rails-i18n", "~> 8.1"
 
 gem "csv", "~> 3.3"
+
+# Error tracking (Sentry free plan). Off unless SENTRY_DSN is set.
+gem "sentry-ruby"
+gem "sentry-rails"
+gem "stackprof"
+
