@@ -62,6 +62,7 @@ export async function backgroundResult<T>(response: T | PendingAiRequest, { sign
 
 function toError(error: AiRequest<unknown>["error"]): ApiError {
   const code = error?.code ?? "unknown";
-  const message = i18n.t(`apiErrors.${code}`, { defaultValue: error?.message ?? t("apiErrors.unknown") });
-  return new ApiError(error?.status ?? 503, code, message, (error?.details ?? null) as ApiError["details"]);
+  const status = error?.status ?? 503;
+  const message = i18n.t(`apiErrors.${code}`, { status, defaultValue: error?.message ?? t("apiErrors.unknown", { status }) });
+  return new ApiError(status, code, message, (error?.details ?? null) as ApiError["details"]);
 }

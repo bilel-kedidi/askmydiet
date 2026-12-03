@@ -6,6 +6,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { errorMessage } from "@/lib/forms";
 import { GoogleSignInCancelled } from "@/lib/googleSignIn";
+import { reportError } from "@/lib/monitoring";
 import { ErrorText, Text } from "@/ui";
 
 /** Google's four-colour "G" (brand guidelines: always shown in colour, on a white or dark neutral button). */
@@ -34,8 +35,10 @@ export function GoogleButton({ onPress, disabled }: { onPress: () => Promise<voi
       await onPress();
     } catch (e) {
       if (!(e instanceof GoogleSignInCancelled)) {
-        // The screen only shows a generic message; developers get the real cause (a Google error code, say) in Metro.
+        // The screen only shows a generic message; developers get the real cause (a Google error code, say) in Metro,
+        // and in Sentry for release builds (a handled error, so Sentry would never see it otherwise).
         if (__DEV__) console.warn("Google sign-in failed:", e);
+        reportError(e);
         setError(errorMessage(e));
       }
     } finally {

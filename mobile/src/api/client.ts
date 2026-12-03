@@ -84,14 +84,14 @@ export async function request<T>(method: string, path: string, { body, form, que
     json = text ? JSON.parse(text) : null;
   } catch {
     // A proxy's own error page (nginx: 429, 502, 504) is HTML. Keep the status so callers can react to it.
-    if (res.ok) throw new ApiError(res.status, "unknown", t("apiErrors.unknown"));
+    if (res.ok) throw new ApiError(res.status, "unknown", t("apiErrors.unknown", { status: res.status }));
   }
 
   if (!res.ok) {
     if (res.status === 401 && auth && token) onUnauthorized?.();
     const err = json?.error;
     const code = err?.code ?? "unknown";
-    throw new ApiError(res.status, code, t(`apiErrors.${code}`, { defaultValue: err?.message ?? t("apiErrors.unknown") }), err?.details ?? null);
+    throw new ApiError(res.status, code, t(`apiErrors.${code}`, { status: res.status, defaultValue: err?.message ?? t("apiErrors.unknown", { status: res.status }) }), err?.details ?? null);
   }
   return json as T;
 }

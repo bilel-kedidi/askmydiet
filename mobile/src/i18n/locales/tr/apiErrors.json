@@ -14,7 +14,7 @@
   "request_in_progress": "Son isteğin hâlâ işleniyor. Birazdan tekrar dene.",
   "ai_unavailable": "Bu çok uzun sürdü. Lütfen tekrar dene.",
   "too_large": "Bir seferde çok fazla veri.",
-  "unknown": "Bir şeyler ters gitti",
+  "unknown": "Sunucu hatası ({{status}})",
   "invalid_invite": "Bu davet artık geçerli değil. Diyetisyeninden yeni bir QR kod iste.",
   "nutritionist_full": "Bu diyetisyenin boş yeri kalmadı."
 }

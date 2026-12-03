@@ -22,7 +22,7 @@ export async function getGoogleIdToken(): Promise<string> {
   const result = await GoogleSignin.signIn();
   if (result.type !== "success") throw new GoogleSignInCancelled();
   const token = result.data.idToken;
-  if (!token) throw new Error("Google did not return an ID token");
+  if (!token) throw Object.assign(new Error("Google did not return an ID token"), { code: "no_id_token" });
   // Forget the cached Google account so the next sign-in always offers the account picker.
   void GoogleSignin.signOut().catch(() => {});
   return token;

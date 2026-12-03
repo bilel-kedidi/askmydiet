@@ -9,8 +9,12 @@ export function parseNumber(s: string): number | undefined {
 
 export const numStr = (n: number | null | undefined) => (n == null ? "" : String(n));
 
+/** The API's message, or a generic one followed by the error's code when it has one (a Google sign-in "10", say). */
 export function errorMessage(e: unknown): string {
-  return e instanceof ApiError ? e.message : t("common.somethingWrong");
+  if (e instanceof ApiError) return e.message;
+  const code = (e as { code?: unknown } | null | undefined)?.code;
+  const generic = t("common.somethingWrong");
+  return typeof code === "string" || typeof code === "number" ? `${generic} (${code})` : generic;
 }
 
 export function fieldErrors(e: unknown): Record<string, string | undefined> {

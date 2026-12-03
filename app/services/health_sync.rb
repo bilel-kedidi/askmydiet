@@ -18,9 +18,13 @@ class HealthSync
   def call(weights: [], workouts: [], activity: [])
     raise TooLarge, "At most #{MAX_ITEMS} items per list" if [ weights, workouts, activity ].any? { |list| list.size > MAX_ITEMS }
 
-    result = Result.new(weights: sync_weights(weights), workouts: sync_workouts(workouts), activity: sync_activity(activity), errors: @errors.first(10))
-    @user.update_column(:health_last_synced_at, @now)
-    result
+    # The app can send two batches at once (launch + foreground, retries). Every list is find-then-insert, so syncs of
+    # the same user run one at a time. NO KEY UPDATE leaves other writes that merely reference the user unblocked.
+    @user.with_lock("FOR NO KEY UPDATE") do
+      result = Result.new(weights: sync_weights(weights), workouts: sync_workouts(workouts), activity: sync_activity(activity), errors: @errors.first(10))
+      @user.update_column(:health_last_synced_at, @now)
+      result
+    end
   end
 
   private

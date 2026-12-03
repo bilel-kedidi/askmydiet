@@ -29,7 +29,7 @@
       "channel": "preview",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.askmydiet.com",
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+        "EXPO_PUBLIC_SENTRY_DSN": "https://cc639b0afb752d10e46e8dc911914a44@o4512124436676608.ingest.de.sentry.io/4512531743178832"
       }
     },
     "production": {
@@ -37,7 +37,7 @@
       "channel": "production",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.askmydiet.com",
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://cc639b0afb752d10e46e8dc911914a44@o4512124436676608.ingest.de.sentry.io/4512531743178832",
         "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_mooPgEQTDUuViGHlqYdKKjUIYRI"
       }
     }

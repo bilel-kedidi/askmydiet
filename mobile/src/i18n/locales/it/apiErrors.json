@@ -14,7 +14,7 @@
   "request_in_progress": "La tua ultima richiesta è ancora in elaborazione. Riprova tra un momento.",
   "ai_unavailable": "Ci è voluto troppo tempo. Riprova.",
   "too_large": "Troppi dati in una volta sola.",
-  "unknown": "Qualcosa è andato storto",
+  "unknown": "Errore del server ({{status}})",
   "invalid_invite": "Questo invito non è più valido. Chiedi un nuovo codice QR al tuo nutrizionista.",
   "nutritionist_full": "Questo nutrizionista non ha più posti liberi."
 }
