@@ -40,7 +40,7 @@ gem "image_processing", "~> 1.2"
 gem "dotenv-rails", "~> 3.1", groups: [ :development ]
 
 group :development, :test do
-  gem "rspec-rails", "~> 7.0"
+  gem "rspec-rails", "~> 8.1"
   gem "rswag-specs"
   gem "factory_bot_rails"
   gem "faker"
