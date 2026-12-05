@@ -58,7 +58,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-gem "anthropic", "~> 2.3"
+gem "anthropic", "~> 2.16"
 
 gem "aws-sdk-s3", "~> 1.235", require: false
 
