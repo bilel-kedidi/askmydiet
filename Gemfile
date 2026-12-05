@@ -23,7 +23,7 @@ gem "solid_cable"
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 gem "bcrypt", "~> 3.1"
-gem "alba", "~> 3.5"
+gem "alba", "~> 4.0"
 gem "rack-cors"
 gem "rack-attack"
 gem "rqrcode", "~> 3.1" # nutritionist invite QR codes
